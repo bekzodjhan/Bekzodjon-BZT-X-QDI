@@ -6,10 +6,17 @@ this was found. These tests fail if the ordering ever regresses.
 """
 from __future__ import annotations
 
+import pathlib
+
 import numpy as np
+import pytest
 
 from experiments.ai_attention.model import GPT2, Tokenizer
 from experiments.ai_attention.text import long_text
+
+DATA = pathlib.Path(__file__).resolve().parents[3] / "data" / "gpt2"
+needs_model = pytest.mark.skipif(not (DATA / "model.safetensors").exists(),
+                                 reason="GPT-2 weights are not present")
 
 
 def _model_and_ids(tokens: int = 64):
@@ -17,6 +24,7 @@ def _model_and_ids(tokens: int = 64):
     return model, tok.encode(long_text())[:tokens]
 
 
+@needs_model
 def test_quantised_keys_change_the_logits() -> None:
     model, ids = _model_and_ids()
     exact = model.forward(ids)
@@ -28,6 +36,7 @@ def test_quantised_keys_change_the_logits() -> None:
     assert not np.allclose(exact, broken, atol=1e-6), "the keys were not used at all"
 
 
+@needs_model
 def test_quantised_values_change_the_logits() -> None:
     model, ids = _model_and_ids()
     exact = model.forward(ids)
@@ -39,6 +48,7 @@ def test_quantised_values_change_the_logits() -> None:
     assert not np.allclose(exact, broken, atol=1e-6), "the values were not used at all"
 
 
+@needs_model
 def test_an_identity_store_changes_nothing() -> None:
     model, ids = _model_and_ids()
     exact = model.forward(ids)
@@ -46,6 +56,7 @@ def test_an_identity_store_changes_nothing() -> None:
     assert np.array_equal(exact, again)
 
 
+@needs_model
 def test_key_noise_is_visible_in_the_scores() -> None:
     """A key-only perturbation must move the attention rows, not just the value mix."""
     model, ids = _model_and_ids()
