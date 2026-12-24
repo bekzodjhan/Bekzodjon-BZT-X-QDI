@@ -1,0 +1,42 @@
+[
+ {
+  "format": "bfloat16",
+  "measured_cliff": 6.24,
+  "theory_q_lt_u": 5.545,
+  "theory_half_ulp": 6.238,
+  "prediction": 5.545,
+  "resolved": true
+ },
+ {
+  "format": "float32",
+  "measured_cliff": 17.330000000000002,
+  "theory_q_lt_u": 16.636,
+  "theory_half_ulp": 17.329,
+  "prediction": 16.636,
+  "resolved": true
+ },
+ {
+  "format": "bzt32",
+  "measured_cliff": 37.43,
+  "theory_q_lt_u": 16.636,
+  "theory_half_ulp": 17.329,
+  "prediction": 16.636,
+  "resolved": true
+ },
+ {
+  "format": "posit32",
+  "measured_cliff": 20.11,
+  "theory_q_lt_u": null,
+  "theory_half_ulp": null,
+  "prediction": null,
+  "resolved": true
+ },
+ {
+  "format": "float64",
+  "measured_cliff": 37.43,
+  "theory_q_lt_u": 36.737,
+  "theory_half_ulp": 37.43,
+  "prediction": 36.737,
+  "resolved": true
+ }
+]

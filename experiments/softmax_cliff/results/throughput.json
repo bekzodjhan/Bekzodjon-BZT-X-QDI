@@ -1,0 +1,32 @@
+[
+ {
+  "format": "bfloat16",
+  "values": 100000,
+  "seconds": 0.0024379179994866718,
+  "values_per_second": 41018606.869080916
+ },
+ {
+  "format": "float32",
+  "values": 100000,
+  "seconds": 0.0006555689997185254,
+  "values_per_second": 152539244.59963164
+ },
+ {
+  "format": "bzt32",
+  "values": 100000,
+  "seconds": 0.0014884389984217705,
+  "values_per_second": 67184479.91891675
+ },
+ {
+  "format": "posit32",
+  "values": 100000,
+  "seconds": 0.8349306700001762,
+  "values_per_second": 119770.42357298828
+ },
+ {
+  "format": "float64",
+  "values": 100000,
+  "seconds": 4.749999789055437e-06,
+  "values_per_second": 21052632513.881763
+ }
+]

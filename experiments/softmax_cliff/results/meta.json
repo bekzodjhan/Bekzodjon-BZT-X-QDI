@@ -1,0 +1,16 @@
+{
+ "python": "3.13.15",
+ "numpy": "2.5.5",
+ "platform": "Linux-6.8.0-1055-gke-x86_64-with-glibc2.41",
+ "machine": "x86_64",
+ "deterministic": true,
+ "randomness": "none - van der Corput samples and Decimal gold values",
+ "kernel_precision": "float64",
+ "formats": [
+  "bfloat16",
+  "float32",
+  "bzt32",
+  "posit32",
+  "float64"
+ ]
+}

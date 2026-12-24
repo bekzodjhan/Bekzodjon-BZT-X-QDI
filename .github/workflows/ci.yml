@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: python ${{ matrix.python }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ["3.10", "3.11", "3.12"]
+        include:
+          - os: macos-latest
+            python: "3.12"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Tests
+        run: python -m pytest experiments -q
+      - name: Reproduce the experiment from scratch
+        run: |
+          python -m experiments.softmax_cliff.run
+          python -m experiments.softmax_cliff.charts
+      - name: Results must not depend on the machine
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          cliff = json.loads(pathlib.Path("experiments/softmax_cliff/results/cliff.json").read_text())
+          got = {row["format"]: row["measured_cliff"] for row in cliff}
+          print(got)
+          assert abs(got["float32"] - 17.33) < 0.05, got
+          assert abs(got["bfloat16"] - 6.24) < 0.05, got
+          assert abs(got["float64"] - 37.43) < 0.05, got
+          print("cliffs reproduce on this machine")
+          PY
+      - name: No randomness in the package
+        run: |
+          if grep -rnE "\brandom\b|np\.random|default_rng" bztqdi experiments --include=*.py | grep -v tests/; then
+            echo "randomness found in non-test code"; exit 1
+          fi
+          echo "no randomness"

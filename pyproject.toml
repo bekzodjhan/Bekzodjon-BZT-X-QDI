@@ -1,0 +1,13 @@
+[project]
+name = "bztqdi"
+version = "0.1.0"
+description = "BZT-X QDI: measurement-first numerical formats, compression and AI memory"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Xudoyberdiyev Bekzodjon Xamroqul o'g'li"}]
+dependencies = ["numpy>=1.24"]
+
+[tool.pytest.ini_options]
+testpaths = ["experiments"]
+addopts = "-q"
+filterwarnings = ["error::RuntimeWarning"]
