@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — sonli formatlar, siqish, AI xotirasi va
 verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.5.0** · [english](README.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.6.0** · [english](README.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 2012-yil 18-mart
@@ -180,13 +180,43 @@ Reja <50 ms edi — enkod yetilmadi, hisobotda shunday yozilgan.
 
 ---
 
+## Oltinchi natija: o'z KV-kesh da'vomizni tuzatdik va uni hal qiladigan rejimni chiqardik
+
+v0.5 da "float32 dan 2.68× kichik" degan edik. To'g'ri — lekin **noto'g'ri raqibga** qarshi
+o'lchangan. **int8** ga qarshi hull kodek ikki ko'rsatkichda ham yutqazadi:
+
+| saqlash | bit/qiymat | KL |
+|---|---|---|
+| int8 | **8.06** | **3.8e-5** |
+| hull (BZT-2L) 1e-2 | 10.96 | 1.87e-3 |
+| **flat 1e-1** (yangi) | **6.80** | 1.84e-3 |
+| **flat 3e-2** (yangi) | 8.53 | 2.34e-4 |
+| **flat 1e-2** (yangi) | 10.09 | **2.11e-5** |
+
+Sabab strukturaviy: hull kod 1 tomon + 5 eksponent + kamida 3 mantissa biti yozadi, shuning
+uchun **~9 bitdan pastga tusholmaydi** (o'lchandi: tol 0.3 → 0.06 da ham 8.97 bit).
+
+**Nima chiqardik:** `bztqdi/flat.py` — blok-bo'yicha min/max, toleransdan bit kengligi, haqiqiy
+bitstrem, chegara blok bo'yicha bajariladi. Hull bilan bir xil KL ga **4 bit arzonroq** yetadi
+va int8 dan farqli ravishda **oldindan va'da beradi**: `|x − x̂| ≤ tolerance`.
+
+**Qayerda yutqazamiz:** 8 bitda int8 yaxshiroq. Bizning holat — kafolatlangan chegara va
+4–12 bit uzluksiz sozlama.
+
+**Rad etilgan gipoteza:** query statistikasi bo'yicha bit taqsimoti — 0.03 bit va nol sifat
+o'zgarishi. Yozib qo'yildi.
+
+*Hisobot: [`docs/KV_SQUEEZE_REPORT.pdf`](docs/KV_SQUEEZE_REPORT.pdf).*
+
+---
+
 ## Qanday ishga tushirish
 
 ```bash
 pip install -r requirements.txt
 pip install -r requirements-bench.txt            # ZFP + backendlar; ixtiyoriy, best-effort
 
-python3 -m pytest experiments -q                 # 81 test, ~4 daqiqa (ledger ZFP ni chaqiradi)
+python3 -m pytest experiments -q                 # 88 test, ~5 daqiqa (ledger ZFP ni chaqiradi)
 python3 -m experiments.softmax_cliff.run         # results/*.json + results/*.csv
 python3 -m experiments.softmax_cliff.charts      # docs/figures/*.png
 python3 -m experiments.bzt_ledger.run            # ledger: 6 haqiqiy obyekt, ~2.5 daqiqa
@@ -197,6 +227,8 @@ python3 -m experiments.bzt_fast.run              # bayt-aynanlik + tezlik + xara
 python3 -m experiments.bzt_fast.charts           # tezlik vs chegara, xarajat
 python3 -m experiments.ai_attention.run          # GPT-2 KV-kesh + attention, ~3 daq
 python3 -m experiments.ai_attention.charts       # KV-kesh, attention xaritalari
+python3 -m experiments.kv_squeeze.run            # sifat/bit: kodek vs int8/int4/bf16
+python3 -m experiments.kv_squeeze.charts         # sifat-bit grafigi
 ```
 
 Yuqoridagi har bir jadval ikkinchi buyruq bilan qayta hosil bo'ladi. `results/meta.json` da
@@ -244,6 +276,7 @@ docs/
   BZTR32_BOUNDARY_REPORT.md/.pdf   BZT-R32 4 baytini qayerda oqlaydi
   STAGE_REPORT_v0.4.md/.pdf nima qildik, nima o'zgardi, qaysi tekshiruv isbotlaydi
   AI_ATTENTION_REPORT.md/.pdf  KV-kesh 2.68x, va attention'da halol mag'lubiyat
+  KV_SQUEEZE_REPORT.md/.pdf    tuzatish: int8 hull kodekni yutadi, flat rejim hal qiladi
   ROADMAP_0.3.md            qolgan ishlar, har birida qabul testi
   figures/                  o'nta o'lchangan grafik (har bir eksperimentga beshtadan)
   plan/                     dastur nizomi: master reja, vazifalar registri, shu brief

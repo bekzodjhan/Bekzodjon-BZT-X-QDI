@@ -11,6 +11,7 @@ each with its own report, figures, results and tests:
 |---|---|---|
 | `experiments/softmax_cliff/` | where does a probability die inside a number format? | `docs/SOFTMAX_CLIFF_REPORT.pdf` |
 | `experiments/bzt_ledger/` | how many bits does BZT-2L need to reach a stated error, and what does that cost? | `docs/BZT_LEDGER_REPORT.pdf` |
+| `experiments/kv_squeeze/` | quality per bit on the KV cache: our codec against int8/int4 | `docs/KV_SQUEEZE_REPORT.pdf` |
 | `experiments/ai_attention/` | what does 4-byte storage cost inside a real transformer? | `docs/AI_ATTENTION_REPORT.pdf` |
 | `experiments/bzt_fast/` | can the encoder be fast enough for its own saving to pay? | `docs/STAGE_REPORT_v0.4.pdf` |
 | `experiments/bztr32_boundary/` | how many bits of `u = min(f, 1−f)` does each 32-bit format keep on real fractions? | `docs/BZTR32_BOUNDARY_REPORT.pdf` |
@@ -23,7 +24,7 @@ BZT-2L codec vendored unchanged from the parent repository (`twolayer.py`, `cont
 ```bash
 pip install -r requirements.txt
 pip install -r requirements-bench.txt             # optional competitors (zfpy, brotli, zstandard)
-python3 -m pytest experiments -q                 # 81 tests, ~4 min
+python3 -m pytest experiments -q                 # 88 tests, ~5 min
 python3 -m experiments.softmax_cliff.run         # -> experiments/softmax_cliff/results/
 python3 -m experiments.bzt_ledger.run            # -> experiments/bzt_ledger/results/ (~2.5 min)
 python3 -m experiments.bzt_ledger.charts         # -> docs/figures/
@@ -64,6 +65,18 @@ python3 scripts/md2pdf.py docs/BZT_LEDGER_REPORT.md docs/BZT_LEDGER_REPORT.pdf "
   saying which encoder speed it assumes.
 - `data/` is 2.1 MB of real data (SGP4 trajectories + NASA OMNI2) and therefore committed.
   Do not add anything bigger without a reason that survives review.
+
+## kv_squeeze specifics (the correction)
+
+- `bztqdi/flat.py` is the block-uniform mode: 8 header bytes per 64 values, `bits` chosen from
+  the tolerance, packed bitstream. Its bound is `|x - x_hat| <= tol * block_span`.
+- The hull codec (`twolayer`) has a **structural floor near 9 bits/value** (side + 5 exponent +
+  >=3 mantissa); do not promise low-bit KV compression with it. `test_hull_floor_is_structural`
+  keeps that honest.
+- int8 per-channel beats the hull codec on a KV cache at equal quality. That is measured and
+  pinned in `test_kv_quality_claim_is_pinned`; do not "fix" the report to say otherwise.
+- Query-weighted allocation (`qalloc`) bought nothing on this cache (0.03 bits, identical KL).
+  It stays in `variants.py` as a measured negative result.
 
 ## ai_attention specifics (GPT-2, numpy)
 

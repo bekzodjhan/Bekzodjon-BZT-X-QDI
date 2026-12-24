@@ -109,6 +109,18 @@ jobs:
           assert loose["top1_same"] == "True", loose
           print("KV-cache claim and attention verdict reproduce from committed results")
           PY
+      - name: KV squeeze verdicts are pinned
+        run: |
+          python -m pytest experiments/kv_squeeze -q
+          python - <<'PY'
+          import csv, pathlib
+          rows = {(r["tokens"], r["label"]): r
+                  for r in csv.DictReader(pathlib.Path("experiments/kv_squeeze/results/quality.csv").open())}
+          int8, hull, flat_lo = rows[("512", "int8")], rows[("512", "bzt 1e-2")], rows[("512", "flat 1e-1")]
+          assert float(int8["kl_mean"]) < float(hull["kl_mean"]), "int8 must still win on KL"
+          assert float(flat_lo["bits_per_value"]) < float(hull["bits_per_value"]) - 3.5
+          print("the correction and the flat-mode win reproduce from committed results")
+          PY
       - name: Results must not depend on the machine
         run: |
           python - <<'PY'

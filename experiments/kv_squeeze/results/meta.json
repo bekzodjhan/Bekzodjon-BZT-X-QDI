@@ -1,0 +1,24 @@
+{
+  "python": "3.13.15",
+  "numpy": "2.5.5",
+  "platform": "Linux-6.8.0-1055-gke-x86_64-with-glibc2.41",
+  "contexts": {
+    "512": {
+      "tokens": 512,
+      "nll_base": 3.1580128718789324,
+      "top1_base": 428
+    },
+    "1024": {
+      "tokens": 1024,
+      "nll_base": 3.368097943646997,
+      "top1_base": 284
+    }
+  },
+  "text_sha256": "684c86016d4c28ff9279c5804aae827b487830487787acbaa0abcd52707fa88a",
+  "elapsed_s": 219.7,
+  "source_sha256": {
+    "bztqdi/flat.py": "4e1cb7e3e4ae3e08244b182cb44f62f99dee93795be822c7903c6084e7b7ece0",
+    "bztqdi/fast2l.py": "b4aa4ab32e1fec74ca58b3299b01791c89704f4618499c3ed8ee48a75d545bb3",
+    "experiments/kv_squeeze/stores.py": "e6334434c8abb01bb75463505f772bd2c13342bfbaf0d282c5f9290ecff9b812"
+  }
+}
