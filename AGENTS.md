@@ -1,0 +1,64 @@
+# AGENTS.md
+
+Repository notes for AI agents and contributors. Read this before touching code.
+
+## What this is
+
+`Bekzodjon-BZT-X-QDI` — a measurement-first research repository. Two experiments live here,
+each with its own report, figures, results and tests:
+
+| Experiment | Question | Report |
+|---|---|---|
+| `experiments/softmax_cliff/` | where does a probability die inside a number format? | `docs/SOFTMAX_CLIFF_REPORT.pdf` |
+| `experiments/bzt_ledger/` | how many bits does BZT-2L need to reach a stated error, and what does that cost? | `docs/BZT_LEDGER_REPORT.pdf` |
+
+`bztqdi/` holds the formats (`formats.py`), the Decimal reference (`gold.py`), and the
+BZT-2L codec vendored unchanged from the parent repository (`twolayer.py`, `container.py`).
+
+## Commands
+
+```bash
+pip install -r requirements.txt
+python3 -m pytest experiments -q                 # 48 tests, ~2 min
+python3 -m experiments.softmax_cliff.run         # -> experiments/softmax_cliff/results/
+python3 -m experiments.bzt_ledger.run            # -> experiments/bzt_ledger/results/ (~2.5 min)
+python3 -m experiments.bzt_ledger.charts         # -> docs/figures/
+python3 scripts/md2pdf.py docs/BZT_LEDGER_REPORT.md docs/BZT_LEDGER_REPORT.pdf "title"
+```
+
+## Invariants
+
+- **No randomness, ever.** Tests and the CI step grep for `random`/`np.random`/`default_rng`
+  outside `tests/`. Sample sets are deterministic; corpora are fixed files pinned by SHA-256.
+- **No unmeasured claim.** Every number in a report must be regenerable by one command, and
+  every figure must read from `results/`, never from a hardcoded constant.
+- **Limits ship with wins.** A new result is only accepted with the sentence that says where
+  it stops being true (see `docs/BZT_LEDGER_REPORT.md` §5).
+- **Lossless and lossy are never mixed.** BZT-2L is error-bounded; a lossless backend is a
+  baseline, not a variant of the codec.
+- Money is never float-multiplied in a report: `cost.py` is the only place prices enter, and
+  every price is a named constant in `cost.PRICES`.
+
+## bzt_ledger specifics
+
+- **`zfpy` 1.0.1 crashes the interpreter.** Fixed-rate mode segfaults on the *second* call in
+  one process, and mixing modes segfaults at exit. Every ZFP measurement therefore runs in its
+  own child process (`zfp_worker.py`, one mode+param per process, exits via `os._exit`).
+  Never import `zfpy` into the measurement process.
+- The rate–accuracy comparison is **interpolated at equal achieved error**
+  (`ledger.bits_at_error`), never compared at equal *requested* tolerance: ZFP over-delivers
+  accuracy in fixed-accuracy mode, and comparing requested tolerances flatters BZT.
+- Missing samples are masked and the mask is **charged to every codec equally**
+  (`datasets.clean`). Bytes are always per *original* sample.
+- The speed numbers are from a Python reference implementation and are labelled as such.
+  Break-even is 0.26 MB/s against ZFP; do not quote the asymptote (≈ 50 % cheaper) without
+  saying which encoder speed it assumes.
+- `data/` is 2.1 MB of real data (SGP4 trajectories + NASA OMNI2) and therefore committed.
+  Do not add anything bigger without a reason that survives review.
+
+## Adding an experiment
+
+Create `experiments/<name>/{run.py,charts.py,results/}`, write the report to
+`docs/<NAME>_REPORT.md`, add a `tests/` suite that pins the claims the report makes, and add a
+CI step that re-runs it and asserts one or two headline numbers. A figure that cannot be
+regenerated from `results/` is a bug.

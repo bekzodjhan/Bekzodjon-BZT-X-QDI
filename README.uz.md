@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — sonli formatlar, siqish, AI xotirasi va
 verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.1.0** · [english](README.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.2.0** · [english](README.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 2012-yil 18-mart
@@ -60,14 +60,75 @@ A va B birga ishlaydi: B yadro chegarasini, A saqlash chegarasini yo'qotadi.
 
 ---
 
+## Ikkinchi natija: kodek haqiqiy ma'lumotda qancha turadi
+
+BZT-2L — ota-repodagi telemetriya kodeki, bu yerga **o'zgartirilmasdan** ko'chirilgan
+(`bztqdi/twolayer.py`, `bztqdi/container.py`) va olti haqiqiy obyektda o'lchangan: beshta SGP4
+trayektoriyasi (ISS, GOES16, Moon, Parker, Voyager1) va NASA OMNI2 ning o'n yillik soatlik
+yozuvi — ZFP 1.0.1 va oddiy lossless backendlarga qarshi.
+
+Savol "qancha marta siqadi" emas, balki **"belgilangan xatoga yetish uchun necha bit kerak va
+bu pulda qancha turadi"**:
+
+| eng yomon xato | **BZT-2L** | ZFP 1.0.1 | float32+LZMA-6 | ZFP ga nisbatan | float64 ga nisbatan |
+|---|---|---|---|---|---|
+| span ning 1e-2 | **2.98** bit | 9.13 | 20.56 | **−67.3 %** | −95.3 % |
+| span ning 1e-3 | **5.28** bit | 10.49 | 20.56 | **−49.7 %** | −91.8 % |
+| span ning 1e-4 | **8.52** bit | 13.24 | 20.56 | **−35.6 %** | −86.7 % |
+| 1e-8 (float32 darajasi) | 22.9 bit | — | 22.4 bit | tenglik | −64 % |
+
+Olti obyekt bo'yicha mediana, **bir xil erishilgan xatoda** (`results/frontier.csv`).
+
+| Narxi (12 yo'ldosh, 48 kanal, 1 Hz, `1e-3`) | USD/yil |
+|---|---|
+| float64 xom | 92.42 |
+| float32 + LZMA-6 | 29.89 |
+| uint16 + LZMA-6 | 18.30 |
+| ZFP 1.0.1 | **15.16** |
+| BZT-2L, Python enkoder (0.23 MB/s) | 16.00 |
+| BZT-2L, 5 MB/s va undan tez | **7.6** (−49.6 % ZFP ga nisbatan) |
+
+Oxirgi qator — eng halol qismi. Python etalon enkoder o'zining siqish tejamini qoplash uchun
+**juda sekin**: zararsizlanish nuqtasi **0.257 MB/s**, etalon esa **0.231** — 1.11× yetmaydi.
+1 MB/s da BZT-2L ZFP dan 36.9 % arzon; 5 MB/s dan keyin 49.6 %. Demak muhandislik maqsadi
+kichik va aniq — va u **maqsad** sifatida yozilgan, erishilgan raqam sifatida emas.
+
+Ledger nima taklif qiladi:
+
+* **aniqlik tugmasi** — obyektga bitta `tol`, chegara kodlashda blok-blok tekshiriladi;
+  yetib bo'lmaydigan `tol` esa jimgina buzilmaydi, **rad etiladi**;
+* bir xil xatoda **ZFP dan 2× kam bayt**, float64 dan **12–21× kam**;
+* sof Python da **99 MB/s dekodlash** — arxiv so'rovga tayyor qoladi;
+* **bo'sh o'lchovlar narxlanadi, tashlanmaydi** — OMNI2 uzilishlari maskaga olinadi va maska
+  narxi barcha kodeklarga teng qo'shiladi;
+* **zararsizlanish nuqtasi bilan xarajat modeli** — "qancha arzon" savoli foizda ham, dollar
+  va talab qilinadigan tezlikda ham javob oladi.
+
+Yutuq bilan birga e'lon qilinadigan chegaralar: float32 darajasidagi aniqlikda yutuq 2 %
+(ya'ni yo'q); OMNI2 kabi sekin o'zgaruvchan jadval ma'lumotida `float32+LZMA` BZT-2L dan 8 %
+ichida va lossless; enkoder esa kompilyatsiya qilingan yadrogacha to'siq bo'lib qoladi.
+Bitta raqibni o'lchash uchun alohida jarayonga chiqarishga to'g'ri keldi: `zfpy` 1.0.1
+takroriy fixed-rate chaqiruvlarida va chiqishda segfault beradi, shuning uchun har bir ZFP
+o'lchovi o'z child jarayonida yuradi (`zfp_worker.py`).
+
+*To'liq hisobot: [`docs/BZT_LEDGER_REPORT.pdf`](docs/BZT_LEDGER_REPORT.pdf) · oqim sxemasi:
+[`docs/figures/bzt_pipeline.png`](docs/figures/bzt_pipeline.png) · tezlik/aniqlik:
+[`docs/figures/bzt_rate_accuracy.png`](docs/figures/bzt_rate_accuracy.png) · zararsizlanish:
+[`docs/figures/bzt_breakeven.png`](docs/figures/bzt_breakeven.png).*
+
+
+---
+
 ## Qanday ishga tushirish
 
 ```bash
 pip install -r requirements.txt
 
-python3 -m pytest experiments -q                 # 27 test, ~2 s
+python3 -m pytest experiments -q                 # 48 test, ~2 daqiqa (ledger ZFP ni chaqiradi)
 python3 -m experiments.softmax_cliff.run         # results/*.json + results/*.csv
 python3 -m experiments.softmax_cliff.charts      # docs/figures/*.png
+python3 -m experiments.bzt_ledger.run            # ledger: 6 haqiqiy obyekt, ~2.5 daqiqa
+python3 -m experiments.bzt_ledger.charts         # beshta ledger grafigi
 ```
 
 Yuqoridagi har bir jadval ikkinchi buyruq bilan qayta hosil bo'ladi. `results/meta.json` da
@@ -82,6 +143,8 @@ o'lchov bilan solishtiradi — **maqola kod bilan mos kelmay qololmaydi.**
 bztqdi/
   formats.py       bfloat16, binary32/64, posit16/32, BZT-R32 (self-contained encode/decode)
   gold.py          60 xonali Decimal etalon: sigma, 1−sigma yopiq formulada, softplus
+  twolayer.py      BZT-2L kodek, ota-repodan o'zgartirilmasdan ko'chirilgan
+  container.py     bir obyekt = bir konteyner (barcha kanal, keyin LZMA-6)
 experiments/softmax_cliff/
   softmax.py       cliff joyi, qoldiq aniqligi, gradient collapse, sum-to-zero,
                    distillatsiya aniqligi, log-domen nazorati, tezlik
@@ -89,11 +152,22 @@ experiments/softmax_cliff/
   charts.py        -> docs/figures/*.png
   results/         hisobotdagi har bir raqam, xom JSON va CSV
   tests/           27 test: nazariya, format shartnomasi, etalon, nazorat, regressiya
+experiments/bzt_ledger/
+  datasets.py      olti haqiqiy obyekt + SHA-256 inventar + bo'sh qiymat maskasi
+  ledger.py        tezlik/aniqlik, MB/s, lossless va uint16 bazaviy chiziqlar
+  zfp_worker.py    ZFP alohida jarayonda (zfpy 1.0.1 aks holda segfault beradi)
+  cost.py          saqlash + trafik + o'lchangan CPU -> USD/yil va zararsizlanish tezligi
+  run.py           -> results/{ledger,frontier,speed,cost,inventory}.{csv,json}
+  charts.py        -> sxema, tezlik/aniqlik, Pareto, xarajat, zararsizlanish
+  tests/           21 test: kodek chegarasi, interpolatsiya, xarajat algebrasi, izolyatsiya
+data/              6 haqiqiy npz obyekt (2.1 MB) + kelib chiqishi, hash bilan qulflangan
 docs/
   00_AUDIT_P0.md            inventar, da'vo/dalil registri, risk registri, vazifalar taxtasi
   SOFTMAX_CLIFF_REPORT.md   hisobot (manba)
   SOFTMAX_CLIFF_REPORT.pdf  hisobot (PDF, 8 bet, EN + UZ xulosa)
-  figures/                  beshta o'lchangan grafik
+  BZT_LEDGER_REPORT.md      siqish/aniqlik/tezlik/xarajat ledgeri (manba)
+  BZT_LEDGER_REPORT.pdf     ledger (EN, o'zbekcha xulosa bilan)
+  figures/                  o'nta o'lchangan grafik (har bir eksperimentga beshtadan)
   plan/                     dastur nizomi: master reja, vazifalar registri, shu brief
 scripts/md2pdf.py           Markdown -> PDF
 ```
@@ -106,9 +180,10 @@ scripts/md2pdf.py           Markdown -> PDF
 |---|---|---|
 | P0 | repo auditi, da'vo/dalil registri, risk registri | **bajarildi** — `docs/00_AUDIT_P0.md` |
 | P1 | formal sonli spetsifikatsiya, reference kodek | **qisman** — bu masala uchun yozilgan va testlangan |
-| P2 | benchmark harness (baseline, versiya, seed) | **bajarildi** (shu tajriba uchun) |
-| P3 | property/fuzz/differensial testlar, invariantlar | **qisman** — 27 test, fuzz va SMT qoldi |
-| P4 | adaptiv koeffitsiyent optimizatori | boshlanmagan |
+| P2 | benchmark harness (baseline, versiya, seed) | **bajarildi** (ikkala tajriba uchun) |
+| P3 | property/fuzz/differensial testlar, invariantlar | **qisman** — 48 test, fuzz va SMT qoldi |
+| P4 | adaptiv koeffitsiyent optimizatori | qisman — tezlik/aniqlik frontiri unga kirish bo'ladi |
+| P4b | BZT-2L ning kompilyatsiya qilingan enkoderi (chegara 0.26 MB/s) | boshlanmagan — aniq belgilangan keyingi qadam |
 | P5 | bitta AI xotira / KV-cache qo'llanishi | boshlanmagan — **keyingi tabiiy qadam** |
 | P6 | bitta prognoz qo'llanishi | boshlanmagan |
 | P7 | kvant maqsadga muvofiqlik tajribasi | boshlanmagan |
