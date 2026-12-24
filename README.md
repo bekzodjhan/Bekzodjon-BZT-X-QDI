@@ -96,6 +96,7 @@ docs/
   SOFTMAX_CLIFF_REPORT.md   the report (source)
   SOFTMAX_CLIFF_REPORT.pdf  the report (8 pages, EN + UZ summary)
   figures/                  five measured figures
+  plan/                     programme charter: master plan, task register, this brief
 scripts/md2pdf.py           Markdown -> PDF
 ```
 
