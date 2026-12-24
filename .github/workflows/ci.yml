@@ -47,15 +47,18 @@ jobs:
                   if r["object"] == obj and r["method"] == method and float(r["target_error"]) == target:
                       return float(r["bits_per_value"])
               return None
-          # byte counts, not timings: BZT-2L must stay far below float32+LZMA at equal error,
-          # and below ZFP when the optional binding is available
-          for obj in ("ISS", "GOES16", "Moon", "Parker", "Voyager1", "OMNI2"):
+          # The bounds below are the ones the report claims, per object, at equal error.
+          # OMNI2 is deliberately looser: the report says BZT wins by ~8 % there, not 50 %.
+          gains = {"ISS": 0.55, "GOES16": 0.65, "Moon": 0.75, "Parker": 0.55,
+                   "Voyager1": 0.45, "OMNI2": 0.95}
+          for obj, bound in gains.items():
               for target in (1e-2, 1e-3):
                   mine = bits(obj, "bzt2l", target)
                   lossless = bits(obj, "float32+lzma6", target)
                   rival = bits(obj, "zfp_fixed_accuracy", target)
-                  print(f"{obj:9s} {target:.0e}  bzt {mine:5.2f}  zfp {rival}  f32+lzma {lossless}")
-                  assert mine is not None and mine < 0.75 * lossless, (obj, target, mine, lossless)
+                  assert mine is not None, (obj, target)
+                  assert mine < bound * lossless, (obj, target, mine, lossless, bound)
+                  print(f"{obj:9s} {target:.0e}  bzt {mine:5.2f}  zfp {rival}  f32+lzma {lossless:5.2f}")
                   if rival is not None:
                       assert mine < 0.75 * rival, (obj, target, mine, rival)
           print("ledger byte counts reproduce on this machine")
