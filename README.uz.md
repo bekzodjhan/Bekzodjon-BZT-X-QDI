@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — sonli formatlar, siqish, AI xotirasi va
 verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.8.0** · [english](README.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.9.0** · [english](README.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 2012-yil 18-mart
@@ -180,6 +180,38 @@ Reja <50 ms edi — enkod yetilmadi, hisobotda shunday yozilgan.
 
 ---
 
+## To'qqizinchi natija: o'z o'lchovimiz xato edi — kalitlar to'landi, lekin ishlatilmadi
+
+To'rt reliz davomida KV-kesh harnessi `kv_store` ni **attention skorlaridan keyin** chaqirgan.
+Kalitlar kodlanib, baytlarda sanalib, keyin **ishlatilmagan**: v0.5–v0.8 dagi barcha sifat
+raqamlari faqat value kvantlashini o'lchagan. Nuqson **anomaliya** bilan topildi — end-to-end
+taqsimotchi o'n ikkita kalit guruhiga **aynan nol** foyda berdi — kodni o'qish bilan emas.
+
+Tuzatilgan (512 token, 4 718 592 qiymat):
+
+| saqlash | bit/qiymat | KL (e'lon → tuzatilgan) |
+|---|---|---|
+| int8 | 8.06 | 3.8e-5 → **7.68e-5** |
+| int6 | 6.06 | 6.2e-4 → **1.27e-3** |
+| hull 1e-2 | 10.96 | 1.87e-3 → **3.00e-3** |
+| flat 1e-1 | 6.80 | 1.84e-3 → **2.24e-3** |
+| flat 3e-2 | 8.53 | 2.34e-4 → **2.55e-4** |
+| flat 3e-2 + qalloc | 8.50 | 2.34e-4 → **2.11e-4** |
+
+Uch hukm o'zgardi: int6 ning 6-bit ustunligi **3.5×** (4.8× emas), eng yaxshi blok **128**
+(192 emas), `qalloc` esa **kichik foyda** (17 %) — chunki u faqat kalitlarni taqsimlaydi.
+To'rtta regressiya testi nuqsonni takrorlanmas qildi.
+
+**Uch hujum:** (1) end-to-end taqsimotchi ham yiqildi (4.42e-3 vs 3.23e-3) — KL qatlamlar
+bo'yicha **qo'shilmaydi** (nazariya −5.39e-3, o'lchov +1.19e-3). (2) "Kafolatni sotish" o'ldi:
+int8 chegarasi qattiqroq, lekin eng yomon attention xatosi bizda **3.2× kichik** — qiymat
+chegarasi oqibatni bashorat qilmaydi. (3) **Format v1 muzlatildi**: 20 test vektori + spetsifikasiyadan
+yozilgan **mustaqil dekoder**.
+
+*Hisobot: [`docs/HARNESS_FIX_REPORT.pdf`](docs/HARNESS_FIX_REPORT.pdf).*
+
+---
+
 ## Sakkizinchi natija: yo'l xaritasi yopildi — 6 bajarildi, 2 qisman, 1 bajarilmadi, 6 ochiq, 9 to'silgan
 
 `docs/ROADMAP_0.3.md` da 24 band bor edi. Endi hammasining holati va dalili yozilgan
@@ -264,7 +296,7 @@ o'zgarishi. Yozib qo'yildi.
 pip install -r requirements.txt
 pip install -r requirements-bench.txt            # ZFP + backendlar; ixtiyoriy, best-effort
 
-python3 -m pytest experiments -q                 # 104 test, ~5 daqiqa (ledger ZFP ni chaqiradi)
+python3 -m pytest experiments -q                 # 110 test, ~5 daqiqa (ledger ZFP ni chaqiradi)
 python3 -m experiments.softmax_cliff.run         # results/*.json + results/*.csv
 python3 -m experiments.softmax_cliff.charts      # docs/figures/*.png
 python3 -m experiments.bzt_ledger.run            # ledger: 6 haqiqiy obyekt, ~2.5 daqiqa
@@ -279,6 +311,8 @@ python3 -m experiments.kv_squeeze.run            # sifat/bit: kodek vs int8/int4
 python3 -m experiments.kv_squeeze.charts         # sifat-bit grafigi
 python3 -m experiments.kv_squeeze.sweep          # 6-bit grid: blok, clipping, taqsimot
 python3 -m experiments.robustness.fuzz          # 100k mutatsiya, deterministik urug'
+python3 -m experiments.kv_squeeze.bound          # kafolat vs o'lchangan eng yomon holat
+python3 -m experiments.kv_squeeze.alloc_e2e      # 26 forward: taqsimot foyda beradimi?
 ```
 
 Yuqoridagi har bir jadval ikkinchi buyruq bilan qayta hosil bo'ladi. `results/meta.json` da
@@ -329,6 +363,8 @@ docs/
   KV_SQUEEZE_REPORT.md/.pdf    tuzatish: int8 hull kodekni yutadi, flat rejim hal qiladi
   SIX_BIT_REPORT.md/.pdf       bajarilmagan 6-bit maqsadi va tashxis
   ROADMAP_CLOSURE.md/.pdf      24 band: holat va dalil
+  HARNESS_FIX_REPORT.md/.pdf   harness nuqsoni, tuzatilgan jadvallar, uch hujum
+  FORMAT_V1.md                 bzt-flat-v1 spetsifikatsiyasi (20 vektor)
   ROADMAP_0.3.md            qolgan ishlar, har birida qabul testi
   figures/                  o'nta o'lchangan grafik (har bir eksperimentga beshtadan)
   plan/                     dastur nizomi: master reja, vazifalar registri, shu brief

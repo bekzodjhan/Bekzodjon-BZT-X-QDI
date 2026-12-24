@@ -24,7 +24,7 @@ BZT-2L codec vendored unchanged from the parent repository (`twolayer.py`, `cont
 ```bash
 pip install -r requirements.txt
 pip install -r requirements-bench.txt             # optional competitors (zfpy, brotli, zstandard)
-python3 -m pytest experiments -q                 # 104 tests, ~5 min
+python3 -m pytest experiments -q                 # 110 tests, ~5 min
 python3 -m experiments.softmax_cliff.run         # -> experiments/softmax_cliff/results/
 python3 -m experiments.bzt_ledger.run            # -> experiments/bzt_ledger/results/ (~2.5 min)
 python3 -m experiments.bzt_ledger.charts         # -> docs/figures/
@@ -65,6 +65,21 @@ python3 scripts/md2pdf.py docs/BZT_LEDGER_REPORT.md docs/BZT_LEDGER_REPORT.pdf "
   saying which encoder speed it assumes.
 - `data/` is 2.1 MB of real data (SGP4 trajectories + NASA OMNI2) and therefore committed.
   Do not add anything bigger without a reason that survives review.
+
+## the harness bug (v0.5 - v0.8) and what it taught
+
+- `GPT2.forward` applies `kv_store` **before** the attention scores. It used to be after, so
+  quantised keys were paid for and never used; every KL from v0.5 to v0.8 was values-only.
+  `experiments/ai_attention/tests/test_kv_ordering.py` makes that unrepeatable: zero the keys
+  and the logits must move.
+- A metric that returns **exactly zero** twelve times is a bug, not a finding.
+- Allocation is exhausted: per-layer KL is not additive (sum of best gains predicted -5.39e-3,
+  measured +1.19e-3), so uniform is a local optimum. Do not re-run an allocator without a new
+  quantiser underneath it.
+- Per-value bounds do not predict attention damage: int8 states the tighter bound and has the
+  worse measured worst case (score error 3.2x, row drift 1.8x). Report both, claim neither alone.
+- `docs/FORMAT_V1.md` is frozen; `experiments/robustness/vectors.py` holds an independent
+  decoder for its 20 vectors. Change the spec only by adding a v2.
 
 ## robustness and the shipped recipe
 

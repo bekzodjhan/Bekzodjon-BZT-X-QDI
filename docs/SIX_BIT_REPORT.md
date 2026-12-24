@@ -6,6 +6,14 @@ v0.6 ended with a promise: **beat int6 (6.06 bits, per-token KL 6.2e-4) at six b
 clipping, better blocks and per-tensor precision. This report keeps the target, reports the
 result and shows the three levers that did not deliver it.
 
+> **CORRECTION (v0.9.0, 24 December 2026).** The harness behind the tables below called
+> `kv_store` *after* the attention scores were formed, so quantised **keys were counted in the
+> bytes and then ignored**. Every quality number in this report was therefore measured on values
+> only, and is optimistic. The tables stay as published; the corrected numbers, the regression
+> tests and the flipped verdicts are in `docs/HARNESS_FIX_REPORT.pdf`. Two verdicts moved:
+> int6 at six bits wins by **3x** (not 4.8x), and query-weighted allocation is a **small win**
+> (2.11e-4 against 2.55e-4 at the same bits), not a no-op.
+
 ## 0. O'zbekcha xulosa (asosiy)
 
 **Maqsad bajarilmadi.** 6 bitda eng yaxshi `flat` natijasi — **KL 2.96e-3** (blok 192), int6

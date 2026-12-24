@@ -140,6 +140,18 @@ jobs:
           assert all(row["defects"] == 0 for row in result["decoders"].values()), result
           print("no defects in", result["mutations"], "mutated streams")
           PY
+      - name: The cache store is actually used, and the spec vectors decode
+        run: |
+          python -m pytest experiments/ai_attention/tests/test_kv_ordering.py experiments/robustness/tests/test_vectors.py -q
+          python - <<'PY'
+          import json, pathlib
+          rows = {r["config"]: r for r in __import__("csv").DictReader(pathlib.Path("experiments/kv_squeeze/results/sweep.csv").open())}
+          int6, b128 = float(rows["int6 reference"]["kl_mean"]), float(rows["flat b128 clip1"]["kl_mean"])
+          assert int6 < b128 * 0.45, "int6 must still win at six bits"
+          vectors = json.loads(pathlib.Path("experiments/robustness/vectors_v1.json").read_text())["vectors"]
+          assert len(vectors) == 20
+          print("keys are used, int6 still wins, 20 spec vectors present")
+          PY
       - name: Results must not depend on the machine
         run: |
           python - <<'PY'
