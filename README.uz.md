@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — sonli formatlar, siqish, AI xotirasi va
 verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.10.0** · [english](README.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.11.0** · [english](README.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 2012-yil 18-mart
@@ -180,6 +180,33 @@ Reja <50 ms edi — enkod yetilmadi, hisobotda shunday yozilgan.
 
 ---
 
+## O'lchangan yutuq: har qatorda zfp dan 57.1 % kam bit, sozlash yana 4.6 % beradi
+
+Olti haqiqiy telemetriya obyekti, uchta xato talabi, o'n sakkiz qator. Har bir qator kodlanadi,
+dekodlanadi va faqat **dekodlangan** eng yomon xato talabga sig'sa qabul qilinadi.
+
+| | jami bit (18 qator) | zfp ga qarshi |
+|---|---|---|
+| zfp | 223.84 | — |
+| hull kod, ledger standarti | 100.55 | 2.23x kam |
+| **hull kod, sozlangan** | **95.93** | **2.33x kam, 57.1 % tejam** |
+
+**18/18 qatorda yutamiz**, **1.38x – 7.35x**. Eng yaxshi qator — Voyager1: **1.91 bit**, zfp da
+**14.00 bit** (86.4 % tejam), bir xil eng yomon xatoda.
+
+**Sozlash — algoritm, tugma emas:** har obyekt va talab uchun uchta blok to'plami × konteyner
+backendlari, maqsad — eng kichik oqim, shart — dekodlangan xato. **8/18 qatorda** kichik to'plam
+(64…4096) tanlandi — har doim **sakrashli** kanallarda, chunki 512 qiymatli blok sakrashdan
+o'tib, har bir qiymat uchun to'laydi. Foyda: jami **4.6 %**, o'rtacha **5.7 %**, eng ko'p
+**28.3 %**. Backend hamma joyda `lzma6`.
+
+**Tezlik, xuddi shunday aniqlikda:** encode median **0.924 s**, zfp **0.0003 s** — **2749x
+sekin** (Python vs C). Decode **1.0 ms** vs **0.3 ms** — 3.1x. Zichlik bizniki, tezlik zfp niki.
+
+*Hisobot: [`docs/TUNING_REPORT.pdf`](docs/TUNING_REPORT.pdf).*
+
+---
+
 ## O'ninchi natija: KV-kesh yopildi, flat ning mahsulot da'vosi ham yopildi
 
 Olti oila, ikki kontekst, tuzatilgan harness — va g'olib **bizniki emas**. 6 bitda har bir qator
@@ -329,7 +356,7 @@ o'zgarishi. Yozib qo'yildi.
 pip install -r requirements.txt
 pip install -r requirements-bench.txt            # ZFP + backendlar; ixtiyoriy, best-effort
 
-python3 -m pytest experiments -q                 # 116 test, ~5 daqiqa (ledger ZFP ni chaqiradi)
+python3 -m pytest experiments -q                 # 118 test, ~5 daqiqa (ledger ZFP ni chaqiradi)
 python3 -m experiments.softmax_cliff.run         # results/*.json + results/*.csv
 python3 -m experiments.softmax_cliff.charts      # docs/figures/*.png
 python3 -m experiments.bzt_ledger.run            # ledger: 6 haqiqiy obyekt, ~2.5 daqiqa
@@ -399,6 +426,7 @@ docs/
   HARNESS_FIX_REPORT.md/.pdf   harness nuqsoni, tuzatilgan jadvallar, uch hujum
   FORMAT_V1.md                 bzt-flat-v1 spetsifikatsiyasi (20 vektor)
   KV_BOUNDARY.md/.pdf          6 bitda olti oila, va telemetriyada flat vs zfp
+  TUNING_REPORT.md/.pdf        yutuq: zfp dan 57.1 % kam bit, qator-qator
   ROADMAP_0.3.md            qolgan ishlar, har birida qabul testi
   figures/                  o'nta o'lchangan grafik (har bir eksperimentga beshtadan)
   plan/                     dastur nizomi: master reja, vazifalar registri, shu brief

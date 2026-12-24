@@ -29,6 +29,7 @@ from bztqdi import container
 from experiments.bzt_ledger import cost, datasets, ledger
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
+RESULTS = ROOT / "experiments" / "bzt_ledger" / "results"
 def _zfp_usable() -> bool:
     """A present-but-broken zfpy must skip the same tests as an absent one."""
     if importlib.util.find_spec("zfpy") is None:
@@ -222,3 +223,34 @@ def test_ledger_csv_covers_every_object_and_method():
         data = list(csv.DictReader(fh))
     assert {"bzt2l", "zfp_fixed_accuracy", "float32+lzma6"} <= {r["method"] for r in data}
     assert len({r["object"] for r in data}) >= 5
+
+
+def test_tuning_is_pinned() -> None:
+    """The measured win: tuning buys a little, and every row still beats zfp by a wide margin."""
+    import json
+
+    data = json.loads((RESULTS / "tuned.json").read_text(encoding="utf-8"))
+    rows = data["rows"]
+    assert len(rows) == 18
+    for row in rows:
+        assert row["tuned_bits"] <= row["default_bits"] * 1.0001, row
+        assert row["tuned_worst_err"] <= float(row["param"]) * 1.0000001, row
+        assert row["gain_vs_zfp"] > 1.0, row
+
+    tuned = sum(r["tuned_bits"] for r in rows)
+    default = sum(r["default_bits"] for r in rows)
+    zfp = sum(r["zfp_bits"] for r in rows)
+    assert 1 - tuned / zfp >= 0.55, (tuned, zfp)          # 57.1 % measured
+    assert 1 - tuned / default >= 0.04, (tuned, default)  # 4.6 % measured
+    assert min(r["gain_vs_zfp"] for r in rows) >= 1.35
+    assert max(r["gain_vs_zfp"] for r in rows) >= 7.0
+
+
+def test_tuning_uses_the_small_block_set() -> None:
+    """The lever must be real, not decoration: the 64..4096 set has to win somewhere."""
+    import json
+
+    rows = json.loads((RESULTS / "tuned.json").read_text(encoding="utf-8"))["rows"]
+    small = [r for r in rows if r["tuned_blocks"] == "small"]
+    assert len(small) >= 8, len(small)
+    assert all(r["tuned_backend"] == "lzma6" for r in rows)
