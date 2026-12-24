@@ -1,0 +1,17 @@
+{
+  "rows": 102,
+  "v1_total_bits_per_value": 1338.0899074327258,
+  "v2_total_bits_per_value": 1339.8874343283624,
+  "index_delta_percent": 0.13433528536848094,
+  "index_bytes_per_block_median": 2.0,
+  "block_read_ratio_median": 1.1782492342894195,
+  "block_read_ratio_worst": 1.6009380737314653,
+  "reader_ratio_median": 0.952897580497809,
+  "reader_ratio_worst": 1.7923545903725318,
+  "touched_ratio_v2_median": 0.6661522633744856,
+  "touched_ratio_v2_worst": 0.9449715370018975,
+  "touched_ratio_v1_median": 0.6649484536082474,
+  "flat_rows": 68,
+  "flat_block_read_ratio_median": 0.16012280049149058,
+  "flat_block_read_ratio_worst": 0.22954869570121209
+}
