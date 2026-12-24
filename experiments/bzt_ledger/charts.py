@@ -234,8 +234,13 @@ def fig_breakeven() -> pathlib.Path:
 
 def main() -> int:
     FIGURES.mkdir(parents=True, exist_ok=True)
-    for fn in (fig_pipeline, fig_rate_accuracy, fig_pareto, fig_cost, fig_breakeven):
+    for fn in (fig_pipeline, fig_rate_accuracy, fig_pareto, fig_cost):
         print("wrote", fn())
+    data = json.loads((RESULTS / "cost.json").read_text(encoding="utf-8"))
+    if "breakeven" in data:
+        print("wrote", fig_breakeven())
+    else:
+        print("skipped the break-even figure: no rival was measured")
     return 0
 
 

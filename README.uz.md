@@ -123,6 +123,7 @@ o'lchovi o'z child jarayonida yuradi (`zfp_worker.py`).
 
 ```bash
 pip install -r requirements.txt
+pip install -r requirements-bench.txt            # ZFP + backendlar; ixtiyoriy, best-effort
 
 python3 -m pytest experiments -q                 # 48 test, ~2 daqiqa (ledger ZFP ni chaqiradi)
 python3 -m experiments.softmax_cliff.run         # results/*.json + results/*.csv

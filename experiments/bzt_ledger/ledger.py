@@ -68,7 +68,11 @@ def bzt(obj, tol: float) -> dict:
 # ----------------------------------------------------------------------- ZFP
 
 def zfp(name: str, tolerances=TOLERANCES, rates=RATES) -> dict:
-    """Run ZFP one measurement per child process; see zfp_worker for why."""
+    """Run ZFP one measurement per child process; see zfp_worker for why.
+
+    If the binding is not installed the result carries `available: False` and empty lists,
+    and every caller degrades to "ZFP not measured" instead of inventing a row.
+    """
     out = {"accuracy": [], "rate": [], "failures": []}
     for mode, params, key in (("accuracy", tolerances, "accuracy"), ("rate", rates, "rate")):
         for param in params:
@@ -88,6 +92,7 @@ def zfp(name: str, tolerances=TOLERANCES, rates=RATES) -> dict:
                 item = {"rate": item.pop("param"), **item}
                 item.pop("n", None)
             out[key].append(item)
+    out["available"] = bool(out["accuracy"] or out["rate"])
     return out
 
 
@@ -236,10 +241,11 @@ def speed_table(obj, zfp_result: dict, tol: float = 1e-3) -> list[dict]:
     rows = [{"codec": "bzt2l", "payload_mb": mb,
              "encode_mb_s": mb / r["encode_s"], "decode_mb_s": mb / r["decode_s"],
              "bits_per_value": r["bits_per_value"]}]
-    fa = next(a for a in zfp_result["accuracy"] if abs(a["tolerance"] - tol) < 1e-12)
-    rows.append({"codec": "zfp", "payload_mb": mb,
-                 "encode_mb_s": mb / fa["encode_s"], "decode_mb_s": mb / fa["decode_s"],
-                 "bits_per_value": 8 * fa["bytes"] / n})
+    fa = next((a for a in zfp_result["accuracy"] if abs(a["tolerance"] - tol) < 1e-12), None)
+    if fa:
+        rows.append({"codec": "zfp", "payload_mb": mb,
+                     "encode_mb_s": mb / fa["encode_s"], "decode_mb_s": mb / fa["decode_s"],
+                     "bits_per_value": 8 * fa["bytes"] / n})
     for codec in ("lzma6", "brotli11", "zstd19"):
         if codec not in _codecs():
             continue
