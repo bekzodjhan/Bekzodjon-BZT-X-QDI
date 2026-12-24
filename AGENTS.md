@@ -86,6 +86,19 @@ python3 scripts/md2pdf.py docs/BZT_LEDGER_REPORT.md docs/BZT_LEDGER_REPORT.pdf "
 - **"Optimal block 128" is a distortion claim, not a bit claim** (KV sweep: 192 is 0.06 bits
   smaller and 7 % worse KL). Choosing B for quality belongs to WP-3.
 
+## the attention metric (WP-3)
+
+- `experiments/attention_metric/` measures 73 728 attention rows and says the row damage is set by
+  the **coherent score error** `E = max_i |e_i|` (the error times the value norm), not by the
+  stated per-value bound. `spearman(KL, E)` is 0.748 for int8 against 0.348 for flat.
+- **A stated bound orders stores backwards.** int8 looks 3.10x safer per value (0.0524 against
+  0.0169) and is 3.03x worse in KL (2.348e-3 against 7.757e-4). Never quote a per-value bound as a
+  quality claim; quote KL on rows.
+- Pinsker (`KL >= ||p-q||_1^2/2`) and the shift lemma were checked, not assumed: 0 violations in
+  both stores, median slack 1.65x. Report the slack; the inequality is loose, not decorative.
+- Row-shift invariance is what lets a store be used without recalibration, and it is the reason
+  `exp/dot` is the wrong plane to compress.
+
 ## random access (v0.13, WP-1)
 
 - `bztqdi/blockindex.py` is the only place that knows how to read one block. `parse()` reads the
@@ -244,3 +257,58 @@ Create `experiments/<name>/{run.py,charts.py,results/}`, write the report to
 `docs/<NAME>_REPORT.md`, add a `tests/` suite that pins the claims the report makes, and add a
 CI step that re-runs it and asserts one or two headline numbers. A figure that cannot be
 regenerated from `results/` is a bug.
+
+## additivity (WP-4)
+
+- `experiments/additivity/results/per_group.json` holds, for every one of the 24 (layer, kind)
+  groups, the end-to-end KL at 5, 6 and 7 bits with only that group quantised. Re-run with
+  `python3 -m experiments.additivity.run` (72 forward passes, ~18 min; it resumes).
+- **KL is convex in bits here**: removing a bit costs 3.0-7.7x (median 4.4x) what adding one
+  gains, in 24 of 24 groups. Any allocator must price both sides; a one-sided gain probe
+  mis-allocates by construction. The recorded failure (+1.19e-3 KL against uniform) is predicted
+  to +1.48e-3 by summing costs on the lowered half and gains on the raised half.
+- **Layers amplify but that is not the main story**: `sum_g KL_g(6)` is 0.886x the joint KL
+  (kappa = 1.13). Quote kappa, but do not blame the allocator's loss on it — 13 % is not 100 %.
+- The allocator in `alloc_e2e.py` raised the top half by one-sided gain;
+  `test_the_allocator_chose_by_gain_alone` pins that so the mistake stays visible.
+
+## break-even (WP-5)
+
+- `experiments/breakeven/model.py` is the closed form for "how slow may the encoder be":
+  `v_be = 8/(8/(v_rival*1e6) + (b_rival-b_bzt)/8*P_byte/(P_cpu/3600))/1e6`. It reproduces the
+  pinned 0.256651 MB/s in `cost_fast.json`; a test fails if the two ever disagree by > 1e-4.
+- **The bar is scale-free**: storage, egress and CPU all scale with samples, so the break-even
+  speed does not depend on fleet size; only the dollar saving does ($0.58 -> $579.84 over the
+  three workloads). Do not quote a break-even "for a constellation" — it is per value.
+- Elasticities are exact and worth quoting instead of re-deriving: CPU price +1.00, storage
+  -0.43, egress -0.57, `bits_rival` -2.01, `bits_bzt` +1.01, rival speed +0.0008 (negligible).
+- The model assumes one encode, list prices, 12-month retention and 4 passes/year. Re-encoding
+  divides the bar; contract prices belong in `PRICES`, not in a new script.
+
+## the formal bound (WP-6)
+
+- `proofs/round_bound.py` is the only machine-checked claim in the repo:
+  `python -m proofs.round_bound` must print `PROOF OK`, and CI runs it. A `sat` or `unknown` is a
+  failure, never a pass.
+- **The level count must be an integer.** Z3 finds a counter-example without it
+  (`n = 3/2, y = 3/2, c = 2`), so `n = 2**bits - 1` is a hypothesis, not a detail.
+- **`flat`'s promise is `tol*span + header_slack(lo, hi)`**, not `tol*span`: the header stores
+  `lo` and `hi` as float32. Use `flat.stated_bound(lo, hi, tol)` when quoting a bound and
+  `flat.bound_reachable(lo, hi, tol)` before encoding. The naive bound is false on real data
+  (Voyager-1 `VY` at 1e-4: promised 5.4e-9, delivered 2.7e-5) and a test keeps it false.
+- The taper half of the hull code is proved for `k in 1..32`, `m in {2,3,7,15,31}`; the float32
+  and float64 terms are analytic bounds only (see the PROOF GAP in `docs/FORMAL_BOUND.md`).
+
+## prior art (WP-7)
+
+- `experiments/prior_art/sources.json` is the only place a citation may live; `run.py` generates
+  `docs/PRIOR_ART.md` from it, so the table cannot drift from the checked list.
+  `check_sources.py` re-fetches every URL (arXiv API for IDs, DOI for journals) and must be run by
+  hand after edits.
+- **Never invent a URL.** Every row carries `verified` (date + method). The test suite checks shape
+  and honesty, not the network; a stale link is found by running the checker.
+- **The honest count is 10 KNOWN / 6 PARTLY NEW / 0 NEW.** Block-floating-point, error-bounded
+  compression, tapered exponents, 6-bit KV, Pinsker and formal FP bounds all belong to someone
+  else; `docs/PRIOR_ART.md` section 4 lists what this repo must stop claiming.
+- When adding a claim to a report, add the closest prior art first. If there is none, say so
+  explicitly — "no prior art found" is a claim that needs the same evidence as any other.
