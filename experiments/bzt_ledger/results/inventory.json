@@ -1,0 +1,74 @@
+[
+ {
+  "file": "GOES16.npz",
+  "object": "GOES16",
+  "channels": 6,
+  "samples": 1441,
+  "bytes_float64": 69168,
+  "sha256": "8d67877c4526c4e15c36c251481ecd29f3b62e6cb94cab1268d196f13538959b"
+ },
+ {
+  "file": "ISS.npz",
+  "object": "ISS",
+  "channels": 6,
+  "samples": 8641,
+  "bytes_float64": 414768,
+  "sha256": "09ff3ee16a057ff20f5e72868b47601d8b4d8624597e93b1bff23d2005123df0"
+ },
+ {
+  "file": "Moon.npz",
+  "object": "Moon",
+  "channels": 6,
+  "samples": 1489,
+  "bytes_float64": 71472,
+  "sha256": "0ef6559dcaf4cc8e2510eab993a050afa26e54a655360afaeed38beaddf9b8e0"
+ },
+ {
+  "file": "Moon_long.npz",
+  "object": "Moon_long",
+  "channels": 6,
+  "samples": 8785,
+  "bytes_float64": 421680,
+  "sha256": "aec4336120b2c903b0f8624e86eedb9af7ff2d6ae5a8e0ab14cfb8c94d99d4d8"
+ },
+ {
+  "file": "Parker.npz",
+  "object": "Parker",
+  "channels": 6,
+  "samples": 2881,
+  "bytes_float64": 138288,
+  "sha256": "356903d470e5559eefbc787c0525c3dad54c19bdae6b8086ce3de4df27db14f3"
+ },
+ {
+  "file": "Parker_long.npz",
+  "object": "Parker_long",
+  "channels": 6,
+  "samples": 8785,
+  "bytes_float64": 421680,
+  "sha256": "c5feafc32ff5ceeb03492f8c7dff12ea563e14848a8d75c8e374ab0ea83e2314"
+ },
+ {
+  "file": "Voyager1.npz",
+  "object": "Voyager1",
+  "channels": 6,
+  "samples": 1461,
+  "bytes_float64": 70128,
+  "sha256": "26fb7e7ee1310bed872f355bd70cd2bfbcb259227d34a2303242c522652c3872"
+ },
+ {
+  "file": "Voyager1_long.npz",
+  "object": "Voyager1_long",
+  "channels": 6,
+  "samples": 3654,
+  "bytes_float64": 175392,
+  "sha256": "67514035c112e8d07bb2e9b8654daacba8f62cb1ac4e4119b60f92c2029abafb"
+ },
+ {
+  "file": "omni2_2015_2024.npz",
+  "object": "omni2_2015_2024",
+  "channels": 4,
+  "samples": 87672,
+  "bytes_float64": 2805504,
+  "sha256": "16e32f0dea91684fb5d7c618f14bb0c20f8b87db63e39f5077fe3187a630f82c"
+ }
+]

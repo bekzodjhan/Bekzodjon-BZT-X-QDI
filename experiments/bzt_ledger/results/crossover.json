@@ -1,0 +1,56 @@
+{
+ "GOES16": [
+  {
+   "tolerance": 1e-05,
+   "bits_per_value": 12.668979875086745,
+   "worst_err_rel_span": 7.621998539360473e-06
+  },
+  {
+   "tolerance": 1e-06,
+   "bits_per_value": 15.707610455702058,
+   "worst_err_rel_span": 9.517519942195965e-07
+  },
+  {
+   "tolerance": 1e-07,
+   "bits_per_value": 19.608605135322694,
+   "worst_err_rel_span": 8.933579279133689e-08
+  },
+  {
+   "tolerance": 1e-08,
+   "bits_per_value": 22.89151052509831,
+   "worst_err_rel_span": 7.4162484556555735e-09
+  },
+  {
+   "tolerance": "float32+lzma6",
+   "bits_per_value": 22.425167707610456,
+   "worst_err_rel_span": 2.57873275322595e-08
+  }
+ ],
+ "ISS": [
+  {
+   "tolerance": 1e-05,
+   "bits_per_value": 11.705435327701268,
+   "worst_err_rel_span": 7.6289525464954225e-06
+  },
+  {
+   "tolerance": 1e-06,
+   "bits_per_value": 14.785325772480038,
+   "worst_err_rel_span": 9.536694592107942e-07
+  },
+  {
+   "tolerance": 1e-07,
+   "bits_per_value": 18.849052964548857,
+   "worst_err_rel_span": 5.9597561140473576e-08
+  },
+  {
+   "tolerance": 1e-08,
+   "bits_per_value": 21.91659915904795,
+   "worst_err_rel_span": 7.4503191396419754e-09
+  },
+  {
+   "tolerance": "float32+lzma6",
+   "bits_per_value": 21.89314508351657,
+   "worst_err_rel_span": 2.800468582784752e-08
+  }
+ ]
+}

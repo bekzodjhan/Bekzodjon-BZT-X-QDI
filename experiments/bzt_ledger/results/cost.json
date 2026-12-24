@@ -1,0 +1,438 @@
+{
+ "target_error": 0.001,
+ "per_object_bits": {
+  "GOES16": {
+   "bzt2l": 5.857786738171705,
+   "zfp_fixed_accuracy": 10.553042185891352,
+   "uint16+lzma6": 11.158917418459403,
+   "encode_mb_s": {
+    "bzt2l": 0.2555905575248296,
+    "zfp": 298.8593145705058,
+    "lzma6": 11.406943808066815,
+    "brotli11": 0.45813133442851084,
+    "zstd19": 35.29379346201126
+   },
+   "decode_mb_s": {
+    "bzt2l": 61.50130838579344,
+    "zfp": 295.12435597399104,
+    "lzma6": 83.24778039602653,
+    "brotli11": 186.82995709314224,
+    "zstd19": 1329.3868920192297
+   }
+  },
+  "ISS": {
+   "bzt2l": 4.700944063616539,
+   "zfp_fixed_accuracy": 10.277840809911492,
+   "uint16+lzma6": 9.92724607491417,
+   "encode_mb_s": {
+    "bzt2l": 0.1465111671206864,
+    "zfp": 380.34349087836887,
+    "lzma6": 9.966818602810003,
+    "brotli11": 0.7346487108014124,
+    "zstd19": 30.818890940848444
+   },
+   "decode_mb_s": {
+    "bzt2l": 170.05532550404953,
+    "zfp": 323.3758428254564,
+    "lzma6": 90.76549577241438,
+    "brotli11": 215.15329301504903,
+    "zstd19": 1547.2434364612727
+   }
+  },
+  "Moon": {
+   "bzt2l": 7.215149126628074,
+   "zfp_fixed_accuracy": 10.731957394613907,
+   "uint16+lzma6": 14.492052831878219,
+   "encode_mb_s": {
+    "bzt2l": 0.2669205220049216,
+    "zfp": 307.16996381700517,
+    "lzma6": 12.594750953897549,
+    "brotli11": 0.5215050721596094,
+    "zstd19": 41.52577235800072
+   },
+   "decode_mb_s": {
+    "bzt2l": 73.83631256067663,
+    "zfp": 292.53438211764205,
+    "lzma6": 87.22703413731699,
+    "brotli11": 184.24939870737018,
+    "zstd19": 1387.5363993941057
+   }
+  },
+  "OMNI2": {
+   "bzt2l": 7.124917781954604,
+   "zfp_fixed_accuracy": 10.432918792578821,
+   "uint16+lzma6": 7.8819235331690845,
+   "encode_mb_s": {
+    "bzt2l": 0.13315708380886845,
+    "zfp": 290.8777302099533,
+    "lzma6": 7.132694832906794,
+    "brotli11": 1.580938725405929,
+    "zstd19": 8.900728142758032
+   },
+   "decode_mb_s": {
+    "bzt2l": 171.04617163695386,
+    "zfp": 221.8171736208957,
+    "lzma6": 225.6804971889635,
+    "brotli11": 900.1530819680531,
+    "zstd19": 2003.0267805328808
+   }
+  },
+  "Parker": {
+   "bzt2l": 4.250416548538787,
+   "zfp_fixed_accuracy": 9.876033227161138,
+   "uint16+lzma6": 13.921092213351846,
+   "encode_mb_s": {
+    "bzt2l": 0.21166387652733726,
+    "zfp": 372.5330669396319,
+    "lzma6": 11.270829921331263,
+    "brotli11": 0.34248530252190856,
+    "zstd19": 28.97172257394583
+   },
+   "decode_mb_s": {
+    "bzt2l": 109.51345045299382,
+    "zfp": 327.2554297962625,
+    "lzma6": 95.31062735180737,
+    "brotli11": 205.03544348682252,
+    "zstd19": 1314.7746834675434
+   }
+  },
+  "Voyager1": {
+   "bzt2l": 3.5730815039986186,
+   "zfp_fixed_accuracy": 15.499643776146334,
+   "uint16+lzma6": 14.60187086470454,
+   "encode_mb_s": {
+    "bzt2l": 0.2511780966574026,
+    "zfp": 239.2720296065982,
+    "lzma6": 14.158617377707836,
+    "brotli11": 1.8995653573984368,
+    "zstd19": 24.08814182519231
+   },
+   "decode_mb_s": {
+    "bzt2l": 88.65750779049348,
+    "zfp": 239.04284709519794,
+    "lzma6": 125.25764890237312,
+    "brotli11": 371.91542353127704,
+    "zstd19": 647.5944124411964
+   }
+  }
+ },
+ "codecs": {
+  "float64_raw": {
+   "bits": 64.0,
+   "encode_mb_s": 1000000.0,
+   "decode_mb_s": 1000000.0
+  },
+  "bzt2l": {
+   "bits": 5.279365400894122,
+   "encode_mb_s": 0.23142098659236993,
+   "decode_mb_s": 99.08547912174365
+  },
+  "zfp": {
+   "bits": 10.492980489235087,
+   "encode_mb_s": 303.01463919375544,
+   "decode_mb_s": 293.8293690458165
+  },
+  "uint16+lzma6": {
+   "bits": 12.540004815905625,
+   "encode_mb_s": 11.338886864699038,
+   "decode_mb_s": 93.03806156211087
+  },
+  "float32+lzma6": {
+   "bits": 20.560826851604403,
+   "encode_mb_s": 11.338886864699038,
+   "decode_mb_s": 93.03806156211087
+  }
+ },
+ "workloads": [
+  {
+   "workload": {
+    "name": "one satellite, housekeeping",
+    "satellites": 1,
+    "channels": 48,
+    "hz": 1.0
+   },
+   "results": {
+    "float64_raw": {
+     "bits_per_value": 64.0,
+     "samples_per_year": 1513728000.0,
+     "bytes_per_year": 12109824000.0,
+     "bytes_per_year_tb": 0.012109824,
+     "storage_usd": 3.342311424,
+     "egress_usd": 4.35953664,
+     "compute_usd": 8.073216e-07,
+     "total_usd": 7.7018488713216,
+     "storage_share": 0.4339622186622413,
+     "saving_percent_vs_float64": 0.0
+    },
+    "bzt2l": {
+     "bits_per_value": 5.279365400894122,
+     "samples_per_year": 1513728000.0,
+     "bytes_per_year": 998940403.6955822,
+     "bytes_per_year_tb": 0.0009989404036955822,
+     "storage_usd": 0.27570755141998066,
+     "egress_usd": 0.35961854533040954,
+     "compute_usd": 0.6982458854715343,
+     "total_usd": 1.3335719822219245,
+     "storage_share": 0.2067436592066158,
+     "saving_percent_vs_float64": 82.68504089728926
+    },
+    "zfp": {
+     "bits_per_value": 10.492980489235087,
+     "samples_per_year": 1513728000.0,
+     "bytes_per_year": 1985439796.2511063,
+     "bytes_per_year_tb": 0.001985439796251106,
+     "storage_usd": 0.5479813837653054,
+     "egress_usd": 0.7147583266503983,
+     "compute_usd": 0.0008932394406529575,
+     "total_usd": 1.2636329498563565,
+     "storage_share": 0.4336555040192622,
+     "saving_percent_vs_float64": 83.59312197670373
+    },
+    "uint16+lzma6": {
+     "bits_per_value": 12.540004815905625,
+     "samples_per_year": 1513728000.0,
+     "bytes_per_year": 2372769551.246399,
+     "bytes_per_year_tb": 0.002372769551246399,
+     "storage_usd": 0.6548843961440062,
+     "egress_usd": 0.8541970384487036,
+     "compute_usd": 0.01560004536636853,
+     "total_usd": 1.5246814799590784,
+     "storage_share": 0.4295221033061823,
+     "saving_percent_vs_float64": 80.20369517199511
+    },
+    "float32+lzma6": {
+     "bits_per_value": 20.560826851604403,
+     "samples_per_year": 1513728000.0,
+     "bytes_per_year": 3890437413.553179,
+     "bytes_per_year_tb": 0.0038904374135531787,
+     "storage_usd": 1.0737607261406774,
+     "egress_usd": 1.4005574688791442,
+     "compute_usd": 0.016470036471413846,
+     "total_usd": 2.4907882314912357,
+     "storage_share": 0.43109274107089246,
+     "saving_percent_vs_float64": 67.65986618140654
+    }
+   }
+  },
+  {
+   "workload": {
+    "name": "constellation of 12",
+    "satellites": 12,
+    "channels": 48,
+    "hz": 1.0
+   },
+   "results": {
+    "float64_raw": {
+     "bits_per_value": 64.0,
+     "samples_per_year": 18164736000.0,
+     "bytes_per_year": 145317888000.0,
+     "bytes_per_year_tb": 0.145317888,
+     "storage_usd": 40.107737088,
+     "egress_usd": 52.31443968,
+     "compute_usd": 9.687859200000002e-06,
+     "total_usd": 92.4221864558592,
+     "storage_share": 0.4339622186622412,
+     "saving_percent_vs_float64": 0.0
+    },
+    "bzt2l": {
+     "bits_per_value": 5.279365400894122,
+     "samples_per_year": 18164736000.0,
+     "bytes_per_year": 11987284844.346985,
+     "bytes_per_year_tb": 0.011987284844346986,
+     "storage_usd": 3.3084906170397677,
+     "egress_usd": 4.315422543964914,
+     "compute_usd": 8.378950625658414,
+     "total_usd": 16.002863786663095,
+     "storage_share": 0.20674365920661578,
+     "saving_percent_vs_float64": 82.68504089728926
+    },
+    "zfp": {
+     "bits_per_value": 10.492980489235087,
+     "samples_per_year": 18164736000.0,
+     "bytes_per_year": 23825277555.013275,
+     "bytes_per_year_tb": 0.023825277555013274,
+     "storage_usd": 6.575776605183663,
+     "egress_usd": 8.577099919804779,
+     "compute_usd": 0.010718873287835488,
+     "total_usd": 15.163595398276277,
+     "storage_share": 0.4336555040192621,
+     "saving_percent_vs_float64": 83.59312197670373
+    },
+    "uint16+lzma6": {
+     "bits_per_value": 12.540004815905625,
+     "samples_per_year": 18164736000.0,
+     "bytes_per_year": 28473234614.956787,
+     "bytes_per_year_tb": 0.028473234614956787,
+     "storage_usd": 7.858612753728073,
+     "egress_usd": 10.250364461384443,
+     "compute_usd": 0.18720054439642234,
+     "total_usd": 18.29617775950894,
+     "storage_share": 0.42952210330618223,
+     "saving_percent_vs_float64": 80.20369517199511
+    },
+    "float32+lzma6": {
+     "bits_per_value": 20.560826851604403,
+     "samples_per_year": 18164736000.0,
+     "bytes_per_year": 46685248962.638145,
+     "bytes_per_year_tb": 0.04668524896263815,
+     "storage_usd": 12.885128713688129,
+     "egress_usd": 16.806689626549733,
+     "compute_usd": 0.19764043765696615,
+     "total_usd": 29.889458777894827,
+     "storage_share": 0.43109274107089246,
+     "saving_percent_vs_float64": 67.65986618140654
+    }
+   }
+  },
+  {
+   "workload": {
+    "name": "fleet of 100, 10 Hz",
+    "satellites": 100,
+    "channels": 48,
+    "hz": 10.0
+   },
+   "results": {
+    "float64_raw": {
+     "bits_per_value": 64.0,
+     "samples_per_year": 1513728000000.0,
+     "bytes_per_year": 12109824000000.0,
+     "bytes_per_year_tb": 12.109824,
+     "storage_usd": 3342.3114240000004,
+     "egress_usd": 4359.53664,
+     "compute_usd": 0.0008073215999999999,
+     "total_usd": 7701.848871321601,
+     "storage_share": 0.4339622186622412,
+     "saving_percent_vs_float64": 0.0
+    },
+    "bzt2l": {
+     "bits_per_value": 5.279365400894122,
+     "samples_per_year": 1513728000000.0,
+     "bytes_per_year": 998940403695.5822,
+     "bytes_per_year_tb": 0.9989404036955821,
+     "storage_usd": 275.70755141998063,
+     "egress_usd": 359.6185453304096,
+     "compute_usd": 698.2458854715343,
+     "total_usd": 1333.5719822219244,
+     "storage_share": 0.2067436592066158,
+     "saving_percent_vs_float64": 82.68504089728926
+    },
+    "zfp": {
+     "bits_per_value": 10.492980489235087,
+     "samples_per_year": 1513728000000.0,
+     "bytes_per_year": 1985439796251.1062,
+     "bytes_per_year_tb": 1.9854397962511061,
+     "storage_usd": 547.9813837653053,
+     "egress_usd": 714.7583266503982,
+     "compute_usd": 0.8932394406529574,
+     "total_usd": 1263.6329498563564,
+     "storage_share": 0.4336555040192622,
+     "saving_percent_vs_float64": 83.59312197670373
+    },
+    "uint16+lzma6": {
+     "bits_per_value": 12.540004815905625,
+     "samples_per_year": 1513728000000.0,
+     "bytes_per_year": 2372769551246.399,
+     "bytes_per_year_tb": 2.372769551246399,
+     "storage_usd": 654.8843961440061,
+     "egress_usd": 854.1970384487036,
+     "compute_usd": 15.600045366368528,
+     "total_usd": 1524.6814799590782,
+     "storage_share": 0.42952210330618235,
+     "saving_percent_vs_float64": 80.20369517199512
+    },
+    "float32+lzma6": {
+     "bits_per_value": 20.560826851604403,
+     "samples_per_year": 1513728000000.0,
+     "bytes_per_year": 3890437413553.1787,
+     "bytes_per_year_tb": 3.8904374135531787,
+     "storage_usd": 1073.7607261406772,
+     "egress_usd": 1400.5574688791444,
+     "compute_usd": 16.470036471413845,
+     "total_usd": 2490.7882314912354,
+     "storage_share": 0.4310927410708924,
+     "saving_percent_vs_float64": 67.65986618140654
+    }
+   }
+  }
+ ],
+ "breakeven": {
+  "storage_saving_bits": 5.2136150883409655,
+  "bzt_encode_mb_s_measured": 0.23142098659236993,
+  "bzt_decode_mb_s_measured": 99.08547912174365,
+  "zfp_encode_mb_s_measured": 303.01463919375544,
+  "zfp_decode_mb_s_measured": 293.8293690458165,
+  "breakeven_encode_mb_s": 0.2571307059166901,
+  "net_saving_curve": [
+   {
+    "encode_mb_s": 0.05,
+    "bzt_total_usd": 3.8651501822114955,
+    "rival_total_usd": 1.2636329498563565,
+    "saving_usd": -2.601517232355139,
+    "saving_percent": -205.8760206158653
+   },
+   {
+    "encode_mb_s": 0.1,
+    "bzt_total_usd": 2.250506982211496,
+    "rival_total_usd": 1.2636329498563565,
+    "saving_usd": -0.9868740323551393,
+    "saving_percent": -78.09815599279221
+   },
+   {
+    "encode_mb_s": 0.25,
+    "bzt_total_usd": 1.2817210622114956,
+    "rival_total_usd": 1.2636329498563565,
+    "saving_usd": -0.018088112355139074,
+    "saving_percent": -1.4314372189483615
+   },
+   {
+    "encode_mb_s": 0.5,
+    "bzt_total_usd": 0.9587924222114956,
+    "rival_total_usd": 1.2636329498563565,
+    "saving_usd": 0.3048405276448609,
+    "saving_percent": 24.124135705666237
+   },
+   {
+    "encode_mb_s": 1.0,
+    "bzt_total_usd": 0.7973281022114956,
+    "rival_total_usd": 1.2636329498563565,
+    "saving_usd": 0.4663048476448609,
+    "saving_percent": 36.901922167973545
+   },
+   {
+    "encode_mb_s": 2.0,
+    "bzt_total_usd": 0.7165959422114957,
+    "rival_total_usd": 1.2636329498563565,
+    "saving_usd": 0.5470370076448609,
+    "saving_percent": 43.29081539912719
+   },
+   {
+    "encode_mb_s": 5.0,
+    "bzt_total_usd": 0.6681566462114956,
+    "rival_total_usd": 1.2636329498563565,
+    "saving_usd": 0.5954763036448609,
+    "saving_percent": 47.1241513378194
+   },
+   {
+    "encode_mb_s": 10.0,
+    "bzt_total_usd": 0.6520102142114956,
+    "rival_total_usd": 1.2636329498563565,
+    "saving_usd": 0.6116227356448609,
+    "saving_percent": 48.40192998405013
+   },
+   {
+    "encode_mb_s": 50.0,
+    "bzt_total_usd": 0.6390930686114956,
+    "rival_total_usd": 1.2636329498563565,
+    "saving_usd": 0.6245398812448609,
+    "saving_percent": 49.42415290103471
+   },
+   {
+    "encode_mb_s": 200.0,
+    "bzt_total_usd": 0.6366711038114957,
+    "rival_total_usd": 1.2636329498563565,
+    "saving_usd": 0.6269618460448608,
+    "saving_percent": 49.61581969796931
+   }
+  ]
+ }
+}

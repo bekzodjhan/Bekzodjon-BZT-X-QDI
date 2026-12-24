@@ -33,6 +33,27 @@ jobs:
         run: |
           python -m experiments.softmax_cliff.run
           python -m experiments.softmax_cliff.charts
+      - name: Ledger reproduces its byte counts
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        run: |
+          python -m experiments.bzt_ledger.run
+          python -m experiments.bzt_ledger.charts
+          python - <<'PY'
+          import csv, pathlib
+          rows = list(csv.DictReader(pathlib.Path("experiments/bzt_ledger/results/frontier.csv").open()))
+          def bits(obj, method, target):
+              for r in rows:
+                  if r["object"] == obj and r["method"] == method and float(r["target_error"]) == target:
+                      return float(r["bits_per_value"])
+              raise SystemExit(f"missing {obj} {method} {target}")
+          # byte counts, not timings: BZT-2L must stay well under ZFP at equal error
+          for obj in ("ISS", "GOES16", "Moon", "Parker", "Voyager1", "OMNI2"):
+              for target in (1e-2, 1e-3):
+                  mine, rival = bits(obj, "bzt2l", target), bits(obj, "zfp_fixed_accuracy", target)
+                  print(f"{obj:9s} {target:.0e}  bzt {mine:5.2f}  zfp {rival:5.2f}")
+                  assert mine < 0.75 * rival, (obj, target, mine, rival)
+          print("ledger byte counts reproduce on this machine")
+          PY
       - name: Results must not depend on the machine
         run: |
           python - <<'PY'
