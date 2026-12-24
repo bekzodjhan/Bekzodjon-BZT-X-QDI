@@ -1,0 +1,19 @@
+{
+  "python": "3.13.15",
+  "numpy": "2.5.5",
+  "platform": "Linux-6.8.0-1055-gke-x86_64-with-glibc2.41",
+  "tolerance": 0.001,
+  "sha256": {
+    "fast2l": "b4aa4ab32e1fec74ca58b3299b01791c89704f4618499c3ed8ee48a75d545bb3",
+    "twolayer": "6228899fe396991460ceb5e437895fb08718d58bb1fbc6ebc234df564f3969f1",
+    "data": [
+      "8d67877c4526c4e15c36c251481ecd29f3b62e6cb94cab1268d196f13538959b"
+    ]
+  },
+  "elapsed_s": 56.2,
+  "identity": {
+    "configurations": 102,
+    "byte_mismatches": 0,
+    "decoded_max_abs_gap": 0.0
+  }
+}

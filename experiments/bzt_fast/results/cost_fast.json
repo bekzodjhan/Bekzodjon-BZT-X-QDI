@@ -1,0 +1,172 @@
+{
+  "bits": {
+    "ref": 5.0833151497108435,
+    "fast": 5.266627266364009,
+    "zfp": 10.49
+  },
+  "encode_mb_s": {
+    "ref": 0.2122641856624068,
+    "fast": 3.2831044187115133,
+    "zfp": 303.0
+  },
+  "decode_mb_s": {
+    "fast": 118.61178528699898,
+    "zfp": 294.0
+  },
+  "breakeven_mb_s": 0.256650763144739,
+  "workloads": [
+    {
+      "workload": "one satellite, housekeeping",
+      "results": {
+        "float64_raw": {
+          "bits_per_value": 64.0,
+          "samples_per_year": 1513728000.0,
+          "bytes_per_year": 12109824000.0,
+          "bytes_per_year_tb": 0.012109824,
+          "storage_usd": 3.342311424,
+          "egress_usd": 4.35953664,
+          "compute_usd": 8.073216000000001e-10,
+          "total_usd": 7.701848064807321,
+          "storage_share": 0.4339622641054547
+        },
+        "zfp": {
+          "bits_per_value": 10.49,
+          "samples_per_year": 1513728000.0,
+          "bytes_per_year": 1984875840.0,
+          "bytes_per_year_tb": 0.00198487584,
+          "storage_usd": 0.54782573184,
+          "egress_usd": 0.7145553024,
+          "compute_usd": 0.0008929537241462922,
+          "total_usd": 1.2632739879641464,
+          "storage_share": 0.43365551500261573
+        },
+        "bzt_ref": {
+          "bits_per_value": 5.0833151497108435,
+          "samples_per_year": 1513728000.0,
+          "bytes_per_year": 961844559.367687,
+          "bytes_per_year_tb": 0.0009618445593676869,
+          "storage_usd": 0.2654690983854816,
+          "egress_usd": 0.3462640413723673,
+          "compute_usd": 0.7611087172888777,
+          "total_usd": 1.3728418570467267,
+          "storage_share": 0.19337194376966463
+        },
+        "bzt_fast": {
+          "bits_per_value": 5.266627266364009,
+          "samples_per_year": 1513728000.0,
+          "bytes_per_year": 996530144.8323323,
+          "bytes_per_year_tb": 0.0009965301448323324,
+          "storage_usd": 0.27504231997372375,
+          "egress_usd": 0.3587508521396396,
+          "compute_usd": 0.04962846506830641,
+          "total_usd": 0.6834216371816698,
+          "storage_share": 0.40244894953568894
+        }
+      },
+      "saving_vs_zfp_percent": 45.90075916285974,
+      "saving_vs_float64_percent": 91.1265240312324
+    },
+    {
+      "workload": "constellation of 12",
+      "results": {
+        "float64_raw": {
+          "bits_per_value": 64.0,
+          "samples_per_year": 18164736000.0,
+          "bytes_per_year": 145317888000.0,
+          "bytes_per_year_tb": 0.145317888,
+          "storage_usd": 40.107737088,
+          "egress_usd": 52.31443968,
+          "compute_usd": 9.687859200000002e-09,
+          "total_usd": 92.42217677768785,
+          "storage_share": 0.43396226410545474
+        },
+        "zfp": {
+          "bits_per_value": 10.49,
+          "samples_per_year": 18164736000.0,
+          "bytes_per_year": 23818510080.0,
+          "bytes_per_year_tb": 0.02381851008,
+          "storage_usd": 6.57390878208,
+          "egress_usd": 8.5746636288,
+          "compute_usd": 0.010715444689755506,
+          "total_usd": 15.159287855569756,
+          "storage_share": 0.4336555150026157
+        },
+        "bzt_ref": {
+          "bits_per_value": 5.0833151497108435,
+          "samples_per_year": 18164736000.0,
+          "bytes_per_year": 11542134712.412243,
+          "bytes_per_year_tb": 0.011542134712412243,
+          "storage_usd": 3.185629180625779,
+          "egress_usd": 4.1551684964684075,
+          "compute_usd": 9.133304607466535,
+          "total_usd": 16.474102284560722,
+          "storage_share": 0.1933719437696646
+        },
+        "bzt_fast": {
+          "bits_per_value": 5.266627266364009,
+          "samples_per_year": 18164736000.0,
+          "bytes_per_year": 11958361737.987988,
+          "bytes_per_year_tb": 0.011958361737987987,
+          "storage_usd": 3.300507839684684,
+          "egress_usd": 4.305010225675675,
+          "compute_usd": 0.5955415808196771,
+          "total_usd": 8.201059646180036,
+          "storage_share": 0.4024489495356889
+        }
+      },
+      "saving_vs_zfp_percent": 45.90075916285975,
+      "saving_vs_float64_percent": 91.1265240312324
+    },
+    {
+      "workload": "fleet of 100, 10 Hz",
+      "results": {
+        "float64_raw": {
+          "bits_per_value": 64.0,
+          "samples_per_year": 1513728000000.0,
+          "bytes_per_year": 12109824000000.0,
+          "bytes_per_year_tb": 12.109824,
+          "storage_usd": 3342.3114240000004,
+          "egress_usd": 4359.53664,
+          "compute_usd": 8.073216e-07,
+          "total_usd": 7701.848064807322,
+          "storage_share": 0.43396226410545474
+        },
+        "zfp": {
+          "bits_per_value": 10.49,
+          "samples_per_year": 1513728000000.0,
+          "bytes_per_year": 1984875840000.0,
+          "bytes_per_year_tb": 1.98487584,
+          "storage_usd": 547.82573184,
+          "egress_usd": 714.5553024,
+          "compute_usd": 0.8929537241462923,
+          "total_usd": 1263.2739879641463,
+          "storage_share": 0.4336555150026157
+        },
+        "bzt_ref": {
+          "bits_per_value": 5.0833151497108435,
+          "samples_per_year": 1513728000000.0,
+          "bytes_per_year": 961844559367.687,
+          "bytes_per_year_tb": 0.961844559367687,
+          "storage_usd": 265.46909838548163,
+          "egress_usd": 346.26404137236733,
+          "compute_usd": 761.1087172888779,
+          "total_usd": 1372.8418570467268,
+          "storage_share": 0.19337194376966463
+        },
+        "bzt_fast": {
+          "bits_per_value": 5.266627266364009,
+          "samples_per_year": 1513728000000.0,
+          "bytes_per_year": 996530144832.3323,
+          "bytes_per_year_tb": 0.9965301448323323,
+          "storage_usd": 275.0423199737237,
+          "egress_usd": 358.7508521396396,
+          "compute_usd": 49.62846506830642,
+          "total_usd": 683.4216371816698,
+          "storage_share": 0.4024489495356889
+        }
+      },
+      "saving_vs_zfp_percent": 45.90075916285974,
+      "saving_vs_float64_percent": 91.1265240312324
+    }
+  ]
+}

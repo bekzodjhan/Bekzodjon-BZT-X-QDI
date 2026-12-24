@@ -67,8 +67,15 @@ def _decompress(blob: bytes) -> bytes:
 
 
 def encode_object(channels: dict, tol: float, *, backend: str = "lzma6",
-                  blocks=(512, 1024, 2048, 4096, 8192, 16384)) -> bytes:
-    """Encode every channel of one object into a single compressed container."""
+                  blocks=(512, 1024, 2048, 4096, 8192, 16384), fast: bool = False) -> bytes:
+    """Encode every channel of one object into a single compressed container.
+
+    `fast=True` runs the vectorised path (`bztqdi.fast2l`): the per-channel search scores
+    candidates by their raw size instead of their LZMA size, because compressing 75
+    candidates per channel is what made the reference encoder slow. The stream stays valid
+    and meets the same bound; it can be marginally larger. Measured trade-off:
+    experiments/bzt_fast.
+    """
     if not channels:
         raise ValueError("no channels to encode")
     if len(channels) > MAX_CHANNELS:
@@ -76,14 +83,21 @@ def encode_object(channels: dict, tol: float, *, backend: str = "lzma6",
     if not 0.0 < tol < 1.0:
         raise ValueError("tolerance must be in (0, 1)")
     wrap = backends()[backend]
+    if fast:
+        from bztqdi import fast2l
+        _encode_best, _decode = fast2l.encode_best, fast2l.decode
+        score_wrap = None
+    else:
+        _encode_best, _decode = encode_best, decode
+        score_wrap = wrap
     parts, header = [], []
     for name, values in channels.items():
         x = np.asarray(values, dtype=np.float64)
         if x.ndim != 1:
             raise ValueError(f"channel {name!r} is not one-dimensional")
         span = float(np.ptp(x))
-        blob, info = encode_best(x, tol, blocks=blocks, wrap=wrap)
-        rec, _ = decode(blob)
+        blob, info = _encode_best(x, tol, blocks=blocks, wrap=score_wrap)
+        rec, _ = _decode(blob)
         if float(np.max(np.abs(rec - x))) > tol * span:
             raise AssertionError(f"channel {name!r} broke its own bound")
         parts.append(blob)
