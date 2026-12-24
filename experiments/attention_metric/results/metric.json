@@ -1,0 +1,57 @@
+{
+  "tokens": 512,
+  "block": 192,
+  "tol": 0.03283884996322219,
+  "stores": {
+    "int8": {
+      "rows": 73728,
+      "worst_kl": 0.002348198050434559,
+      "mean_kl": 4.7919809566929444e-05,
+      "worst_row_l1": 0.06730211503588852,
+      "worst_eps": 0.3398406368212612,
+      "worst_coherent_E": 39.3073310649447,
+      "per_value_bound_max": 0.05236438435481272,
+      "stated_bound_max": 0.0524271176426311,
+      "pinsker_violations": 0,
+      "shift_violations": 0,
+      "pinsker_slack_median": 1.6548986626136808,
+      "pinsker_ratio_min": 0.0,
+      "pinsker_ratio_p10": 1.2863552608603144,
+      "shift_slack_median": 2728.1983137796433,
+      "spearman_kl_vs_eps": 0.7315885724079756,
+      "spearman_kl_vs_E": 0.7484406237882544,
+      "spearman_kl_vs_per_value": 0.681805703729531,
+      "coherent_over_eps_median": 135.4894033181331
+    },
+    "flat 8 bits": {
+      "rows": 73728,
+      "worst_kl": 0.0007756660554307385,
+      "mean_kl": 3.151752870874668e-05,
+      "worst_row_l1": 0.03662829100194846,
+      "worst_eps": 0.10453892382028585,
+      "worst_coherent_E": 12.132920550227665,
+      "per_value_bound_max": 0.016889945103400805,
+      "stated_bound_max": 1.1780887689602115,
+      "pinsker_violations": 0,
+      "shift_violations": 0,
+      "pinsker_slack_median": 1.6876094644953525,
+      "pinsker_ratio_min": 0.0,
+      "pinsker_ratio_p10": 1.309231812207383,
+      "shift_slack_median": 2344.3535436869197,
+      "spearman_kl_vs_eps": 0.34837739561180175,
+      "spearman_kl_vs_E": 0.37410736012882145,
+      "spearman_kl_vs_per_value": 0.11767068835319125,
+      "coherent_over_eps_median": 131.08669979453643
+    }
+  },
+  "comparison": {
+    "per_value_ratio_int8_over_flat": 3.100328866330602,
+    "eps_ratio_int8_over_flat": 3.250852643226799,
+    "E_ratio_int8_over_flat": 3.239725415016183,
+    "kl_ratio_int8_over_flat": 3.027331200062082,
+    "ranking_reversed_by_stated_bound": true,
+    "stated_ratio_int8_over_flat": 0.044501839779784676,
+    "stated_over_actual_int8": 1.001198014425097,
+    "stated_over_actual_flat": 69.75089390450431
+  }
+}

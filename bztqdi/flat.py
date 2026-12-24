@@ -13,7 +13,15 @@ therefore per value: |x - x_hat| <= tolerance wherever the block is not constant
     blob = encode_channel(x, 1e-2)      # bytes
     x_hat = decode_channel(blob)        # float64
 
-Cost: 8 header bytes per block plus `bits` per value.
+Cost: 10 header bytes per block plus `bits` per value.
+
+The bound is `tol * span + header_slack(lo, hi)`, not `tol * span`. The header stores `lo` and
+`hi` as float32, so a block with a large offset and a small span (Voyager-1 telemetry at 1e-4,
+say) cannot honour `tol * span` at any bit width: the float32 spacing at `lo` is already wider
+than the budget. `stated_bound()` returns the number that actually holds; `bound_reachable()`
+answers whether the requested tolerance is achievable for a block. Z3 checks the real-arithmetic
+half in `proofs/round_bound.py`; the float32 term is the standard relative bound, hand-analysed
+in `docs/FORMAL_BOUND.md`.
 """
 from __future__ import annotations
 
@@ -25,6 +33,26 @@ import numpy as np
 BLOCK = 64
 MAX_BITS = 16
 HEADER = np.dtype([("lo", "<f4"), ("hi", "<f4"), ("bits", "u1"), ("count", "u1")])
+
+
+def header_slack(lo: float, hi: float) -> float:
+    """Worst error the float32 header itself injects into the decoded block."""
+    return max(abs(float(np.float32(lo)) - lo), abs(float(np.float32(hi)) - hi))
+
+
+def stated_bound(lo: float, hi: float, tol: float) -> float:
+    """The bound a stream can actually promise for a block: half a step plus the header term."""
+    span = float(hi) - float(lo)
+    if span <= 0:
+        return header_slack(lo, hi)
+    bits = int(min(MAX_BITS, max(1, np.ceil(np.log2(span / tol)))))
+    return 0.5 * span / (2 ** bits - 1) + header_slack(lo, hi)
+
+
+def bound_reachable(lo: float, hi: float, tol: float) -> bool:
+    """True when the float32 header still leaves room for the requested tolerance."""
+    span = float(hi) - float(lo)
+    return span <= 0 or 2.0 * header_slack(lo, hi) <= tol * span
 
 
 def _bit_matrix(codes: np.ndarray, bits: int) -> np.ndarray:

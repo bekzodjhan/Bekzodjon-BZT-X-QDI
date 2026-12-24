@@ -1,0 +1,162 @@
+# BZT-X-QDI — the state of the theory (synthesis after WP-1 … WP-7)
+
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li · 24 December 2026 · v0.13**
+
+## 0. O'zbekcha xulosa
+
+- **183 test** (179 o'tdi, 4 model fayllari yo'qligi uchun skip), `bztqdi/` bo'yicha **86% qamrov**,
+  Z3 isboti `PROOF OK`, 16 manba URL bilan tekshirilgan.
+- **Etti da'vo** o'lchov bilan turadi; **besh da'vo rad etildi yoki tuzatildi** (quyida §4).
+- **Eng muhim natija:** bit qonuni (median xato **0.0007 bit**), metrika teskariligi
+  (e'lon qilingan chegara KL tartibini teskari beradi), allokator yo'qotishining bashorati
+  (**1.477e-3** vs o'lchangan **1.191e-3**) va masshtabsiz break-even (**0.256651 MB/s**).
+- **Eng muhim halollik:** ishning katta qismi **yangi emas** — 16 manbadan 10 tasi KNOWN,
+  6 tasi qisman yangi, **0 tasi butunlay yangi**. Bu hujjatda yozilgan, yashirilmagan.
+- **Chuqur tahlil ikkita haqiqiy kod xatosini topdi** (bu safar): `container` noto'g'ri backend
+  uchun `KeyError` berardi, va `encode_best` **512 dan qisqa kanalni umuman kodlay olmasdi**
+  (har qanday τ da "no configuration meets the tolerance"). Ikkalasi ham tuzatildi va test bilan
+  qulflandi.
+
+## 1. Da'volar bir sahifada
+
+1. **Bit qonuni.** `bits(B,τ) = 6 + max(2, ⌈log₂(M(B)/(τ·S))⌉ − 2) + 128/B`, bu yerda
+   `M(B) = max_i d_i·rng_b(i)`. 261 qatorda hull median xatosi **0.0007 bit**,
+   p90 0.0041, maks 1.00005; flat modeli
+   **aynan 0.0** (lekin u qonun emas — §4.1).
+2. **Indekssiz random access.** Baza qatlamida blok manzili arifmetik; narx
+   **+0.134%** bit, 36/36 holatda optimal blok bir qadam ichida.
+3. **Metrika teskariligi.** 73 728 qatorda KL ni `E = max_i |e_i|` boshqaradi
+   (spearman **0.748** int8, **0.374** flat), e'lon
+   qilingan chegara esa teskari tartib beradi: int8 **3.10×**
+   "xavfsizroq" ko'rinadi, KL da esa **3.03×** yomonroq (worst KL int8 **2.348e-3**, flat **7.757e-4**).
+4. **Ikki tomonlama narx.** 24/24 guruhda `cost(6→5) > gain(6→7)`, median
+   **4.41×**; allokator yo'qotishi oldindan bashorat qilindi:
+   **1.477e-03** vs **1.191e-03**.
+5. **Qatlamlar kuchaytiradi.** `Σ_g KL_g(6) / KL_all(6) = 0.886`,
+   ya'ni κ = **1.13** — lekin bu ikkinchi darajali effekt.
+6. **Masshtabsiz break-even.** **0.256651 MB/s** (pin 0.256651),
+   uch mijoz o'lchamida bir xil, dollar tejash $0.58 → $579.84.
+7. **Mashinada tekshirilgan chegara.** Z3 `unsat` (sat/unknown = muvaffaqiyatsizlik);
+   `n` butunligi gipotezasi qarshi misol bilan asoslandi.
+
+## 2. Da'vo daftari (har bir satr tekshiriladigan)
+
+| # | Da'vo | Dalil | Test | Holat | Chegara |
+|---|---|---|---|---|---|
+| 1 | bit qonuni, 0.0007 bit | `bit_law/results/summary.json` | `test_bit_law` (4) | **o'lchandi** | 6 obyekt, τ ∈ {1e-2,1e-3,1e-4}, B ∈ 6 qiymat |
+| 2 | indekssiz blok | `random_access/results` | `test_random_access` (7) + `test_index_contract` (6) | **o'lchandi** | +0.134% bit; rezidual qatlami hali ~2 B/blok |
+| 3 | E boshqaradi, chegara teskari | `attention_metric/results/metric.json` | `test_metric` (7) | **o'lchandi** | GPT-2, 512 token, bitta matn |
+| 4 | qavariqlik 24/24 | `additivity/results/per_group.json` | `test_additivity` (5) | **o'lchandi** | 5–7 bit oralig'i |
+| 5 | bashorat 19% aniqlikda | o'sha fayl | o'sha | **o'lchandi** | birinchi tartibli yaqinlashuv |
+| 6 | break-even 0.256651 | `breakeven/results/breakeven.json` | `test_breakeven` (5) | **qayta chiqarildi** | bir kodlash, ro'yxat narxlari |
+| 7 | yaxlitlash chegarasi | `proofs/round_bound.py` | `test_formal` (6) | **isbotlandi (Z3)** | `header_slack` isbotsiz (PROOF GAP) |
+
+## 3. Da'volar bir-biriga qanday tayanadi
+
+```
+        format (twolayer, flat)
+              │
+   ┌──────────┼─────────────┐
+   │          │             │
+bit qonuni  chegara       random access
+ (WP-2)     (WP-6, Z3)     (WP-1)
+   │          │
+   │      float32 sarlavha  ← PROOF GAP
+   │
+break-even (WP-5) ← tezlik o'lchovi (v0.12)
+   │
+   └── dollar qiymati
+
+  KV kesh: E metriki (WP-3) ──► ikki tomonlama narx (WP-4) ──► allokator qarori
+                     │
+              κ = 1.13 (qatlam kuchaytirishi)
+
+  prior art (WP-7) ──► qaysi da'vo aytilmaydi
+```
+
+## 4. Nima rad etildi va bu nima berdi
+
+### 4.1 Flat uchun yopiq qonun — **RAD ETILDI**
+Reja "flat ham yopiq formula bilan bashorat qilinadi" derdi. O'lchov: flat modeli 108 qatorda
+**aynan 0** xato beradi, lekin u `count_b` (blokdagi qiymatlar soni) ga bog'liq, ya'ni u **qonun
+emas, ta'rif**. Qonun faqat hull kodeki uchun yozildi. Bu halol rad etish.
+
+### 4.2 `tol·span` chegarasi — **TUZATILDI**
+Sarlavha `lo, hi` ni float32 saqlaydi, shuning uchun `tol·span` ba'zi bloklarda **buziladi**.
+Repo ichidagi haqiqiy holat: Voyager-1 `VY`, `lo = −16.4`, `span = 5.36e-5`, τ = 1e-4 → va'da
+**5.36e-9**, yetkazilgan **2.71e-5** (5058×). Yangi chegara: `tol·span + header_slack`
+(`flat.stated_bound`, `flat.bound_reachable`), test bilan qulflandi.
+
+### 4.3 "Qatlamlar qo'shilmaydi, shuning uchun allokator yutqazdi" — **URG'U O'ZGARDI**
+Qo'shilmaslik o'lchandi (κ = 1.13) va u **19% qoldiqni** tushuntiradi. Asosiy sabab —
+**qavariqlik** (cost/gain = 4.41×). Reja noto'g'ri sababni birinchi o'ringa qo'ygan edi.
+
+### 4.4 "Blokli suzuvchi nuqta / 6-bit KV — yangi" — **TO'XTATILDI**
+zfp (2014), SZ3, posit (2017), KIVI, KVQuant, LLM.int8() — hammasi oldin qilingan.
+`docs/PRIOR_ART.md` §4 sakkizta da'voni ro'yxatga oladi.
+
+### 4.5 Ikkita kod xatosi (chuqur tahlil topdi)
+| xato | oqibat | tuzatish |
+|---|---|---|
+| `encode_object(backend="nope")` → `KeyError` | API shartnomasi buzuq (boshqa joyda `ValueError`) | aniq `ValueError`, test bilan |
+| `encode_best` 512 dan qisqa kanalni kodlay olmasdi | 300 namunalik housekeeping kanali **har qanday τ da** rad etilardi; xabar "no configuration meets the tolerance" (chalg'ituvchi) | blok = kanal uzunligi; n = 1…511 o'lchandi, chegara bajariladi |
+
+## 5. Sifat: testlar, qamrov, invariantlar
+
+| ko'rsatkich | oldin | keyin |
+|---|---|---|
+| testlar | 170 | **183** (179 pass, 4 skip) |
+| `bztqdi/` qamrovi | 81% | **86%** |
+| `container.py` | 48% | **74%** |
+| `blockindex.py` | 73% | **78%** |
+| `flat.py` | 98% | 98% (eng yuqori) |
+
+Invariantlar (CI da tekshiriladi): kodda **tasodifiylik yo'q**; `PROOF OK`; 16 manba shakli;
+`docs ↔ data` mosligi (`experiments/synthesis/tests/test_consistency.py`).
+
+Qolgan qamrov bo'shliqlari — CLI/bench yo'llari va `formats.py`/`stable.py` ning kamdan-kam
+shoxlari; ular xato shartnomasi emas, shuning uchun hozircha ochiq qoldirilgan.
+
+## 6. Eng kuchli besh e'tiroz va hozirgi javob
+
+| e'tiroz | javob |
+|---|---|
+| "KV raqamlaringiz bitta model, bitta matn, 512 token" | To'g'ri. Da'volar **shartli**; `E` metrikasi va κ modeldan mustaqil, **konstantalar emas**. §7.1 da yopiladi. |
+| "Bit qonuni — 261 qatorga fit" | Yo'q: konstantalar formatdan (6 bit pol, 128-bit sarlavha) chiqadi, model yopiq; qoldiq 0.0007 bit. Fit bo'lmagan yagona da'vo (flat) **rad etildi**. |
+| "Yangiligi kam — zfp/SZ3/KIVI bor" | Qabul: 10/16 KNOWN. Hissa — **o'lchov, chegara va rad etishlar**, ixtiro emas. |
+| "Break-even ro'yxat narxida" | Elastikliklar bir qatorda qayta narxlash imkonini beradi; bar **masshtabsiz**, ya'ni faqat narx darajasi muhim. |
+| "float32 sarlavha tufayli chegarangiz chegara emas" | Endi **ha**: `tol·span + header_slack`, testlangan. Bo'shliq PROOF GAP sifatida yozilgan, yechim — Gappa. |
+
+## 7. Ochiq masalalar (har biri qanday yopiladi)
+
+1. **Ko'p model / ko'p matn:** 3 model × 3 matn → `γ = log₂(cost/gain)` 3…8 orasida qoladimi?
+2. **Ikki tomonlama allokatorni haqiqatan yugurtirish:** WP-4 `ΔKL < 0` deb **hisobladi**;
+   forward pass bilan tasdiqlash kerak.
+3. **Sarlavhani f64 ga o'tkazish:** `lo` ni f64 qilish (+4 B/blok) WP-2 ning flat qatorlarini
+   o'zgartiradi — qonun konstantasi 80 → 112 bo'ladimi?
+4. **Taper isbotini to'liq oilaga yoyish:** hozir `k ∈ 1..32`, `m ∈ {2,3,7,15,31}`.
+5. **Gappa bilan float32 hadini yopish** (PROOF GAP).
+6. **zfp/SZ3 bilan teng *qator* xatosida taqqoslash** — metrika teskariligi kodeklar orasida
+   ko'rinadimi?
+7. **Qisqa kanallar:** tuzatishdan keyin container nisbati ular uchun ham saqlanadimi?
+8. **Diqqat cho'kmalari (birinchi tokenlar):** `E` o'sha qatorlarda ham bashorat qiladimi?
+
+## 8. Hammasini qayta chiqarish
+
+```bash
+pip install -r requirements.txt
+python3 -m pytest experiments -q                      # 179 passed, 4 skipped (~35 s)
+python3 -m proofs.round_bound                         # PROOF OK
+python3 -m experiments.prior_art.check_sources        # 16 sources resolve
+python3 -m experiments.bit_law.run                    # ~4 min
+python3 -m experiments.breakeven.run                  # < 5 s
+python3 -m experiments.additivity.run                 # ~18 min (resumes)
+python3 -m experiments.attention_metric.run           # ~6 min
+```
+
+## 9. Qaror
+
+**Nazariya shu holatda turibdi:** ettita da'vo o'lchov yoki isbot bilan, beshta da'vo rad etilgan
+yoki tuzatilgan, oltita da'vo prior art bilan chegaralangan, sakkizta ochiq masala aniq
+o'lchov bilan belgilangan. Bu — "tayyor nazariya" emas; bu **tekshiriladigan holat**, va
+tekshirishning hamma yo'li bitta buyruq bilan ochiq.

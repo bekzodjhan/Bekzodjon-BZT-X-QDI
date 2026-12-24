@@ -17,6 +17,33 @@ is labelled as one.**
 
 ---
 
+## Where the theory stands (v0.13, WP-1 … WP-7)
+
+Seven claims now carry a measurement or a proof, five were refused or corrected, and every
+citation is checked. The full account is [docs/SYNTHESIS.md](docs/SYNTHESIS.md) (PDF beside it);
+each work package has its own report in `docs/`.
+
+| claim | evidence | status |
+|---|---|---|
+| bit law: `bits = 6 + max(2, ⌈log₂(M/(τ·S))⌉ − 2) + 128/B` | 261 rows, median error **0.0007 bit** | measured |
+| index-free base layer | +0.134 % bits, 36/36 optimal blocks | measured |
+| the stated per-value bound orders KV stores **backwards** | 73 728 rows, int8 3.10× "safer", 3.03× worse KL | measured |
+| KL is convex in bits: removing one costs 4.41× what adding one gains | 24/24 groups | measured |
+| break-even encoder speed **0.256651 MB/s**, scale-free | reproduces `cost_fast.json` | reproduced |
+| rounding bound `|x−x̂| ≤ span/(2n)` | Z3, `PROOF OK`, CI | proved |
+| `flat`'s promise is `tol·span + header_slack`, not `tol·span` | real block: promised 5.4e-9, delivered 2.7e-5 | corrected |
+
+**Refused, in writing:** a closed-form law for `flat` (it is a definition, not a law); the naive
+bound (false on Voyager-1 data); "layers do not add up, so the allocator failed" (convexity is the
+cause, non-additivity is 19 % of it); and eight novelty claims that belong to zfp, SZ3, posit,
+KIVI, KVQuant, LLM.int8(), Pinsker and Gappa — see [docs/PRIOR_ART.md](docs/PRIOR_ART.md).
+
+**Quality:** 187 tests (183 pass, 4 skip), 86 % line coverage of `bztqdi/`, no randomness in the
+package, `python3 -m proofs.round_bound` prints `PROOF OK`, and the synthesis is checked against
+the JSON it quotes (`experiments/synthesis/tests/test_consistency.py`).
+
+---
+
 ## The first result: the softmax precision cliff
 
 **What we did:** measured what each number format does to a softmax probability once the logit margin grows past the format's spacing
