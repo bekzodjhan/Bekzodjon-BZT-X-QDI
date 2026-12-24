@@ -24,7 +24,7 @@ BZT-2L codec vendored unchanged from the parent repository (`twolayer.py`, `cont
 ```bash
 pip install -r requirements.txt
 pip install -r requirements-bench.txt             # optional competitors (zfpy, brotli, zstandard)
-python3 -m pytest experiments -q                 # 116 tests, ~5 min
+python3 -m pytest experiments -q                 # 118 tests, ~5 min
 python3 -m experiments.softmax_cliff.run         # -> experiments/softmax_cliff/results/
 python3 -m experiments.bzt_ledger.run            # -> experiments/bzt_ledger/results/ (~2.5 min)
 python3 -m experiments.bzt_ledger.charts         # -> docs/figures/
@@ -65,6 +65,19 @@ python3 scripts/md2pdf.py docs/BZT_LEDGER_REPORT.md docs/BZT_LEDGER_REPORT.pdf "
   saying which encoder speed it assumes.
 - `data/` is 2.1 MB of real data (SGP4 trajectories + NASA OMNI2) and therefore committed.
   Do not add anything bigger without a reason that survives review.
+
+## the measured win (v0.11)
+
+- `experiments/bzt_ledger/tune.py` searches block sets (512..16384, 64..4096, 64..16384) x
+  container backends per object and target, keeps only configurations whose **decoded** worst
+  error is within the target, and writes `results/tuned.json` incrementally (resumable).
+- Result, pinned by `test_tuning_is_pinned`: 18/18 rows ahead of zfp, 1.38x - 7.35x; aggregate
+  95.93 bits against zfp's 223.84 (57.1 %). Tuning itself buys 4.6 % (max 28.3 %).
+- The lever that works is the **small** block set, chosen in 8 of 18 rows, always on jumpy
+  channels. `lzma6` wins every row; `zlib9` never does.
+- Speed is zfp's: encode 2749x slower (Python), decode 3.1x slower. Say both in the same table.
+- OMNI2 carries 1771 non-finite fill values; the codec refuses them, so they are masked before
+  encoding and the count is recorded per row.
 
 ## the KV line is closed (v0.10)
 
