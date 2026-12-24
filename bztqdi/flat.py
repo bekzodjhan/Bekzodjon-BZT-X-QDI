@@ -17,6 +17,9 @@ Cost: 8 header bytes per block plus `bits` per value.
 """
 from __future__ import annotations
 
+import struct
+import zlib
+
 import numpy as np
 
 BLOCK = 64
@@ -29,13 +32,31 @@ def _bit_matrix(codes: np.ndarray, bits: int) -> np.ndarray:
     return ((codes[:, None] >> shifts) & np.uint32(1)).astype(np.uint8)
 
 
-def encode_channel(x, tol: float, block: int = BLOCK, clip: float = 1.0) -> bytes:
+def _seal(blob: bytes) -> bytes:
+    return blob + struct.pack("<I", zlib.crc32(blob) & 0xFFFFFFFF)
+
+
+def _unseal(blob: bytes) -> bytes:
+    if len(blob) < 4:
+        raise ValueError("flat stream is too short to carry a checksum")
+    body, (crc,) = blob[:-4], struct.unpack("<I", blob[-4:])
+    if zlib.crc32(body) & 0xFFFFFFFF != crc:
+        raise ValueError("flat stream failed its checksum")
+    return body
+
+
+def encode_channel(x, tol: float, block: int = BLOCK, clip: float = 1.0,
+                   checksum: bool = False) -> bytes:
     """One channel (any 1-D array) -> bytes. Error bound: `tol`, absolute, per block span.
 
     `clip < 1` replaces the block's min/max with that central quantile range, so a handful of
     outliers no longer widen every other value's quantiser. The bound then holds for the
     `clip` fraction of values that fall inside the range; the rest are clamped, and the caller
     is expected to report how many (see `outlier_fraction`).
+
+    `checksum=True` appends a CRC32, which costs 4 bytes per channel (0.06 bit/value at 512
+    values). Without it a corrupted stream decodes silently — that is what the fuzz run found,
+    so it is opt-in rather than forced: the measurements in `docs/` were taken without it.
     """
     a = np.ascontiguousarray(np.asarray(x, dtype=np.float64))
     if a.ndim != 1:
@@ -58,10 +79,13 @@ def encode_channel(x, tol: float, block: int = BLOCK, clip: float = 1.0) -> byte
             levels = float(2 ** bits - 1)
             codes = np.rint((blk - lo) / span * levels).astype(np.int64).clip(0, int(levels))
             parts.append(np.packbits(_bit_matrix(codes.astype(np.uint32), bits)).tobytes())
-    return b"".join(parts)
+    blob = b"".join(parts)
+    return _seal(blob) if checksum else blob
 
 
-def decode_channel(blob: bytes) -> np.ndarray:
+def decode_channel(blob: bytes, checksum: bool = False) -> np.ndarray:
+    if checksum:
+        blob = _unseal(blob)
     out, off = [], 0
     while off < len(blob):
         lo, hi, bits, count = np.frombuffer(blob[off:off + HEADER.itemsize], dtype=HEADER)[0]
@@ -94,17 +118,21 @@ def outlier_fraction(x, decoded, tol: float, block: int = BLOCK, clip: float = 1
     return out / total if total else 0.0
 
 
-def encode_matrix(x: np.ndarray, tol: float, block: int = BLOCK, clip: float = 1.0) -> bytes:
+def encode_matrix(x: np.ndarray, tol: float, block: int = BLOCK, clip: float = 1.0,
+                  checksum: bool = False) -> bytes:
     """x: (T, C) -> one blob: block count, channel count, then each channel's bytes."""
     a = np.asarray(x, dtype=np.float64)
     parts = [np.array([a.shape[0], a.shape[1]], dtype="<u4").tobytes()]
     payloads = [encode_channel(np.ascontiguousarray(a[:, i]), tol, block, clip)
                 for i in range(a.shape[1])]
     sizes = np.array([len(p) for p in payloads], dtype="<u4").tobytes()
-    return b"".join(parts) + sizes + b"".join(payloads)
+    blob = b"".join(parts) + sizes + b"".join(payloads)
+    return _seal(blob) if checksum else blob
 
 
-def decode_matrix(blob: bytes) -> np.ndarray:
+def decode_matrix(blob: bytes, checksum: bool = False) -> np.ndarray:
+    if checksum:
+        blob = _unseal(blob)
     rows, cols = np.frombuffer(blob[:8], dtype="<u4")
     sizes = np.frombuffer(blob[8:8 + 4 * int(cols)], dtype="<u4")
     off = 8 + 4 * int(cols)

@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — sonli formatlar, siqish, AI xotirasi va
 verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.7.0** · [english](README.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.8.0** · [english](README.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 2012-yil 18-mart
@@ -180,6 +180,25 @@ Reja <50 ms edi — enkod yetilmadi, hisobotda shunday yozilgan.
 
 ---
 
+## Sakkizinchi natija: yo'l xaritasi yopildi — 6 bajarildi, 2 qisman, 1 bajarilmadi, 6 ochiq, 9 to'silgan
+
+`docs/ROADMAP_0.3.md` da 24 band bor edi. Endi hammasining holati va dalili yozilgan
+(`docs/ROADMAP_CLOSURE.pdf`), shu jumladan muvaffaqiyatsizlari ham. Yopilishning o'zi ikkita
+natija berdi:
+
+**Nuqson topildi va tuzatildi (B3, fuzzing).** 100 000 deterministik mutatsiya: **0 halokat**,
+eng yomon holat 0.6 ms, urug'dan qayta tiklanadi. Lekin eng muhimi: **flat buzilgan oqimlarning
+74 % ini jimgina qabul qilardi** (yaxlitlik tekshiruvi yo'q), container 21 %, `fast2l` 3 %.
+Endi `flat` da ixtiyoriy **CRC32** bor — kanaliga 4 bayt (0.06 bit/qiymat) — va test buni
+qulflab turadi.
+
+**Softmax retsepti chiqarildi (C1).** `bztqdi/stable.py`: m=130 da `log q` ni float32 da saqlash
+qoldiqni **<1e-4 nisbiy** aniqlikda ushlab turadi, `1 - p` esa float32 da **aynan 0** beradi.
+
+*Hisobot: [`docs/ROADMAP_CLOSURE.pdf`](docs/ROADMAP_CLOSURE.pdf).*
+
+---
+
 ## Yettinchi natija: 6 bit maqsadi oldindan qo'yildi va bajarilmadi — uchta o'lchangan sabab
 
 v0.6 da **int6 (6.06 bit, KL 6.2e-4)** ni 6 bitda yutish va'da qilingan edi. Natija (har qator —
@@ -245,7 +264,7 @@ o'zgarishi. Yozib qo'yildi.
 pip install -r requirements.txt
 pip install -r requirements-bench.txt            # ZFP + backendlar; ixtiyoriy, best-effort
 
-python3 -m pytest experiments -q                 # 91 test, ~5 daqiqa (ledger ZFP ni chaqiradi)
+python3 -m pytest experiments -q                 # 104 test, ~5 daqiqa (ledger ZFP ni chaqiradi)
 python3 -m experiments.softmax_cliff.run         # results/*.json + results/*.csv
 python3 -m experiments.softmax_cliff.charts      # docs/figures/*.png
 python3 -m experiments.bzt_ledger.run            # ledger: 6 haqiqiy obyekt, ~2.5 daqiqa
@@ -259,6 +278,7 @@ python3 -m experiments.ai_attention.charts       # KV-kesh, attention xaritalari
 python3 -m experiments.kv_squeeze.run            # sifat/bit: kodek vs int8/int4/bf16
 python3 -m experiments.kv_squeeze.charts         # sifat-bit grafigi
 python3 -m experiments.kv_squeeze.sweep          # 6-bit grid: blok, clipping, taqsimot
+python3 -m experiments.robustness.fuzz          # 100k mutatsiya, deterministik urug'
 ```
 
 Yuqoridagi har bir jadval ikkinchi buyruq bilan qayta hosil bo'ladi. `results/meta.json` da
@@ -308,6 +328,7 @@ docs/
   AI_ATTENTION_REPORT.md/.pdf  KV-kesh 2.68x, va attention'da halol mag'lubiyat
   KV_SQUEEZE_REPORT.md/.pdf    tuzatish: int8 hull kodekni yutadi, flat rejim hal qiladi
   SIX_BIT_REPORT.md/.pdf       bajarilmagan 6-bit maqsadi va tashxis
+  ROADMAP_CLOSURE.md/.pdf      24 band: holat va dalil
   ROADMAP_0.3.md            qolgan ishlar, har birida qabul testi
   figures/                  o'nta o'lchangan grafik (har bir eksperimentga beshtadan)
   plan/                     dastur nizomi: master reja, vazifalar registri, shu brief

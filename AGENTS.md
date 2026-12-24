@@ -24,7 +24,7 @@ BZT-2L codec vendored unchanged from the parent repository (`twolayer.py`, `cont
 ```bash
 pip install -r requirements.txt
 pip install -r requirements-bench.txt             # optional competitors (zfpy, brotli, zstandard)
-python3 -m pytest experiments -q                 # 91 tests, ~5 min
+python3 -m pytest experiments -q                 # 104 tests, ~5 min
 python3 -m experiments.softmax_cliff.run         # -> experiments/softmax_cliff/results/
 python3 -m experiments.bzt_ledger.run            # -> experiments/bzt_ledger/results/ (~2.5 min)
 python3 -m experiments.bzt_ledger.charts         # -> docs/figures/
@@ -65,6 +65,18 @@ python3 scripts/md2pdf.py docs/BZT_LEDGER_REPORT.md docs/BZT_LEDGER_REPORT.pdf "
   saying which encoder speed it assumes.
 - `data/` is 2.1 MB of real data (SGP4 trajectories + NASA OMNI2) and therefore committed.
   Do not add anything bigger without a reason that survives review.
+
+## robustness and the shipped recipe
+
+- `experiments/robustness/fuzz.py` uses a hand-written xorshift64*, never `random`: the CI rule
+  forbids an RNG in non-test code, and a seeded mutation stream is reproducible anyway.
+- `flat` has **no integrity check by default**: 74 % of corrupted streams decode silently. Pass
+  `checksum=True` when a stream crosses a boundary (4 bytes per channel); `fast2l` and the
+  container already carry their own checks.
+- `bztqdi/stable.py` is the only correct way to keep a residual: store `log q`, recover with
+  `expm1`. Never compute `1 - p` in a narrow format and call the result a gradient.
+- Roadmap statuses live in `docs/ROADMAP_CLOSURE.md`; when an item changes state, update that
+  table rather than adding a new one.
 
 ## kv_squeeze specifics (the correction)
 

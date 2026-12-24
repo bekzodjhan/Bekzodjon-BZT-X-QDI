@@ -131,6 +131,15 @@ jobs:
           assert float(rows["flat alloc clip1"]["kl_mean"]) > 100 * b192, "the allocation failure must stay recorded"
           print("int6 still wins at six bits; the failed allocation is still in the data")
           PY
+      - name: Decoders survive corruption (6 k streams in CI, 100 k in the report)
+        run: |
+          python -m pytest experiments/robustness -q
+          python - <<'PY'
+          from experiments.robustness.fuzz import run
+          result = run(count=6000)
+          assert all(row["defects"] == 0 for row in result["decoders"].values()), result
+          print("no defects in", result["mutations"], "mutated streams")
+          PY
       - name: Results must not depend on the machine
         run: |
           python - <<'PY'
