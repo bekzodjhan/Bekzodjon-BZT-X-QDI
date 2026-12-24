@@ -66,6 +66,26 @@ python3 scripts/md2pdf.py docs/BZT_LEDGER_REPORT.md docs/BZT_LEDGER_REPORT.pdf "
 - `data/` is 2.1 MB of real data (SGP4 trajectories + NASA OMNI2) and therefore committed.
   Do not add anything bigger without a reason that survives review.
 
+## the bit law (WP-2)
+
+- `experiments/bit_law/model.py` is the only place that predicts a stream size. It must stay in
+  step with the formats: the constants are the formats' own fields (1 side bit, 5 exponent bits,
+  `mbits >= 2`, 16 B/block hull, **10 B/block flat**, 46 B per stream).
+- **Units differ by codec.** `twolayer` takes `tau` relative to the channel span; `flat` takes it
+  absolute. Comparing the two directly is how the first version of this law was off by 2.7 bits.
+- **Hull width law**: `w = 6 + max(2, ceil(log2(M(B)/(tau*S))) - 2)` with
+  `M(B) = max_i d_i * rng_b` computed from the data. `M` is a max over the channel, not a mean
+  over blocks: the encoder's guarantee is a channel-wide max.
+- **Flat law is exact**: `sum_b [80 + 8*ceil(count_b*bits_b/8)] / n`, `bits_b` clamped to 16.
+  If you change `flat.HEADER`, update `FLAT_HEADER_BITS` or the law silently drifts by 16/B.
+- **Floor**: `8 + 128/B + 368/n` (8 = 1 + 5 + 2). The 8.97 pinned by
+  `test_hull_floor_is_structural` is 8 + 0.25 + 0.72 at B = 512, n = 512.
+- **No universal optimal block.** `B* = h*ln2/alpha` is a continuum approximation; `alpha` spans
+  0.15..1.02 across the six objects, so `B*` spans 87..573, and the discrete optimum can sit two
+  octaves away (ISS: 218 vs 2048). Quote the discrete argmin of the law, never the closed form.
+- **"Optimal block 128" is a distortion claim, not a bit claim** (KV sweep: 192 is 0.06 bits
+  smaller and 7 % worse KL). Choosing B for quality belongs to WP-3.
+
 ## random access (v0.13, WP-1)
 
 - `bztqdi/blockindex.py` is the only place that knows how to read one block. `parse()` reads the

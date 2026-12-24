@@ -1,0 +1,31 @@
+{
+  "rows": 261,
+  "by_codec": {
+    "hull": {
+      "rows": 153,
+      "median_abs_error_bits": 0.0006942034015970933,
+      "p90_abs_error_bits": 0.004106776180698546,
+      "max_abs_error_bits": 1.000045965388063,
+      "median_measured": 13.301873698820264,
+      "median_predicted": 13.298403886190146
+    },
+    "flat": {
+      "rows": 108,
+      "median_abs_error_bits": 0.0,
+      "p90_abs_error_bits": 0.0,
+      "max_abs_error_bits": 0.0,
+      "median_measured": 16.627343020958662,
+      "median_predicted": 16.627343020958662
+    }
+  },
+  "optimal_block": {
+    "rows": 36,
+    "within_one_step": 36,
+    "share": 1.0
+  },
+  "floor": {
+    "rows": 12,
+    "median_measured": 8.44967223482444,
+    "median_predicted": 8.44967223482444
+  }
+}
