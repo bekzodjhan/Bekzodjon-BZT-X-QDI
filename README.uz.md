@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — sonli formatlar, siqish, AI xotirasi va
 verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.3.0** · [english](README.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.4.0** · [english](README.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 2012-yil 18-mart
@@ -144,19 +144,40 @@ yutadi**: krossover `u ≈ 0.03` da **o'lchangan**. Bu "relokatsiya, qo'shimcha 
 
 ---
 
+## To'rtinchi natija: enkoder o'z tejamini qopladi
+
+v0.2 da halol cheklov yozilgandi: Python enkoder 0.231 MB/s, zararsizlanish nuqtasi esa
+0.257 MB/s — ya'ni BZT-2L kamroq bayt saqlaydi, lekin qimmatga tushadi. Bu chegara yopildi:
+`bztqdi/fast2l.py` vektorlashtirilgan yo'li **3.04–3.89 MB/s** beradi (12–33× tez) va
+**102/102 oqim bayt-aynan** etalon bilan bir xil.
+
+| Ko'rsatkich | Oldin | Endi |
+|---|---|---|
+| Enkod tezligi | 0.21 MB/s | **3.28 MB/s** |
+| Dekod tezligi | 99 MB/s | **119 MB/s** |
+| 12 yo'ldosh, 1 Hz, 1e-3 | 16.00 $/yil | **8.20 $/yil** (ZFP 15.16 dan −45.9 %) |
+| float64 ga nisbatan | −82.7 % | **−91.1 %** |
+
+Halol narx: tez yo'l oqimni o'rtacha **+3.7 %** kattalashtiradi (ISS da +7.85 %, 4 obyektda
+0.00 %). Hisobot: [`docs/STAGE_REPORT_v0.4.pdf`](docs/STAGE_REPORT_v0.4.pdf).
+
+---
+
 ## Qanday ishga tushirish
 
 ```bash
 pip install -r requirements.txt
 pip install -r requirements-bench.txt            # ZFP + backendlar; ixtiyoriy, best-effort
 
-python3 -m pytest experiments -q                 # 65 test, ~2 daqiqa (ledger ZFP ni chaqiradi)
+python3 -m pytest experiments -q                 # 72 test, ~3 daqiqa (ledger ZFP ni chaqiradi)
 python3 -m experiments.softmax_cliff.run         # results/*.json + results/*.csv
 python3 -m experiments.softmax_cliff.charts      # docs/figures/*.png
 python3 -m experiments.bzt_ledger.run            # ledger: 6 haqiqiy obyekt, ~2.5 daqiqa
 python3 -m experiments.bzt_ledger.charts         # beshta ledger grafigi
 python3 -m experiments.bztr32_boundary.run       # chegara tajribasi, ~1 s
 python3 -m experiments.bztr32_boundary.charts    # bit sxemasi, o'lchov, qaror xaritasi
+python3 -m experiments.bzt_fast.run              # bayt-aynanlik + tezlik + xarajat (~1 daq)
+python3 -m experiments.bzt_fast.charts           # tezlik vs chegara, xarajat
 ```
 
 Yuqoridagi har bir jadval ikkinchi buyruq bilan qayta hosil bo'ladi. `results/meta.json` da
@@ -202,6 +223,7 @@ docs/
   BZT_LEDGER_REPORT.md      siqish/aniqlik/tezlik/xarajat ledgeri (manba)
   BZT_LEDGER_REPORT.pdf     ledger (EN, o'zbekcha xulosa bilan)
   BZTR32_BOUNDARY_REPORT.md/.pdf   BZT-R32 4 baytini qayerda oqlaydi
+  STAGE_REPORT_v0.4.md/.pdf nima qildik, nima o'zgardi, qaysi tekshiruv isbotlaydi
   ROADMAP_0.3.md            qolgan ishlar, har birida qabul testi
   figures/                  o'nta o'lchangan grafik (har bir eksperimentga beshtadan)
   plan/                     dastur nizomi: master reja, vazifalar registri, shu brief

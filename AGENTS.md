@@ -11,6 +11,7 @@ each with its own report, figures, results and tests:
 |---|---|---|
 | `experiments/softmax_cliff/` | where does a probability die inside a number format? | `docs/SOFTMAX_CLIFF_REPORT.pdf` |
 | `experiments/bzt_ledger/` | how many bits does BZT-2L need to reach a stated error, and what does that cost? | `docs/BZT_LEDGER_REPORT.pdf` |
+| `experiments/bzt_fast/` | can the encoder be fast enough for its own saving to pay? | `docs/STAGE_REPORT_v0.4.pdf` |
 | `experiments/bztr32_boundary/` | how many bits of `u = min(f, 1−f)` does each 32-bit format keep on real fractions? | `docs/BZTR32_BOUNDARY_REPORT.pdf` |
 
 `bztqdi/` holds the formats (`formats.py`), the Decimal reference (`gold.py`), and the
@@ -21,7 +22,7 @@ BZT-2L codec vendored unchanged from the parent repository (`twolayer.py`, `cont
 ```bash
 pip install -r requirements.txt
 pip install -r requirements-bench.txt             # optional competitors (zfpy, brotli, zstandard)
-python3 -m pytest experiments -q                 # 65 tests, ~2 min
+python3 -m pytest experiments -q                 # 72 tests, ~3 min
 python3 -m experiments.softmax_cliff.run         # -> experiments/softmax_cliff/results/
 python3 -m experiments.bzt_ledger.run            # -> experiments/bzt_ledger/results/ (~2.5 min)
 python3 -m experiments.bzt_ledger.charts         # -> docs/figures/
@@ -62,6 +63,21 @@ python3 scripts/md2pdf.py docs/BZT_LEDGER_REPORT.md docs/BZT_LEDGER_REPORT.pdf "
   saying which encoder speed it assumes.
 - `data/` is 2.1 MB of real data (SGP4 trajectories + NASA OMNI2) and therefore committed.
   Do not add anything bigger without a reason that survives review.
+
+## bzt_fast specifics (the vectorised encoder)
+
+- `bztqdi/fast2l.py` must stay **byte-identical** to `bztqdi/twolayer.py` for the same input and
+  tolerance, including the residual layer. `identity()` in `experiments/bzt_fast/run.py` checks
+  102 configurations; a mismatch is a bug, not a tolerance.
+- Candidate scoring must replicate the reference's *decision*, which means: residualised values
+  are scored by their post-bzt32 error (the reference verifies after decoding), and ties keep
+  the earlier candidate. Getting either wrong changes the bytes.
+- The prune (`base size >= best -> break`) is sound because the residual layer only adds bytes.
+  Do not "improve" it with a heuristic.
+- `container.encode_object(..., fast=True)` ranks candidates by raw size, not LZMA size, so it
+  can be up to ~8 % larger. That is the documented trade-off; the default path is unchanged.
+- Never quote the fast-path speed without the machine: `results/meta.json` records platform and
+  versions next to the numbers.
 
 ## bztr32_boundary specifics
 

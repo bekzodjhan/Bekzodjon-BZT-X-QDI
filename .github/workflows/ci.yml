@@ -80,6 +80,23 @@ jobs:
           assert mid["posit32"] > mid["bztr32"], mid
           print("boundary claims reproduce on this machine")
           PY
+      - name: Fast path must be byte-identical to the reference
+        run: |
+          python -m experiments.bzt_fast.run
+          python - <<'PY'
+          import csv, json, pathlib, statistics
+          ident = json.loads(pathlib.Path("experiments/bzt_fast/results/identity.json").read_text())
+          print("identity:", ident)
+          assert ident["byte_mismatches"] == 0, ident
+          assert ident["decoded_max_abs_gap"] == 0.0, ident
+          rows = list(csv.DictReader(pathlib.Path("experiments/bzt_fast/results/speed_fast.csv").open()))
+          delta = [float(r["bytes_delta_percent"]) for r in rows]
+          assert min(delta) >= 0.0 and max(delta) <= 10.0, delta
+          costs = json.loads(pathlib.Path("experiments/bzt_fast/results/cost_fast.json").read_text())
+          w = costs["workloads"][1]
+          assert w["results"]["bzt_fast"]["total_usd"] < w["results"]["zfp"]["total_usd"], w
+          print("fast path reproduces byte identity and the cost claim (speed is machine-specific)")
+          PY
       - name: Results must not depend on the machine
         run: |
           python - <<'PY'
