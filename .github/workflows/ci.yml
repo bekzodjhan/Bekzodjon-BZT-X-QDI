@@ -183,6 +183,23 @@ jobs:
           assert abs(got["float64"] - 37.43) < 0.05, got
           print("cliffs reproduce on this machine")
           PY
+      - name: The error bound is machine-checked and `unknown` is rejected
+        run: |
+          python -m proofs.round_bound
+          python - <<'PY'
+          import numpy as np
+          from bztqdi import flat
+          from experiments.bzt_ledger.datasets import objects
+          # the naive bound must still fail on the Voyager-1 block, or this check has gone stale
+          x = np.asarray(objects()["Voyager1"]["VY"], dtype=float)
+          x = x[np.isfinite(x)]
+          blk = x[1408:1472]
+          lo, hi = float(blk.min()), float(blk.max())
+          rec = flat.decode_channel(flat.encode_channel(blk, 1e-4, block=64))
+          assert float(np.max(np.abs(rec - blk))) > 1e-4 * (hi - lo)
+          assert flat.bound_reachable(lo, hi, 1e-4) is False
+          print("Z3 proof ok; the float32 header limit is still real")
+          PY
       - name: No randomness in the package
         run: |
           if grep -rnE "\brandom\b|np\.random|default_rng" bztqdi experiments --include=*.py | grep -v tests/; then
