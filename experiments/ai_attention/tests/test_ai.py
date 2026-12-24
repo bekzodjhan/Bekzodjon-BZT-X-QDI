@@ -44,7 +44,7 @@ def test_kernel_speed_is_pinned() -> None:
     kern = json.loads((RESULTS / "meta.json").read_text(encoding="utf-8"))["kernel"]
     assert kern["identical_to_reference"] is True
     assert kern["decode_max_abs_gap"] == 0.0
-    # 10 M values: reported 72 ms encode / 53 ms decode on the recording machine
+    # 10 M values: reported 58 ms encode / 39 ms decode on the recording machine
     assert kern["encode_ms"] < 200.0, kern
     assert kern["decode_ms"] < 200.0, kern
 

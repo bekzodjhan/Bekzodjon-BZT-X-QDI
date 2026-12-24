@@ -10,7 +10,7 @@ the storage layer sits *inside* the model and the logits are compared afterwards
 
 ## 0. O'zbekcha xulosa (asosiy)
 
-**1. Yadro (A1).** BZT-R32 10 million qiymatda: **enkod 72.5 ms (1.10 GB/s), dekod 52.9 ms**,
+**1. Yadro (A1).** BZT-R32 10 million qiymatda: **enkod 57.7 ms (1.39 GB/s), dekod 38.9 ms**,
 etalon bilan **bit-aynan**. (Reja maqsadi <50 ms edi — enkodda yetilmadi, yozib qo'ydik.)
 
 **2. KV-cache (asosiy yutuq).** GPT-2 ning kalit/qiymat keshi BZT-2L bilan saqlanganda:
@@ -48,13 +48,13 @@ in double precision. The only thing this report changes is **how a stored tensor
 
 | operation | measured | throughput |
 |---|---|---|
-| encode | **72.5 ms** | 1.10 GB/s |
-| decode | **52.9 ms** | 1.51 GB/s |
+| encode | **57.7 ms** | 1.39 GB/s |
+| decode | **38.9 ms** | 2.06 GB/s |
 | byte identity vs `formats.bzt32_encode` | **exact** on all 10 M codes | — |
 | decoded max abs gap | **0.0** | — |
 
-Roadmap A1 asked for under 50 ms. Encoding is 72.5 ms, so the target is **not met** and the
-number is reported as measured; the kernel is still ~14 M values/s.
+Roadmap A1 asked for under 50 ms. Encoding is 57.7 ms, so the target is **not met** and the
+number is reported as measured; the kernel is still ~173 M values/s.
 
 ## 3. The KV cache (roadmap A3a) — the part that worked
 
@@ -136,7 +136,7 @@ python3 -m pytest experiments/ai_attention -q # 9 tests (model tests skip withou
 | check | what it pins |
 |---|---|
 | `test_kernel_is_bit_identical_to_the_reference` | 200 k values, exact codes |
-| `test_kernel_speed_is_pinned` | 72 ms encode / 53 ms decode on the recording machine |
+| `test_kernel_speed_is_pinned` | 58 ms encode / 39 ms decode on the recording machine |
 | `test_tokenizer_matches_the_published_gpt2_ids` | `[15496, 995]` for "Hello world" |
 | `test_model_perplexity_is_in_the_published_band` | NLL between 2 and 5 nats — a broken forward fails |
 | `test_model_predicts_plausible_next_tokens` | " Paris"/" France" in the top 5 |
