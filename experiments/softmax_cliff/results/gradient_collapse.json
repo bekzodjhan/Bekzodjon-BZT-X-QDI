@@ -1,0 +1,22 @@
+[
+ {
+  "format": "bfloat16",
+  "gradient_collapse_margin": 6.24
+ },
+ {
+  "format": "float32",
+  "gradient_collapse_margin": 17.330000000000002
+ },
+ {
+  "format": "bzt32",
+  "gradient_collapse_margin": 37.43
+ },
+ {
+  "format": "posit32",
+  "gradient_collapse_margin": 20.11
+ },
+ {
+  "format": "float64",
+  "gradient_collapse_margin": 37.43
+ }
+]
