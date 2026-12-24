@@ -66,6 +66,30 @@ python3 scripts/md2pdf.py docs/BZT_LEDGER_REPORT.md docs/BZT_LEDGER_REPORT.pdf "
 - `data/` is 2.1 MB of real data (SGP4 trajectories + NASA OMNI2) and therefore committed.
   Do not add anything bigger without a reason that survives review.
 
+## random access (v0.13, WP-1)
+
+- `bztqdi/blockindex.py` is the only place that knows how to read one block. `parse()` reads the
+  header geometry without decoding a value; `BlockReader` parses once and serves `block(i)`;
+  `decode_block(blob, i)` is the one-shot wrapper and pays the parse every call.
+- **The base layer needs no index.** With `planes=True`, block `i` sits at
+  `[p*n + i*block, ...)` in each of the `width` bit planes, so `width*ceil(block/8)` bytes suffice.
+  Do not add an offset table for the base layer; it would be dead weight.
+- **v2 only changes the residual layer** (`encode_indexed`): residuals are grouped per block,
+  each chunk is `varint(count) + varints(block-relative index) + u32 codes`, and the chunk lengths
+  form a varint index. Cost measured at **+2 B/block, +0.134 % bits**; on 4 of 102 channels v2 is
+  smaller than v1 because block-relative indices need shorter varints.
+- **v1 is frozen.** `encode()` still writes v1 bytes; `test_v1_bytes_are_unchanged` re-derives the
+  60 sha256 hashes. Never make `encode_indexed` the default.
+- **Block reads do not verify the CRC by default**: the checksum covers the whole stream, so
+  verifying it defeats random access. `BlockReader(blob, verify_crc=True)` and `decode()` do verify.
+  A corrupted index is caught either by the length-sum check or by the per-chunk count check.
+- **Use `BlockReader` only when `nblocks >= 8`.** Measured: on `n >= 20 000` a block read costs
+  17.8 % of a full decode; on `n < 2 000` it costs 106.6 % (the search picks 1-2 blocks for density).
+- **Granularity costs bits**: OMNI2 V_sw, block 128 -> 8192 moves 15.00 -> 14.02 bits/value and
+  the touched stream 1.0 % -> 9.4 %. Quote both sides or neither.
+- `flat` is block-contiguous already: `flat_decode_block` needs no index and costs 16 % of a full
+  decode (median over 68 streams).
+
 ## the speed strike (v0.12)
 
 - `bztqdi/twolayer.py`: `encode()` is a thin wrapper over `_encode_ex()`, which also returns the
