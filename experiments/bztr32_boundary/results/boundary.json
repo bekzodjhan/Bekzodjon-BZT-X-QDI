@@ -1,0 +1,34 @@
+{
+  "python": "3.13.15",
+  "numpy": "2.5.5",
+  "platform": "Linux-6.8.0-1055-gke-x86_64-with-glibc2.41",
+  "stride": 4,
+  "cap": {
+    "bf16": 8.0,
+    "f32": 24.0,
+    "posit32": 30.0,
+    "bztr32": 24.0,
+    "f64": 53.0
+  },
+  "python_source_sha256": "feb085978284bdc77eef837f1d8821dc089b770b28b1c2abfb193ff9b979fb44",
+  "elapsed_s": 0.54,
+  "headline": {
+    "channels": 17,
+    "near_boundary_channels": 8,
+    "mid_range_channels": 9,
+    "near": {
+      "bf16": 0.0,
+      "f32": 16.32501011239164,
+      "posit32": 20.311213607042166,
+      "bztr32": 24.0,
+      "f64": 53.0
+    },
+    "mid": {
+      "bf16": 8.0,
+      "f32": 24.0,
+      "posit32": 28.923143057810034,
+      "bztr32": 24.0,
+      "f64": 53.0
+    }
+  }
+}

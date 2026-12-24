@@ -62,6 +62,24 @@ jobs:
                       assert mine < 0.75 * rival, (obj, target, mine, rival)
           print("ledger byte counts reproduce on this machine")
           PY
+      - name: Boundary experiment reproduces its claims
+        run: |
+          python -m experiments.bztr32_boundary.run
+          python -m experiments.bztr32_boundary.charts
+          python - <<'PY'
+          import json, pathlib
+          head = json.loads(pathlib.Path("experiments/bztr32_boundary/results/boundary.json").read_text())["headline"]
+          near, mid = head["near"], head["mid"]
+          print("near:", near)
+          print("mid :", mid)
+          # near the boundary BZT-R32 must keep more bits than both 4-byte rivals
+          assert near["bztr32"] >= near["f32"] + 6.0, near
+          assert near["bztr32"] > near["posit32"], near
+          # in the middle it must not gain, and posit32 must be the better 4-byte format
+          assert abs(mid["bztr32"] - mid["f32"]) <= 1.0, mid
+          assert mid["posit32"] > mid["bztr32"], mid
+          print("boundary claims reproduce on this machine")
+          PY
       - name: Results must not depend on the machine
         run: |
           python - <<'PY'

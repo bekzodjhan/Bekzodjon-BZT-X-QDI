@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — sonli formatlar, siqish, AI xotirasi va
 verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.2.0** · [english](README.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.3.0** · [english](README.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 2012-yil 18-mart
@@ -111,6 +111,31 @@ Bitta raqibni o'lchash uchun alohida jarayonga chiqarishga to'g'ri keldi: `zfpy`
 takroriy fixed-rate chaqiruvlarida va chiqishda segfault beradi, shuning uchun har bir ZFP
 o'lchovi o'z child jarayonida yuradi (`zfp_worker.py`).
 
+## Uchinchi natija: qiymat chekkaga yaqin bo'lganda BZT-R32
+
+O'sha olti haqiqiy obyektdan 17 ta kasr kanali olindi — orbital faza, `radius/rmax`,
+`speed/vmax`, OMNI2 kunlik qamrov va janubiy-IMF ulushi — va "chekkagacha masofa
+`u = min(f, 1−f)` dan necha bit saqlanib qoladi" o'lchandi:
+
+| format | `u < 0.05` (8 kanal) | `u ≥ 0.05` (9 kanal) |
+|---|---|---|
+| bfloat16 (2 B) | 0.0 bit | 8.0 bit |
+| binary32 (4 B) | 16.3 bit | **24.0 bit** |
+| posit32 (4 B) | 20.3 bit | **28.9 bit** |
+| **BZT-R32 (4 B)** | **24.0 bit** | 24.0 bit |
+| binary64 (8 B) | 53.0 bit | 53.0 bit |
+
+Chekkada BZT-R32 binary32 dan **+7.7 bit**, posit32 dan **+3.7 bit** ko'proq saqlaydi — o'sha
+4 baytda (GOES16 radiusi: 14.3 → 25.6 bit). O'rtada esa hech narsa yutmaydi va **posit32
+yutadi**: krossover `u ≈ 0.03` da **o'lchangan**. Bu "relokatsiya, qo'shimcha aniqlik emas".
+
+*Hisobot: [`docs/BZTR32_BOUNDARY_REPORT.pdf`](docs/BZTR32_BOUNDARY_REPORT.pdf) · bit sxemasi:
+[`docs/figures/bztr32_layout.png`](docs/figures/bztr32_layout.png) · o'lchov:
+[`docs/figures/bztr32_boundary.png`](docs/figures/bztr32_boundary.png) · qaror xaritasi:
+[`docs/figures/bztr32_decision_map.png`](docs/figures/bztr32_decision_map.png).*
+
+---
+
 *To'liq hisobot: [`docs/BZT_LEDGER_REPORT.pdf`](docs/BZT_LEDGER_REPORT.pdf) · oqim sxemasi:
 [`docs/figures/bzt_pipeline.png`](docs/figures/bzt_pipeline.png) · tezlik/aniqlik:
 [`docs/figures/bzt_rate_accuracy.png`](docs/figures/bzt_rate_accuracy.png) · zararsizlanish:
@@ -125,11 +150,13 @@ o'lchovi o'z child jarayonida yuradi (`zfp_worker.py`).
 pip install -r requirements.txt
 pip install -r requirements-bench.txt            # ZFP + backendlar; ixtiyoriy, best-effort
 
-python3 -m pytest experiments -q                 # 48 test, ~2 daqiqa (ledger ZFP ni chaqiradi)
+python3 -m pytest experiments -q                 # 65 test, ~2 daqiqa (ledger ZFP ni chaqiradi)
 python3 -m experiments.softmax_cliff.run         # results/*.json + results/*.csv
 python3 -m experiments.softmax_cliff.charts      # docs/figures/*.png
 python3 -m experiments.bzt_ledger.run            # ledger: 6 haqiqiy obyekt, ~2.5 daqiqa
 python3 -m experiments.bzt_ledger.charts         # beshta ledger grafigi
+python3 -m experiments.bztr32_boundary.run       # chegara tajribasi, ~1 s
+python3 -m experiments.bztr32_boundary.charts    # bit sxemasi, o'lchov, qaror xaritasi
 ```
 
 Yuqoridagi har bir jadval ikkinchi buyruq bilan qayta hosil bo'ladi. `results/meta.json` da
@@ -161,6 +188,12 @@ experiments/bzt_ledger/
   run.py           -> results/{ledger,frontier,speed,cost,inventory}.{csv,json}
   charts.py        -> sxema, tezlik/aniqlik, Pareto, xarajat, zararsizlanish
   tests/           21 test: kodek chegarasi, interpolatsiya, xarajat algebrasi, izolyatsiya
+experiments/bztr32_boundary/
+  fractions.py     haqiqiy kasrlar + u = min(f, 1-f) + "u necha bit" metrikasi
+  boundary.py      kanal bo'yicha o'lchov, bir-ulp chegara, qaror xaritasi
+  run.py           -> results/{boundary,sweep}.{csv,json}
+  charts.py        -> bit sxemasi, chegara egri chizig'i, qaror xaritasi
+  tests/           17 test: kodek shartnomasi, bir-ulp qavat, qulflangan da'volar
 data/              6 haqiqiy npz obyekt (2.1 MB) + kelib chiqishi, hash bilan qulflangan
 docs/
   00_AUDIT_P0.md            inventar, da'vo/dalil registri, risk registri, vazifalar taxtasi
@@ -168,6 +201,8 @@ docs/
   SOFTMAX_CLIFF_REPORT.pdf  hisobot (PDF, 8 bet, EN + UZ xulosa)
   BZT_LEDGER_REPORT.md      siqish/aniqlik/tezlik/xarajat ledgeri (manba)
   BZT_LEDGER_REPORT.pdf     ledger (EN, o'zbekcha xulosa bilan)
+  BZTR32_BOUNDARY_REPORT.md/.pdf   BZT-R32 4 baytini qayerda oqlaydi
+  ROADMAP_0.3.md            qolgan ishlar, har birida qabul testi
   figures/                  o'nta o'lchangan grafik (har bir eksperimentga beshtadan)
   plan/                     dastur nizomi: master reja, vazifalar registri, shu brief
 scripts/md2pdf.py           Markdown -> PDF
