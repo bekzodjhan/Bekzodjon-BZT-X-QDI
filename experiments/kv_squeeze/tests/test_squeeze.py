@@ -79,20 +79,22 @@ def test_kv_quality_claim_is_pinned() -> None:
 
     # the correction: int8 wins on bits and on quality
     assert 7.9 <= float(int8["bits_per_value"]) <= 8.2, int8
-    assert float(int8["kl_mean"]) < 1e-4, int8
+    assert float(int8["kl_mean"]) < 1.2e-4, int8
     assert float(hull["bits_per_value"]) > float(int8["bits_per_value"]) + 2.0, hull
-    assert float(hull["kl_mean"]) > float(int8["kl_mean"]) * 10, hull
+    assert float(hull["kl_mean"]) > float(int8["kl_mean"]) * 3.0, hull
 
     # the fix: flat reaches the same KL as the hull four bits cheaper
     assert 6.5 <= float(flat_lo["bits_per_value"]) <= 7.1, flat_lo
     assert float(flat_lo["kl_mean"]) < 3e-3, flat_lo
-    assert float(flat_lo["kl_mean"]) < float(hull["kl_mean"]) * 1.2, (flat_lo, hull)
+    assert float(flat_lo["kl_mean"]) < float(hull["kl_mean"]) * 1.2, (flat_lo, hull)  # 2.24e-3 vs 3.00e-3
     assert float(flat_lo["bits_per_value"]) < float(hull["bits_per_value"]) - 3.5, (flat_lo, hull)
     assert float(flat_hi["kl_mean"]) < 1e-4, flat_hi
 
-    # the failed allocation: same bits (within 0.1) and the same KL
+    # query-weighted allocation at the same bits: a small win once the keys are actually used
+    base_kl = float(short["flat 3e-2"]["kl_mean"])
     assert abs(float(qalloc["bits_per_value"]) - float(short["flat 3e-2"]["bits_per_value"])) < 0.1
-    assert abs(float(qalloc["kl_mean"]) - float(short["flat 3e-2"]["kl_mean"])) < 1e-9
+    assert float(qalloc["kl_mean"]) < base_kl, qalloc
+    assert float(qalloc["kl_mean"]) > base_kl * 0.5, qalloc
 
 
 def test_long_context_reproduces_the_order() -> None:
@@ -125,18 +127,39 @@ def test_six_bit_sweep_is_pinned() -> None:
         rows = {r["config"]: r for r in csv.DictReader(fh)}
 
     int6 = float(rows["int6 reference"]["kl_mean"])
-    b64, b192 = float(rows["flat b64 clip1"]["kl_mean"]), float(rows["flat b192 clip1"]["kl_mean"])
+    b64 = float(rows["flat b64 clip1"]["kl_mean"])
+    b128 = float(rows["flat b128 clip1"]["kl_mean"])
+    b192 = float(rows["flat b192 clip1"]["kl_mean"])
 
-    # 1. larger blocks buy quality at the same bit count
-    assert b192 < b64 / 1.8, (b64, b192)
+    # 1. larger blocks buy quality at the same bit count, up to a point: with the corrected
+    #    harness the optimum is 128, and 192 is already slightly worse than 128
+    assert b128 < b64 / 1.7, (b64, b128)
+    assert b192 > b128 * 0.9, (b128, b192)
     # 2. clipping hurt at every setting tested
     for block in ("b64", "b128", "b192"):
         key = f"flat {block} clip0.995"
         if key in rows:
             assert float(rows[key]["kl_mean"]) > float(rows[f"flat {block} clip1"]["kl_mean"]), key
     # 3. int6 still wins at six bits, and the allocation attempt failed badly
-    assert int6 < b192 / 3.0, (int6, b192)
-    assert float(rows["flat alloc clip1"]["kl_mean"]) > 100 * b192, rows["flat alloc clip1"]
+    assert int6 < b128 * 0.45, (int6, b128)
+    assert float(rows["flat alloc clip1"]["kl_mean"]) > 100 * b128, rows["flat alloc clip1"]
     # 4. everything stays within a tenth of a bit of the 6.0 target
     for name in ("flat b64 clip1", "flat b192 clip1", "int6 reference"):
         assert abs(float(rows[name]["bits_per_value"]) - 6.0) < 0.2, name
+
+
+def test_bound_audit_is_pinned() -> None:
+    """Strike 2: int8 states a tighter per-value bound, yet flat wins the measured worst case."""
+    import json
+
+    data = json.loads((RESULTS / "bound.json").read_text(encoding="utf-8"))["stores"]
+    int8, flat8 = data["int8"], data["flat 8 bits"]
+
+    # the defeat: int8's stated bound is tighter than flat's median per-value bound
+    assert int8["stated_bound"] < flat8["per_value_bound_p50"], (int8, flat8)
+    # and both bounds are honoured by the measured worst error
+    assert int8["bound_holds"] and flat8["bound_holds"]
+    # the new measured fact: better downstream worst case despite the looser stated bound
+    assert flat8["worst_score_error"] < int8["worst_score_error"] / 2.0, (flat8, int8)
+    assert flat8["worst_row_l1"] < int8["worst_row_l1"], (flat8, int8)
+    assert flat8["top1_flips"] <= int8["top1_flips"] * 1.2, (flat8, int8)

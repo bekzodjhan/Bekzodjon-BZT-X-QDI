@@ -15,9 +15,9 @@
     }
   },
   "text_sha256": "684c86016d4c28ff9279c5804aae827b487830487787acbaa0abcd52707fa88a",
-  "elapsed_s": 219.7,
+  "elapsed_s": 222.4,
   "source_sha256": {
-    "bztqdi/flat.py": "4e1cb7e3e4ae3e08244b182cb44f62f99dee93795be822c7903c6084e7b7ece0",
+    "bztqdi/flat.py": "dd350a2665dc4ffadb2e4e0610ceb7183e5f532e4251928ee4576c49c528ad8a",
     "bztqdi/fast2l.py": "b4aa4ab32e1fec74ca58b3299b01791c89704f4618499c3ed8ee48a75d545bb3",
     "experiments/kv_squeeze/stores.py": "e6334434c8abb01bb75463505f772bd2c13342bfbaf0d282c5f9290ecff9b812"
   }

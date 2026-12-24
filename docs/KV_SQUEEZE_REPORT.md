@@ -8,6 +8,14 @@ Against **int8 per-channel packing — the thing people actually use — the hul
 both axes**. This report says so with the numbers, explains the structural reason, and ships
 the mode that fixes it.
 
+> **CORRECTION (v0.9.0, 24 December 2026).** The harness behind the tables below called
+> `kv_store` *after* the attention scores were formed, so quantised **keys were counted in the
+> bytes and then ignored**. Every quality number in this report was therefore measured on values
+> only, and is optimistic. The tables stay as published; the corrected numbers, the regression
+> tests and the flipped verdicts are in `docs/HARNESS_FIX_REPORT.pdf`. Two verdicts moved:
+> int6 at six bits wins by **3x** (not 4.8x), and query-weighted allocation is a **small win**
+> (2.11e-4 against 2.55e-4 at the same bits), not a no-op.
+
 ## 0. O'zbekcha xulosa (asosiy)
 
 **1. Tuzatish.** v0.5 da "2.68×" deb float32 ga nisbatan aytgandik. Haqiqiy raqib — **int8**:

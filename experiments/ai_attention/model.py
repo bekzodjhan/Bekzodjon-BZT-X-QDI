@@ -153,6 +153,14 @@ class GPT2:
             # (T, 3C) -> heads: reshaped as (T, n_head, head_dim) per tensor
             shape = (T, self.n_head, self.n_embd // self.n_head)
             q, k, v = (t.reshape(shape).transpose(1, 0, 2) for t in (q, k, v))
+            if capture_kv is not None:
+                capture_kv.append((k.copy(), v.copy()))
+            if capture_q is not None:
+                capture_q.append(q.copy())
+            # a quantised cache is used *instead of* the exact one: this call must happen before
+            # the scores are formed, or the keys would be paid for but never used (v0.5 - v0.8 bug)
+            if kv_store is not None:
+                k, v = kv_store(k, v, L)
             scores = q @ k.transpose(0, 2, 1) / np.sqrt(shape[-1])
             # causal mask
             mask = np.triu(np.full((T, T), -np.inf), k=1)
@@ -161,14 +169,8 @@ class GPT2:
             probs /= probs.sum(-1, keepdims=True)
             if want_attention:
                 attn_maps.append(probs.copy())
-            if capture_kv is not None:
-                capture_kv.append((k.copy(), v.copy()))
-            if capture_q is not None:
-                capture_q.append(q.copy())
             if layer_hook is not None:
                 layer_hook(L, q, k, v, probs)
-            if kv_store is not None:
-                k, v = kv_store(k, v, L)
             if store is not None:
                 probs = np.stack([store(probs[i], L, i) for i in range(self.n_head)])
             out = (probs @ v).transpose(1, 0, 2).reshape(T, self.n_embd)

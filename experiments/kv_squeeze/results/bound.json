@@ -1,0 +1,48 @@
+{
+  "tokens": 512,
+  "block": 192,
+  "tol_at_8_bits": 0.03283884996322219,
+  "tol_at_7_bits": 0.06565854579754726,
+  "stores": {
+    "int8": {
+      "stated_bound": 0.0524271176426311,
+      "worst_value_error": 0.05236438435481272,
+      "bound_holds": true,
+      "worst_score_error": 0.3398406368212612,
+      "worst_row_l1": 0.06730211503588852,
+      "top1_flips": 306,
+      "rows": 73728,
+      "small_value_loss": 0.005428738064236111
+    },
+    "flat 8 bits": {
+      "stated_bound": 1.1780887689602115,
+      "worst_value_error": 0.017354849766334668,
+      "bound_holds": true,
+      "worst_score_error": 0.10453892382028585,
+      "worst_row_l1": 0.03662829100194846,
+      "top1_flips": 269,
+      "rows": 73728,
+      "small_value_loss": 0.0074155595567491316,
+      "per_value_bound_p50": 0.14601958758067754,
+      "per_value_bound_p95": 0.2820410533595469,
+      "per_value_bound_max": 1.1780887689602115,
+      "covered_at_1e-2": 0.0,
+      "covered_at_5e-2": 0.06276448567708333
+    },
+    "flat 7 bits": {
+      "stated_bound": 2.355490386447147,
+      "worst_value_error": 0.037264948546446595,
+      "bound_holds": true,
+      "worst_score_error": 0.2103820617345491,
+      "worst_row_l1": 0.07732830664372274,
+      "top1_flips": 647,
+      "rows": 73728,
+      "small_value_loss": 0.015015920003255209,
+      "per_value_bound_p50": 0.29195400536992944,
+      "per_value_bound_p95": 0.5639175988055591,
+      "per_value_bound_max": 2.355490386447147,
+      "covered_at_1e-2": 0.0,
+      "covered_at_5e-2": 0.010348849826388888
+    }
+  }
+}
