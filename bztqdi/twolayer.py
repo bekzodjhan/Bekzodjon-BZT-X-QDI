@@ -210,9 +210,14 @@ def encode_best(x, rel_tol, blocks=(512, 1024, 2048, 4096, 8192, 16384),
     best = None
     tried: dict[tuple[int, int, bool], tuple[int, bytes] | None] = {}
     hint = None                                      # previous block's width: bisect around it
-    for block in blocks:
-        if block > n:
-            continue
+    candidates = tuple(b for b in blocks if b <= n)
+    if not candidates:
+        # A channel shorter than every candidate block: one block of its own length. `encode`
+        # pads a short tail, but a block wider than the channel pads the *whole* channel and
+        # costs header bytes for nothing; before this, such a channel had no candidate at all
+        # and encode_best raised "no configuration meets the tolerance" at every tolerance.
+        candidates = (n,)
+    for block in candidates:
         free = None                                  # smallest residual-free width that fits
         if attempt(block, top, False) is not None:
             if hint is not None and 8 <= hint <= top and attempt(block, hint, False) is not None:
