@@ -15,10 +15,10 @@
     "values": 10000000,
     "identical_to_reference": true,
     "decode_max_abs_gap": 0.0,
-    "encode_ms": 72.49310599581804,
-    "decode_ms": 52.90444700221997,
-    "encode_mb_s": 1103.5532124201577,
-    "decode_mb_s": 1512.1602158820988
+    "encode_ms": 57.70400799519848,
+    "decode_ms": 38.927207999222446,
+    "encode_mb_s": 1386.3855004085117,
+    "decode_mb_s": 2055.1178497465826
   },
   "kv_meta": {
     "values": 4718592,
@@ -35,7 +35,7 @@
       11
     ]
   },
-  "elapsed_s": 142.4,
+  "elapsed_s": 142.3,
   "source_sha256": {
     "bztqdi/fast32.py": "8510b7e8986e7f16aac5640821a8176ccdeb80927c342c57bd674ca063c6cb48",
     "bztqdi/fast2l.py": "b4aa4ab32e1fec74ca58b3299b01791c89704f4618499c3ed8ee48a75d545bb3",

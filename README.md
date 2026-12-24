@@ -200,7 +200,7 @@ that concentrated attention is BZT-R32's home is therefore rejected, in writing,
 For attention, use posit32; for the KV cache, use BZT-2L; BZT-R32 stays where the residual *is*
 the quantity.
 
-**The kernel (A1).** 10 M values: encode **72.5 ms** (1.10 GB/s), decode **52.9 ms**, bit-exact
+**The kernel (A1).** 10 M values: encode **57.7 ms** (1.39 GB/s), decode **38.9 ms**, bit-exact
 against the reference. Roadmap target was <50 ms; encode misses it and the report says so.
 
 *Report: [`docs/AI_ATTENTION_REPORT.pdf`](docs/AI_ATTENTION_REPORT.pdf) · KV cache:

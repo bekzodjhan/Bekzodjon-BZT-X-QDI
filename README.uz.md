@@ -173,7 +173,7 @@ nat/token**), top-1 javob o'zgarmadi. 1e-3 da: 14.94 bit/qiymat, ΔNLL +0.00124.
 u **aynan binary32**, eng yaxshisi 47 % yaxshi, eng yomoni 6 % yomon — **posit32 esa 4 baytda
 7–20× yaxshiroq**. Ya'ni gipoteza rad etildi, yozma ravishda, ma'lumot bilan.
 
-**Yadro (A1).** 10 mln qiymat: enkod **72.5 ms** (1.10 GB/s), dekod **52.9 ms**, bit-aynan.
+**Yadro (A1).** 10 mln qiymat: enkod **57.7 ms** (1.39 GB/s), dekod **38.9 ms**, bit-aynan.
 Reja <50 ms edi — enkod yetilmadi, hisobotda shunday yozilgan.
 
 *Hisobot: [`docs/AI_ATTENTION_REPORT.pdf`](docs/AI_ATTENTION_REPORT.pdf).*

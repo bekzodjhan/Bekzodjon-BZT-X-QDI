@@ -45,9 +45,24 @@ def nll(logits: np.ndarray, ids: list[int]) -> float:
     return float(-logp[np.arange(len(ids) - 1), np.array(ids[1:])].mean())
 
 
+def van_der_corput(n: int) -> np.ndarray:
+    """Bit-reversal sequence in [0, 1): deterministic, no RNG, evenly covering the domain."""
+    idx = np.arange(1, n + 1, dtype=np.uint64)
+    out = np.zeros(n, dtype=np.float64)
+    for b in range(32):
+        out += ((idx >> np.uint64(b)) & np.uint64(1)).astype(np.float64) * 2.0 ** -(b + 1)
+    return out
+
+
+def kernel_input(n: int = 10_000_000) -> np.ndarray:
+    """Half the values near one edge, half in the middle: the regime the format is for."""
+    v = van_der_corput(n)
+    u = 10.0 ** (-8.0 + 8.0 * v)
+    return np.where(v < 0.5, u, 1.0 - u)
+
+
 def kernel_block() -> dict:
-    rng = np.random.default_rng(20261224)
-    x = np.concatenate([rng.random(5_000_000), 1.0 - rng.random(5_000_000) * 1e-6])
+    x = kernel_input()
     ref = formats.bzt32_encode(x)
     t0 = time.perf_counter(); codes = fast32.encode(x); enc = time.perf_counter() - t0
     t0 = time.perf_counter(); back = fast32.decode(codes); dec = time.perf_counter() - t0
