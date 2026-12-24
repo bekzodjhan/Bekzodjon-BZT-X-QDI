@@ -238,6 +238,8 @@ measure next, not one made here.
 ## 7. Reproduce
 
 ```bash
+pip install -r requirements-bench.txt      # zfpy + brotli + zstandard: optional, the ZFP rows
+                                           # are recorded as skipped when they are missing
 python3 -m experiments.bzt_ledger.run      # ~2.5 min: ledger.csv, frontier.csv, speed.csv, cost.json
 python3 -m experiments.bzt_ledger.charts   # docs/figures/*.png
 python3 -m pytest experiments/bzt_ledger -q

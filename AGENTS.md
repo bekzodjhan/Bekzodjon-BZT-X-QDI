@@ -19,6 +19,7 @@ BZT-2L codec vendored unchanged from the parent repository (`twolayer.py`, `cont
 
 ```bash
 pip install -r requirements.txt
+pip install -r requirements-bench.txt             # optional competitors (zfpy, brotli, zstandard)
 python3 -m pytest experiments -q                 # 48 tests, ~2 min
 python3 -m experiments.softmax_cliff.run         # -> experiments/softmax_cliff/results/
 python3 -m experiments.bzt_ledger.run            # -> experiments/bzt_ledger/results/ (~2.5 min)
@@ -44,7 +45,10 @@ python3 scripts/md2pdf.py docs/BZT_LEDGER_REPORT.md docs/BZT_LEDGER_REPORT.pdf "
 - **`zfpy` 1.0.1 crashes the interpreter.** Fixed-rate mode segfaults on the *second* call in
   one process, and mixing modes segfaults at exit. Every ZFP measurement therefore runs in its
   own child process (`zfp_worker.py`, one mode+param per process, exits via `os._exit`).
-  Never import `zfpy` into the measurement process.
+  Never import `zfpy` into the measurement process. `zfpy` is an **optional** dependency: it
+  has no sdist-friendly build (needs system libzfp) and pip sometimes falls back to the
+  source build, so CI installs `requirements-bench.txt` best-effort. Without it the ledger
+  records the ZFP rows as skipped rather than failing, and the ZFP tests skip.
 - The rate–accuracy comparison is **interpolated at equal achieved error**
   (`ledger.bits_at_error`), never compared at equal *requested* tolerance: ZFP over-delivers
   accuracy in fixed-accuracy mode, and comparing requested tolerances flatters BZT.

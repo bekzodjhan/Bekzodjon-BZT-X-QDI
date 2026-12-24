@@ -125,6 +125,7 @@ and at exit, so every ZFP measurement runs in its own child process (`zfp_worker
 
 ```bash
 pip install -r requirements.txt
+pip install -r requirements-bench.txt            # ZFP + backends; best-effort, optional
 
 python3 -m pytest experiments -q                 # 48 tests, ~2 min (the ledger spawns ZFP)
 python3 -m experiments.softmax_cliff.run         # results/*.json + results/*.csv

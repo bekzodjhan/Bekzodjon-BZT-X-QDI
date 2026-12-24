@@ -16,6 +16,7 @@ interpolation rule breaks the build rather than the document:
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
 import pathlib
 import subprocess
@@ -28,6 +29,16 @@ from bztqdi import container
 from experiments.bzt_ledger import cost, datasets, ledger
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
+def _zfp_usable() -> bool:
+    """A present-but-broken zfpy must skip the same tests as an absent one."""
+    if importlib.util.find_spec("zfpy") is None:
+        return False
+    probe = subprocess.run([sys.executable, "-c", "import zfpy"], capture_output=True, timeout=120)
+    return probe.returncode == 0
+
+
+HAVE_ZFP = _zfp_usable()
+needs_zfp = pytest.mark.skipif(not HAVE_ZFP, reason="zfpy is an optional competitor")
 
 
 @pytest.fixture(scope="module")
@@ -90,6 +101,7 @@ def test_lossless_is_charged_only_its_float_rounding(rows):
 
 # ---------------------------------------------------------------- interpolation
 
+@needs_zfp
 def test_bits_at_error_is_monotone(rows):
     for method in ("bzt2l", "zfp_fixed_accuracy"):
         lo = ledger.bits_at_error(rows, method, 1e-2)
@@ -103,6 +115,7 @@ def test_bits_at_error_refuses_an_unreachable_target(rows):
     assert ledger.bits_at_error(rows, "uint16+lzma6", 1e-9) is None
 
 
+@needs_zfp
 def test_curve_is_sorted_and_has_two_methods(rows):
     for method in ("bzt2l", "zfp_fixed_accuracy"):
         pts = ledger.curve(rows, method)
@@ -181,6 +194,7 @@ def test_inventory_hashes_match_the_files_on_disk():
         assert hashlib.sha256(path.read_bytes()).hexdigest() == row["sha256"]
 
 
+@needs_zfp
 def test_zfp_worker_runs_in_its_own_process():
     proc = subprocess.run(
         [sys.executable, "-m", "experiments.bzt_ledger.zfp_worker", "GOES16", "rate", "4"],
@@ -191,6 +205,7 @@ def test_zfp_worker_runs_in_its_own_process():
     assert 0.0 < payload["worst_err_rel_span"] < 1.0
 
 
+@needs_zfp
 def test_zfp_worker_rejects_an_unknown_mode():
     proc = subprocess.run(
         [sys.executable, "-m", "experiments.bzt_ledger.zfp_worker", "GOES16", "nonsense", "1"],

@@ -73,8 +73,9 @@ def main() -> int:
                                      "target_error": target, "bits_per_value": bits})
         for s in ledger.speed_table(clean_obj, zres):
             speed_rows.append({"object": name, **s})
+        note = "" if zres.get("available", True) else "  (ZFP not available: skipped)"
         print(f"{name:<9} {sum(v.size for v in obj.values()):>7} samples  "
-              f"{len(rows):>3} rows  {time.perf_counter() - t0:6.1f}s")
+              f"{len(rows):>3} rows  {time.perf_counter() - t0:6.1f}s{note}")
 
     _csv(RESULTS / "ledger.csv", all_rows)
     _csv(RESULTS / "frontier.csv", frontier)

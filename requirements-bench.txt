@@ -1,0 +1,8 @@
+# Optional competitors for experiments/bzt_ledger.
+#
+# zfpy ships wheels for cp39-cp314 on Linux x86_64/aarch64, but pip falls back to the sdist
+# on some interpreters and the sdist needs a system libzfp, so the install is best-effort:
+# without these the ledger still runs and the ZFP rows are recorded as unavailable.
+zfpy>=1.0.1
+brotli>=1.1
+zstandard>=0.22
