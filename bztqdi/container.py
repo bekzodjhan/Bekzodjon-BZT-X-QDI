@@ -82,7 +82,10 @@ def encode_object(channels: dict, tol: float, *, backend: str = "lzma6",
         raise ValueError(f"at most {MAX_CHANNELS} channels per container")
     if not 0.0 < tol < 1.0:
         raise ValueError("tolerance must be in (0, 1)")
-    wrap = backends()[backend]
+    available = backends()
+    if backend not in available:
+        raise ValueError(f"unsupported backend {backend!r} (have {sorted(available)})")
+    wrap = available[backend]
     if fast:
         from bztqdi import fast2l
         _encode_best, _decode = fast2l.encode_best, fast2l.decode
