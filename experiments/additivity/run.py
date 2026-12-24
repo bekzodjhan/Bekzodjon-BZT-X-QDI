@@ -87,7 +87,12 @@ def main() -> int:
         print(f"  tol {key}: " + " ".join(f"{b:g}->{tols[key][b]:.2e}" for b in BITS), flush=True)
 
     state: dict = {"tokens": T, "block": BLOCK, "bits": list(BITS), "groups": {}}
+    if out_path.exists():                      # resume: 72 forward passes are worth keeping
+        state = json.loads(out_path.read_text(encoding="utf-8"))
+        print(f"  resuming with {len(state['groups'])} of {len(keys)} groups", flush=True)
     for key in keys:
+        if key in state["groups"]:
+            continue
         row = {}
         for b in BITS:
             t0 = time.perf_counter()
@@ -104,7 +109,7 @@ def main() -> int:
               f"ratio {'n/a' if ratio is None else round(ratio, 2)}", flush=True)
         out_path.write_text(json.dumps(state, indent=2), encoding="utf-8")
 
-    alloc_path = RESULTS.parent / "kv_squeeze" / "results" / "alloc_e2e.json"
+    alloc_path = RESULTS.parents[1] / "kv_squeeze" / "results" / "alloc_e2e.json"
     alloc = json.loads(alloc_path.read_text(encoding="utf-8"))
     gains = alloc["gains"]
     order = sorted(keys, key=lambda key: gains[key], reverse=True)
