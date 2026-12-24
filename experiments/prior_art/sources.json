@@ -1,0 +1,149 @@
+{
+  "note": "Every URL here was fetched (HTTP 200, or a DOI that resolves) before the table was written. `python3 -m experiments.prior_art.check_sources` re-checks them; the test asserts the shape, not the network.",
+  "sources": [
+    {
+      "id": "zfp-project",
+      "title": "zfp: compressed floating-point arrays (project page)",
+      "url": "https://computing.llnl.gov/projects/zfp",
+      "verified": "2026-12-24, HTTP 200",
+      "covers": "block-floating-point coding of float arrays with a fixed rate or a fixed absolute accuracy; per-block exponent plus bit planes",
+      "ours": "nothing on the mechanism; our flat code is a simpler cousin of zfp's fixed-accuracy mode",
+      "verdict": "KNOWN"
+    },
+    {
+      "id": "zfp-faq-random-access",
+      "title": "zfp FAQ: can I access compressed data randomly?",
+      "url": "https://zfp.readthedocs.io/en/release1.0.1/faq.html",
+      "verified": "2026-12-24, HTTP 200",
+      "covers": "random access requires a block index or a fixed-rate layout; zfp documents the cost",
+      "ours": "a layout where the base layer needs no index at all (planes=True gives block i at [p*n + i*block, ...)) and only the residual layer pays ~2 B/block",
+      "verdict": "PARTLY NEW"
+    },
+    {
+      "id": "lindstrom-2014",
+      "title": "Lindstrom, Fixed-Rate Compressed Floating-Point Arrays, IEEE TVCG 20(8), 2014",
+      "url": "https://doi.org/10.1109/TVCG.2014.2346458",
+      "verified": "2026-12-24, DOI resolves (doi.org 202 to the publisher)",
+      "covers": "the fixed-rate transform that made zfp's rate controllable before the data is seen",
+      "ours": "a per-codec *law* that predicts the rate before encoding (WP-2), which the paper does not attempt",
+      "verdict": "PARTLY NEW"
+    },
+    {
+      "id": "sz3",
+      "title": "SZ3: A Modular Framework for Composing Prediction-Based Error-Bounded Lossy Compressors (arXiv:2111.02925)",
+      "url": "https://arxiv.org/abs/2111.02925",
+      "verified": "2026-12-24, arXiv API title match",
+      "covers": "error-bounded lossy compression with a user-set absolute bound; the state of the art on scientific data",
+      "ours": "a 6-bit floor with a per-block bound and a measured bit law; SZ3 is better on smooth scientific fields and we do not claim otherwise",
+      "verdict": "KNOWN"
+    },
+    {
+      "id": "fpzip",
+      "title": "fpzip: lossless and lossy compression for floating-point arrays (project page)",
+      "url": "https://computing.llnl.gov/projects/fpzip",
+      "verified": "2026-12-24, HTTP 200",
+      "covers": "predictive coding of float arrays, lossless by default",
+      "ours": "the lossless comparison in the ledger uses this family; no novelty claimed",
+      "verdict": "KNOWN"
+    },
+    {
+      "id": "posit",
+      "title": "Gustafson & Yonemoto, Beating Floating Point at its Own Game: Posit Arithmetic, Supercomputing Frontiers and Innovations 4(2), 2017",
+      "url": "https://doi.org/10.14529/jsfi170206",
+      "verified": "2026-12-24, HTTP 200 (journal page, title matches)",
+      "covers": "tapered precision: a regime field plus variable exponent, which is the closest prior art to the hull code's 5-bit exponent taper",
+      "ours": "the taper here is applied to the *distance to the block edge*, not to the value, and the error bound is proved (Lemma 1, Z3)",
+      "verdict": "PARTLY NEW"
+    },
+    {
+      "id": "kivi",
+      "title": "KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache (arXiv:2402.02750)",
+      "url": "https://arxiv.org/abs/2402.02750",
+      "verified": "2026-12-24, arXiv API title match",
+      "covers": "per-channel key quantisation, per-token value quantisation, 2-bit KV with a residual window",
+      "ours": "a per-block *bound* (what the cache may lose) and the measured failure of a local allocator; KIVI is a better 2-bit codec",
+      "verdict": "KNOWN"
+    },
+    {
+      "id": "kvquant",
+      "title": "KVQuant: Towards 10 Million Context Length LLM Inference with KV Cache Quantization (arXiv:2401.18079)",
+      "url": "https://arxiv.org/abs/2401.18079",
+      "verified": "2026-12-24, arXiv API title match",
+      "covers": "outlier isolation, per-channel/per-token treatment, 3-4 bit KV",
+      "ours": "the same outliers are what our hull floor pays for; we quantify it rather than remove it",
+      "verdict": "KNOWN"
+    },
+    {
+      "id": "llm-int8",
+      "title": "Dettmers et al., LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale (arXiv:2208.07339)",
+      "url": "https://arxiv.org/abs/2208.07339",
+      "verified": "2026-12-24, arXiv API title match",
+      "covers": "emergent outlier channels make per-tensor int8 lossy; the fix is to keep outliers in higher precision",
+      "ours": "the *metric*: we show the row damage is set by the coherent score error E, and that a stated per-value bound orders stores backwards (WP-3)",
+      "verdict": "PARTLY NEW"
+    },
+    {
+      "id": "attention",
+      "title": "Vaswani et al., Attention Is All You Need (arXiv:1706.03762)",
+      "url": "https://arxiv.org/abs/1706.03762",
+      "verified": "2026-12-24, arXiv API title match",
+      "covers": "the softmax attention row our metrics are computed on",
+      "ours": "nothing; this is the object, not a claim",
+      "verdict": "KNOWN"
+    },
+    {
+      "id": "gpt2",
+      "title": "OpenAI, Better language models and their implications (GPT-2)",
+      "url": "https://openai.com/research/better-language-models",
+      "verified": "2026-12-24, HTTP 200",
+      "covers": "the model whose KV cache every AI measurement in this repo uses",
+      "ours": "nothing",
+      "verdict": "KNOWN"
+    },
+    {
+      "id": "zarr",
+      "title": "Zarr core specification v3",
+      "url": "https://zarr-specs.readthedocs.io/en/latest/v3/core/index.html",
+      "verified": "2026-12-24, HTTP 200",
+      "covers": "chunked array storage: the industry answer to random access is a chunk grid, i.e. an index by another name",
+      "ours": "a block layout that needs no index in the base layer; the trade-off is measured in WP-1",
+      "verdict": "PARTLY NEW"
+    },
+    {
+      "id": "blosc",
+      "title": "Blosc: a blocking, shuffling and lossless compression library",
+      "url": "https://www.blosc.org/",
+      "verified": "2026-12-24, HTTP 200",
+      "covers": "byte/bit shuffling before a general-purpose codec, block-wise",
+      "ours": "the shuffle idea is theirs; our planes=True is a shuffle whose bit layout makes block addressing arithmetic",
+      "verdict": "KNOWN"
+    },
+    {
+      "id": "it-book",
+      "title": "Polyanskiy & Wu, Information Theory: From Coding to Learning (book draft)",
+      "url": "https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf",
+      "verified": "2026-12-24, HTTP 200 application/pdf",
+      "covers": "Pinsker's inequality KL >= ||p-q||_1^2 / 2 and the rate-distortion framing used in WP-3",
+      "ours": "the application to attention rows and the measured tightness (median slack 1.65x)",
+      "verdict": "KNOWN"
+    },
+    {
+      "id": "information-bottleneck",
+      "title": "Tishby, Pereira & Bialek, The Information Bottleneck Method (arXiv:physics/0004057)",
+      "url": "https://arxiv.org/abs/physics/0004057",
+      "verified": "2026-12-24, arXiv API title match",
+      "covers": "trading relevance against rate: the same trade our allocator attempts, with a principled objective",
+      "ours": "a measured statement that a local one-sided derivative is the wrong instrument for it",
+      "verdict": "PARTLY NEW"
+    },
+    {
+      "id": "gappa",
+      "title": "Gappa: a tool for verified floating-point and fixed-point computations",
+      "url": "https://gappa.gitlabpages.inria.fr/",
+      "verified": "2026-12-24, HTTP 200",
+      "covers": "machine-checked error bounds for floating-point programs (with Flocq underneath)",
+      "ours": "the same technique applied to the two codecs here; the float32 header gap in WP-6 is exactly the kind of thing Gappa would close",
+      "verdict": "KNOWN"
+    }
+  ]
+}
