@@ -93,6 +93,16 @@ def _unpack_bits(buf: bytes, n: int, width: int, planes: bool) -> np.ndarray:
 def encode(x, bits: int = 14, block: int = 1024, *, planes: bool = True,
            residual: bool = True, rel_tol: float = 1e-4) -> bytes:
     """`bits` = total per-value width including the side bit (>= 8)."""
+    return _encode_ex(x, bits, block, planes=planes, residual=residual, rel_tol=rel_tol)[0]
+
+
+def _encode_ex(x, bits: int = 14, block: int = 1024, *, planes: bool = True,
+               residual: bool = True, rel_tol: float = 1e-4) -> tuple[bytes, float]:
+    """As `encode`, plus the worst error a decoder will see, in u-space.
+
+    The search prunes on this number instead of decoding every candidate; `encode_best` still
+    decodes the stream it ships, so the guarantee is checked, not assumed.
+    """
     x = np.asarray(x, dtype=np.float64).ravel()
     if not np.all(np.isfinite(x)):
         raise ValueError("BZT-2L needs finite values")
@@ -124,12 +134,16 @@ def encode(x, bits: int = 14, block: int = 1024, *, planes: bool = True,
     idx = np.flatnonzero(err > rel_tol * rng[np.minimum(np.arange(n) // block, len(lo) - 1)])
     res_blob = b""
     nres = 0
+    worst = float(err.max()) if err.size else 0.0
     if residual and idx.size:
         nres = int(idx.size)
         res_codes = bzt32_encode(np.clip(u[idx], 0.0, 1.0))
-        payload = bytearray()
-        for i in idx:
-            _put_varint(payload, int(i))
+        # what a decoder will see at those positions, so the search never needs a full decode
+        fixed = np.abs(bzt32_decode(res_codes) - u[idx]) * rng[np.minimum(idx // block, len(lo) - 1)]
+        rest = np.delete(err, idx)
+        worst = max(float(fixed.max()) if fixed.size else 0.0,
+                    float(rest.max()) if rest.size else 0.0)
+        payload = bytearray(_put_varints(idx))
         payload += res_codes.astype("<u4").tobytes()
         res_blob = b"".join([struct.pack("!I", idx.size), bytes(payload)])
 
@@ -138,7 +152,7 @@ def encode(x, bits: int = 14, block: int = 1024, *, planes: bool = True,
     head += lo.astype("<f8").tobytes()
     head += hi.astype("<f8").tobytes()
     head += struct.pack("!I", zlib.crc32(base + res_blob) & 0xFFFFFFFF)
-    return bytes(head) + base + res_blob
+    return bytes(head) + base + res_blob, worst
 
 
 def _base_u_bound(bits):
@@ -166,11 +180,9 @@ def encode_best(x, rel_tol, blocks=(512, 1024, 2048, 4096, 8192, 16384),
     callers who want the raw format, but the search will not waste bytes there. Widening
     the exponent field is a format change with its own tests, not a knob.
 
-    The base width is found by bisection on the residual-free error, which is monotone
-    in `bits`; the old linear scan stopped at 18 and the format at 25, so the search
-    could never reach the point where a wide base beats residuals. That cap, not the
-    codec, is what made this look like it lost below 1e-5 (§6.10): at 27 bits the ISS
-    downrange channel meets 1e-7 at 3.16x, against ZFP's 2.60x.
+    The old search stopped at 18 bits and the format at 25, so it could never reach the
+    point where a wide base beats residuals; at 27 bits the ISS downrange channel meets
+    1e-7 at 3.16x against ZFP's 2.60x.
 
     Residual candidates are tried in a short window just below the residual-free
     threshold, where the optimum sits when corrections are still cheap. Every candidate
@@ -183,20 +195,32 @@ def encode_best(x, rel_tol, blocks=(512, 1024, 2048, 4096, 8192, 16384),
     top = bits_range[-1]
 
     def attempt(block, bits, residual):
+        key = (block, bits, residual)
+        if key in tried:
+            return tried[key]
         blob = encode(x, bits=bits, block=block, residual=residual,
                       rel_tol=rel_tol if residual else 0.0)
         rec, _ = decode(blob)
-        if float(np.max(np.abs(rec - x))) / scale > rel_tol * 1.0000001:
-            return None
-        return measure(blob), blob
+        got = None
+        if float(np.max(np.abs(rec - x))) / scale <= rel_tol * 1.0000001:
+            got = (measure(blob), blob)
+        tried[key] = got
+        return got
 
     best = None
+    tried: dict[tuple[int, int, bool], tuple[int, bytes] | None] = {}
+    hint = None                                      # previous block's width: bisect around it
     for block in blocks:
         if block > n:
             continue
         free = None                                  # smallest residual-free width that fits
         if attempt(block, top, False) is not None:
-            lo, hi = 8, top
+            if hint is not None and 8 <= hint <= top and attempt(block, hint, False) is not None:
+                lo, hi = 8, hint
+            elif hint is not None and 8 <= hint < top:
+                lo, hi = hint + 1, top
+            else:
+                lo, hi = 8, top
             while lo < hi:
                 mid = (lo + hi) // 2
                 if attempt(block, mid, False) is not None:
@@ -204,13 +228,17 @@ def encode_best(x, rel_tol, blocks=(512, 1024, 2048, 4096, 8192, 16384),
                 else:
                     lo = mid + 1
             free = lo
+            hint = free
         if free is not None:
             for bits in (max(8, free - 1), free, min(top, free + 1)):
                 got = attempt(block, bits, False)
                 if got and (best is None or got[0] < best[0]):
                     best = (got[0], got[1], block, bits, False)
         floor = 8 if free is None else max(8, free - 8)
-        for bits in range(floor, (free if free is not None else top) + 1):
+        # a residual layer at or above `free` can only be larger than the base stream that
+        # already fits, so those widths cannot win and are not worth an encode+decode
+        ceiling = top if free is None else free - 1
+        for bits in range(floor, ceiling + 1):
             got = attempt(block, bits, True)
             if got and (best is None or got[0] < best[0]):
                 best = (got[0], got[1], block, bits, True)
@@ -227,6 +255,53 @@ def _put_varint(out: bytearray, n: int):
         out.append(b | (0x80 if n else 0))
         if not n:
             return
+
+
+def _put_varints(values: np.ndarray) -> bytes:
+    """LEB128 for a whole index array, byte-identical to calling _put_varint in a loop.
+
+    The residual index list is the hot path of the encoder (one Python call per value, twice
+    per search candidate). Widths are 1..5 bytes, so the four byte lanes are written with
+    numpy scatter instead.
+    """
+    v = np.asarray(values, dtype=np.uint64)
+    if v.size == 0:
+        return b""
+    widths = np.ones(v.size, dtype=np.int64)
+    for shift in (7, 14, 21, 28):
+        widths += (v >> np.uint64(shift)) > 0
+    total = int(widths.sum())
+    starts = np.cumsum(widths) - widths
+    out = np.zeros(total, dtype=np.uint8)
+    for k in range(5):
+        lane = widths > k
+        if not lane.any():
+            break
+        byte = ((v[lane] >> np.uint64(7 * k)) & np.uint64(0x7F)).astype(np.uint8)
+        byte |= np.where(widths[lane] > k + 1, 0x80, 0x00).astype(np.uint8)
+        out[starts[lane] + k] = byte
+    return out.tobytes()
+
+
+def _get_varints(buf: bytes, pos: int, count: int) -> tuple[np.ndarray, int]:
+    """Vectorised LEB128 reader for `count` ascending indices; same bytes, same errors."""
+    if count == 0:
+        return np.zeros(0, dtype=np.int64), pos
+    tail = np.frombuffer(buf, dtype=np.uint8, offset=pos)
+    cont = (tail & 0x80) != 0
+    ends = np.flatnonzero(~cont)
+    if ends.size < count:
+        raise ValueError("truncated varint")
+    stops = ends[:count]
+    starts = np.concatenate([[0], stops[:-1] + 1])
+    lens = stops - starts + 1
+    if int(lens.max()) > 10:
+        raise ValueError("varint too long")
+    values = np.zeros(count, dtype=np.int64)
+    for k in range(int(lens.max())):
+        lane = lens > k
+        values[lane] |= (tail[starts[lane] + k].astype(np.int64) & 0x7F) << (7 * k)
+    return values, pos + int(stops[-1]) + 1
 
 
 def _get_varint(buf: bytes, pos: int):
@@ -285,12 +360,9 @@ def decode(blob: bytes):
         if count != nres:
             raise ValueError("residual count mismatch")
         p = 4
-        idxs = []
-        for _ in range(count):
-            v, p = _get_varint(res_blob, p)
-            if v >= n:
-                raise ValueError("residual index out of range")
-            idxs.append(v)
+        idxs, p = _get_varints(res_blob, p, count)
+        if idxs.size and int(idxs.max()) >= n:
+            raise ValueError("residual index out of range")
         need = p + 4 * count
         if len(res_blob) != need:
             raise ValueError("residual length mismatch")

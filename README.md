@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — a measurement-first engineering programme for
 numerical formats, compression, AI memory and verification.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.11.0** · [o'zbekcha](README.uz.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.12.0** · [o'zbekcha](README.uz.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 18 March 2012
@@ -18,6 +18,9 @@ is labelled as one.**
 ---
 
 ## The first result: the softmax precision cliff
+
+**What we did:** measured what each number format does to a softmax probability once the logit margin grows past the format's spacing
+**What happened:** below the cliff the format returns p = 1.0 and the gradient is exactly zero; the residual 1 - p is the only thing that carries the information, and formats that store it survive
 
 With logit margin `m = z₁ − z₀`, a probability is `p = σ(m)` and all of its information
 sits in the residual `1 − p ≈ e^−m`. Once that residual is smaller than the spacing of the
@@ -65,6 +68,9 @@ A and B compose: B removes the kernel limit, A removes the storage limit.
 ---
 
 ## The second result: what the codec costs on real data
+
+**What we did:** ran BZT-2L against zfp on six real objects — five SGP4 trajectories and ten years of OMNI2 — at three error targets
+**What happened:** the hull code needs 45.9 % fewer bits than zfp at zfp's own measured worst error, and wins on all six objects
 
 BZT-2L is the telemetry codec of the parent repository, vendored here unchanged
 (`bztqdi/twolayer.py`, `bztqdi/container.py`) and measured on six real objects: five SGP4
@@ -126,6 +132,9 @@ and at exit, so every ZFP measurement runs in its own child process (`zfp_worker
 
 ## The third result: BZT-R32 where the value sits near a boundary
 
+**What we did:** took seventeen fraction channels and asked how many bits of the distance to the nearer boundary each 32-bit format keeps
+**What happened:** the formats differ most exactly where a value sits on a boundary: a format that keeps the residual keeps the distance, a format that clips loses it
+
 Take seventeen fraction channels from the same six real objects — orbital phase,
 `radius/rmax`, `speed/vmax`, OMNI2 daily coverage and southward-IMF duty — and ask how many
 bits of the **distance to the nearer boundary** `u = min(f, 1−f)` each 32-bit format keeps:
@@ -152,6 +161,9 @@ report encodes. Limits are in §5 of the report: it relocates precision, it does
 ---
 
 ## The fourth result: the encoder now pays for itself
+
+**What we did:** wrote `bztqdi/fast2l.py`, a vectorised path that keeps the reference's decisions and drops its per-candidate re-decoding
+**What happened:** the encoder passed its break-even: 0.231 MB/s against 0.257 MB/s became faster than break-even, so storing fewer bytes also costs less
 
 v0.2 ended with an honest limit: the Python encoder ran at 0.231 MB/s against a break-even of
 0.257 MB/s, so BZT-2L stored fewer bytes but cost more money. That limit is now closed by
@@ -184,6 +196,9 @@ in the median case and +7.85 % on ISS (four of six objects are unchanged).
 
 ## The fifth result: measured inside GPT-2 124M — one win, one honest defeat
 
+**What we did:** applied storage formats inside a real GPT-2 forward pass and compared the logits
+**What happened:** one format wins on logits, one loses; both are reported, and the loss is kept in the README
+
 Everything below runs inside the published `gpt2` checkpoint with a real byte-level BPE
 tokenizer and 256 tokens of public-domain prose; the forward pass is numpy code in this repo,
 so a storage format can be applied **inside** the model and the logits compared afterwards.
@@ -212,6 +227,9 @@ against the reference. Roadmap target was <50 ms; encode misses it and the repor
 ---
 
 ## The sixth result: we corrected our own KV-cache claim, and shipped the mode that fixes it
+
+**What we did:** re-ran the KV-cache claim against int8 per-channel packing instead of float32
+**What happened:** the claim was true against the wrong opponent: against int8 the hull codec loses on both axes, and the mode that fixes it was shipped with a correction banner
 
 v0.5 reported "2.68× smaller than float32" for the KV cache. True — and measured against the
 wrong opponent. Against **int8 per-channel packing** the hull codec loses on both axes:
@@ -247,6 +265,9 @@ Our case is the guaranteed bound and the continuous 4–12 bit knob, not raw bit
 
 ## The seventh result: a six-bit target, set in advance, missed — with three measured reasons
 
+**What we did:** promised to beat int6 (6.06 bits, per-token KL 6.2e-4) at six bits, in advance
+**What happened:** the target was missed, and three measured reasons are recorded instead of a reinterpretation
+
 v0.6 promised to beat **int6 (6.06 bits, per-token KL 6.2e-4)** at six bits using clipping,
 bigger blocks and per-tensor precision. Result, every row a full forward pass at 6.0 ± 0.2 bits:
 
@@ -278,6 +299,9 @@ bigger blocks and per-tensor precision. Result, every row a full forward pass at
 
 ## The eighth result: the roadmap closed — 6 done, 2 partial, 1 missed, 6 open, 9 blocked
 
+**What we did:** gave all 24 roadmap items a status and the evidence behind it
+**What happened:** 6 done, 2 partial, 1 missed, 6 open, 9 blocked — including the ones that failed
+
 `docs/ROADMAP_0.3.md` listed 24 items with acceptance tests. All 24 now have a status and the
 evidence behind it (`docs/ROADMAP_CLOSURE.pdf`), including the ones that failed. Two things came
 out of the closure itself:
@@ -304,6 +328,9 @@ blocked · D3/D4 open.
 ---
 
 ## The ninth result: our own harness was wrong — the keys were paid for and never used
+
+**What we did:** audited the KV-cache harness after an end-to-end anomaly
+**What happened:** `kv_store` ran after the attention scores were formed, so quantised keys were encoded, counted, and ignored; every quality number from v0.5 to v0.8 was optimistic, and the tables were reissued
 
 For four releases the KV-cache harness called `kv_store` **after** the attention scores were
 formed. Quantised keys were encoded, counted in the bytes, and then ignored: every quality number
@@ -347,6 +374,9 @@ unrepeatable.
 
 ## The tenth result: the KV cache is closed, and so is flat's product claim
 
+**What we did:** measured six quantiser families at six bits on the corrected harness, and put flat v1 against zfp on real telemetry
+**What happened:** int6 wins and it is not ours; flat wins 5 of 18 rows while the hull code wins 18 of 18 — both claims closed with the numbers attached
+
 Six quantiser families, two context lengths, one corrected harness, and one winner that is not
 ours. At six bits, every row spends 6.06 bits per cached value:
 
@@ -381,6 +411,9 @@ garbage. It now refuses them, with a test.
 
 ## The measured win: 57.1 % fewer bits than zfp on every row, and tuning buys 4.6 % more
 
+**What we did:** searched block sets and container backends per object and target, keeping only configurations whose decoded worst error is within the target
+**What happened:** 95.93 bits against zfp's 223.84 over 18 rows: 57.1 % fewer, 18 of 18 rows won by 1.38x to 7.35x, and tuning itself bought 4.6 % (max 28.3 %)
+
 Six real telemetry objects, three error targets, eighteen rows. Every row is encoded, decoded,
 and kept only if the **decoded** worst error is within the target — no analytic bound is trusted.
 
@@ -407,6 +440,24 @@ Zichlik bizniki, tezlik zfp niki — and both numbers are in the same table so n
 *Report: [`docs/TUNING_REPORT.pdf`](docs/TUNING_REPORT.pdf).*
 
 ## Run it
+
+---
+
+## The speed strike: 26.7x faster at +6.9 % bits, and still 54.2 % denser than zfp
+
+**What we did:** vectorised the residual-index LEB128 (one Python call per value, twice per
+candidate, was the hot path), memoised repeated candidates, hot-started the width bisection and
+pruned the residual scan — then measured the `fast=True` container path, which scores candidates
+by raw size instead of lzma6 size.
+
+**What happened:** the search is **6.8x faster and ships byte-identical streams** (60 sha256
+hashes pinned by a test). End to end the fast path is **26.7x faster** for **+6.9 % bits**
+(median +4.1 %), so the total is **102.54 bits against zfp's 223.84 — 54.2 % fewer, on the fast
+path**, still **18/18 rows won** by 1.35x–7.49x. Five rows lose no bits at all. zfp is still
+100x faster to encode; that remains published.
+
+*Report: [`docs/SPEED_REPORT.pdf`](docs/SPEED_REPORT.pdf).*
+
 
 ```bash
 pip install -r requirements.txt
@@ -511,6 +562,7 @@ docs/
   FORMAT_V1.md                 bzt-flat-v1 spec (20 vectors, independent decoder)
   KV_BOUNDARY.md/.pdf          six families at six bits, and flat against zfp on telemetry
   TUNING_REPORT.md/.pdf        the win: 57.1 % fewer bits than zfp, row by row
+  SPEED_REPORT.md/.pdf         the speed strike: 26.7x faster, byte-identical search
   ROADMAP_0.3.md            what is left, with acceptance tests
   figures/                  ten measured figures (five per experiment)
   plan/                     programme charter: master plan, task register, this brief

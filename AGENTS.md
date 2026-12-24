@@ -66,6 +66,23 @@ python3 scripts/md2pdf.py docs/BZT_LEDGER_REPORT.md docs/BZT_LEDGER_REPORT.pdf "
 - `data/` is 2.1 MB of real data (SGP4 trajectories + NASA OMNI2) and therefore committed.
   Do not add anything bigger without a reason that survives review.
 
+## the speed strike (v0.12)
+
+- `bztqdi/twolayer.py`: `encode()` is a thin wrapper over `_encode_ex()`, which also returns the
+  worst error a decoder will see. The search prunes on that number; `encode_best` still decodes
+  the one stream it ships. Do not remove that final decode.
+- `_put_varints` / `_get_varints` are the vectorised LEB128 for residual indices (the old loop was
+  one Python call per value, twice per candidate). `_put_varint` / `_get_varint` stay for callers
+  and tests; both pairs must produce the same bytes.
+- `encode_best` memoises `(block, bits, residual)`, hot-starts the width bisection from the
+  previous block, and never tries a residual layer at or above the residual-free width.
+- `experiments/bzt_ledger/results/encode_hashes.json` is the sha256 fixture: 60 real channels,
+  pinned by `test_search_bytes_are_unchanged`. Any optimisation must keep those hashes.
+- Measured: search 0.298 -> 0.044 s on ISS X at 1e-3 (6.8x, identical bytes). Container end to end
+  only 1.37x because the default path scores every candidate with lzma6; `fast=True` scores by raw
+  size and is **26.7x faster for +6.9 % bits** (median +4.1 %), still 18/18 rows ahead of zfp at
+  1.35x - 7.49x. `results/fast_path.json`, `test_fast_path_is_pinned`.
+
 ## the measured win (v0.11)
 
 - `experiments/bzt_ledger/tune.py` searches block sets (512..16384, 64..4096, 64..16384) x

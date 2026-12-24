@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — sonli formatlar, siqish, AI xotirasi va
 verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.11.0** · [english](README.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.12.0** · [english](README.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 2012-yil 18-mart
@@ -15,6 +15,9 @@ Qoida bitta: **o'lchovsiz da'vo — gipoteza, va u gipoteza deb yoziladi.**
 ---
 
 ## Birinchi natija: softmax precision cliff
+
+**Nima qildik:** softmax ehtimoliga har bir format nima qilishini, logit farqi formatning qadamidan oshganda o'lchadik
+**Nima bo'ldi:** chegaradan pastda format p = 1.0 qaytaradi va gradient aynan nolga aylanadi; ma'lumotni faqat 1 - p qoldig'i olib yuradi
 
 Logitlar farqi `m = z₁ − z₀` bo'lsa, ehtimollik `p = σ(m)`, va uning butun ma'lumoti
 `1 − p ≈ e^−m` qoldig'ida. Bu qoldiq `p` ni saqlayotgan formatning qadami (spacing) dan kichik
@@ -61,6 +64,9 @@ A va B birga ishlaydi: B yadro chegarasini, A saqlash chegarasini yo'qotadi.
 ---
 
 ## Ikkinchi natija: kodek haqiqiy ma'lumotda qancha turadi
+
+**Nima qildik:** BZT-2L ni olti haqiqiy obyektda zfp bilan uch xato talabida solishtirdik
+**Nima bo'ldi:** hull kod zfp ning o'z o'lchangan eng yomon xatosida 45.9 % kam bit oladi va olti obyektning hammasida yutadi
 
 BZT-2L — ota-repodagi telemetriya kodeki, bu yerga **o'zgartirilmasdan** ko'chirilgan
 (`bztqdi/twolayer.py`, `bztqdi/container.py`) va olti haqiqiy obyektda o'lchangan: beshta SGP4
@@ -113,6 +119,9 @@ o'lchovi o'z child jarayonida yuradi (`zfp_worker.py`).
 
 ## Uchinchi natija: qiymat chekkaga yaqin bo'lganda BZT-R32
 
+**Nima qildik:** o'n yetti ulush kanalida chekkagacha masofaning nechta biti saqlanishini o'lchadik
+**Nima bo'ldi:** farq aynan chekkada ko'rinadi: qoldiqni saqlaydigan format masofani saqlaydi, kesadigan format yo'qotadi
+
 O'sha olti haqiqiy obyektdan 17 ta kasr kanali olindi — orbital faza, `radius/rmax`,
 `speed/vmax`, OMNI2 kunlik qamrov va janubiy-IMF ulushi — va "chekkagacha masofa
 `u = min(f, 1−f)` dan necha bit saqlanib qoladi" o'lchandi:
@@ -146,6 +155,9 @@ yutadi**: krossover `u ≈ 0.03` da **o'lchangan**. Bu "relokatsiya, qo'shimcha 
 
 ## To'rtinchi natija: enkoder o'z tejamini qopladi
 
+**Nima qildik:** `bztqdi/fast2l.py` yozdik — vektorlashtirilgan yo'l, qarorlar bir xil, har bir nomzodni qayta dekodlash olib tashlandi
+**Nima bo'ldi:** enkoder zararsizlik chegarasidan o'tdi: 0.231 MB/s (chegara 0.257 MB/s) endi chegaradan tez, ya'ni kam bayt arzon ham
+
 v0.2 da halol cheklov yozilgandi: Python enkoder 0.231 MB/s, zararsizlanish nuqtasi esa
 0.257 MB/s — ya'ni BZT-2L kamroq bayt saqlaydi, lekin qimmatga tushadi. Bu chegara yopildi:
 `bztqdi/fast2l.py` vektorlashtirilgan yo'li **3.04–3.89 MB/s** beradi (12–33× tez) va
@@ -165,6 +177,9 @@ Halol narx: tez yo'l oqimni o'rtacha **+3.7 %** kattalashtiradi (ISS da +7.85 %,
 
 ## Beshinchi natija: GPT-2 124M ichida o'lchov — bitta yutuq, bitta halol mag'lubiyat
 
+**Nima qildik:** formatlarni haqiqiy GPT-2 forward pass ichida qo'llab, logitlarni solishtirdik
+**Nima bo'ldi:** bitta format logitlarda yutadi, bittasi yutqazadi — ikkisi ham yozildi, mag'lubiyat README da qoldi
+
 **Yutuq — KV-kesh.** Kalit/qiymatlar BZT-2L bilan 1e-2 toleransda: **11.93 bit/qiymat**,
 float32 dan **2.68× kichik**, va model buni sezmaydi: NLL 3.1815 → 3.1817 (**+0.00026
 nat/token**), top-1 javob o'zgarmadi. 1e-3 da: 14.94 bit/qiymat, ΔNLL +0.00124.
@@ -181,6 +196,9 @@ Reja <50 ms edi — enkod yetilmadi, hisobotda shunday yozilgan.
 ---
 
 ## O'lchangan yutuq: har qatorda zfp dan 57.1 % kam bit, sozlash yana 4.6 % beradi
+
+**Nima qildik:** har obyekt va talab uchun blok to'plamlari va backendlarni qidirdik, faqat dekodlangan xatosi talabga sig'adiganlarni qoldirdik
+**Nima bo'ldi:** 18 qatorda 95.93 bit, zfp da 223.84: 57.1 % tejam, 18/18 qator 1.38x–7.35x, sozlashning o'zi 4.6 % (eng ko'p 28.3 %) berdi
 
 Olti haqiqiy telemetriya obyekti, uchta xato talabi, o'n sakkiz qator. Har bir qator kodlanadi,
 dekodlanadi va faqat **dekodlangan** eng yomon xato talabga sig'sa qabul qilinadi.
@@ -208,6 +226,9 @@ sekin** (Python vs C). Decode **1.0 ms** vs **0.3 ms** — 3.1x. Zichlik bizniki
 ---
 
 ## O'ninchi natija: KV-kesh yopildi, flat ning mahsulot da'vosi ham yopildi
+
+**Nima qildik:** tuzatilgan o'lchovda olti kvantlash oilasini 6 bitda o'lchadik va flat v1 ni haqiqiy telemetriyada zfp bilan solishtirdik
+**Nima bo'ldi:** int6 yutadi va u bizniki emas; flat 18 dan 5 qatorda yutadi, hull kod 18/18 — ikkala da'vo raqamlari bilan yopildi
 
 Olti oila, ikki kontekst, tuzatilgan harness — va g'olib **bizniki emas**. 6 bitda har bir qator
 6.06 bit sarflaydi:
@@ -242,6 +263,9 @@ Endi rad etadi, testi bilan.
 
 ## To'qqizinchi natija: o'z o'lchovimiz xato edi — kalitlar to'landi, lekin ishlatilmadi
 
+**Nima qildik:** uchdan-uchiga anomaliyadan keyin KV-kesh o'lchovini audit qildik
+**Nima bo'ldi:** `kv_store` attention skorlaridan keyin chaqirilgan: kvantlangan kalitlar kodlangan, sanalgan va ishlatilmagan; v0.5–v0.8 ning barcha sifat raqamlari optimistik edi, jadvallar qayta chiqarildi
+
 To'rt reliz davomida KV-kesh harnessi `kv_store` ni **attention skorlaridan keyin** chaqirgan.
 Kalitlar kodlanib, baytlarda sanalib, keyin **ishlatilmagan**: v0.5–v0.8 dagi barcha sifat
 raqamlari faqat value kvantlashini o'lchagan. Nuqson **anomaliya** bilan topildi — end-to-end
@@ -274,6 +298,9 @@ yozilgan **mustaqil dekoder**.
 
 ## Sakkizinchi natija: yo'l xaritasi yopildi — 6 bajarildi, 2 qisman, 1 bajarilmadi, 6 ochiq, 9 to'silgan
 
+**Nima qildik:** yo'l xaritasidagi 24 bandning har biriga holat va dalil berildi
+**Nima bo'ldi:** 6 bajarildi, 2 qisman, 1 bajarilmadi, 6 ochiq, 9 to'silgan — bajarilmaganlari ham
+
 `docs/ROADMAP_0.3.md` da 24 band bor edi. Endi hammasining holati va dalili yozilgan
 (`docs/ROADMAP_CLOSURE.pdf`), shu jumladan muvaffaqiyatsizlari ham. Yopilishning o'zi ikkita
 natija berdi:
@@ -292,6 +319,9 @@ qoldiqni **<1e-4 nisbiy** aniqlikda ushlab turadi, `1 - p` esa float32 da **ayna
 ---
 
 ## Yettinchi natija: 6 bit maqsadi oldindan qo'yildi va bajarilmadi — uchta o'lchangan sabab
+
+**Nima qildik:** 6 bitda int6 (6.06 bit, KL 6.2e-4) ni yutishni oldindan va'da qildik
+**Nima bo'ldi:** maqsad bajarilmadi; uchta o'lchangan sabab yozildi, talqin o'zgartirilmadi
 
 v0.6 da **int6 (6.06 bit, KL 6.2e-4)** ni 6 bitda yutish va'da qilingan edi. Natija (har qator —
 6.0 ± 0.2 bitda to'liq forward):
@@ -322,6 +352,9 @@ v0.6 da **int6 (6.06 bit, KL 6.2e-4)** ni 6 bitda yutish va'da qilingan edi. Nat
 
 ## Oltinchi natija: o'z KV-kesh da'vomizni tuzatdik va uni hal qiladigan rejimni chiqardik
 
+**Nima qildik:** KV-kesh da'vosini float32 emas, int8 per-channel bilan qayta o'lchadik
+**Nima bo'ldi:** da'vo noto'g'ri raqibga qarshi to'g'ri edi: int8 ga qarshi hull kod ikkala o'qda ham yutqazadi; tuzatish banneri bilan rejim chiqarildi
+
 v0.5 da "float32 dan 2.68× kichik" degan edik. To'g'ri — lekin **noto'g'ri raqibga** qarshi
 o'lchangan. **int8** ga qarshi hull kodek ikki ko'rsatkichda ham yutqazadi:
 
@@ -351,6 +384,22 @@ o'zgarishi. Yozib qo'yildi.
 ---
 
 ## Qanday ishga tushirish
+
+---
+
+## Tezlik zarbasi: +6.9 % bit evaziga 26.7x tez, va baribir zfp dan 54.2 % zichroq
+
+**Nima qildik:** qoldiq indekslarining LEB128 ini vektorlashtirdik (har qiymat uchun ikki marta
+Python chaqiruvi — asosiy yuk shu edi), takroriy nomzodlarni keshladik, kenglik biseksiyasini
+issiq startdan boshladik va qoldiq qidiruvini qisqartirdik; keyin `fast=True` yo'lini o'lchadik.
+
+**Nima bo'ldi:** qidiruv **6.8x tez** va **bayt-baytiga bir xil oqim** beradi (60 sha256 hash test
+bilan qulflandi). Uchdan-uchiga tez yo'l **26.7x tez**, evaziga **+6.9 % bit** (median +4.1 %):
+jami **102.54 bit**, zfp da **223.84** — **54.2 % tejam, tez yo'lda ham**, **18/18 qator** 1.35x–
+7.49x. Besh qatorda bit umuman o'zgarmaydi. zfp encode da baribir 100x tez — bu ham yozilgan.
+
+*Hisobot: [`docs/SPEED_REPORT.pdf`](docs/SPEED_REPORT.pdf).*
+
 
 ```bash
 pip install -r requirements.txt
@@ -427,6 +476,7 @@ docs/
   FORMAT_V1.md                 bzt-flat-v1 spetsifikatsiyasi (20 vektor)
   KV_BOUNDARY.md/.pdf          6 bitda olti oila, va telemetriyada flat vs zfp
   TUNING_REPORT.md/.pdf        yutuq: zfp dan 57.1 % kam bit, qator-qator
+  SPEED_REPORT.md/.pdf         tezlik zarbasi: 26.7x tez, qidiruv bayt-baytiga bir xil
   ROADMAP_0.3.md            qolgan ishlar, har birida qabul testi
   figures/                  o'nta o'lchangan grafik (har bir eksperimentga beshtadan)
   plan/                     dastur nizomi: master reja, vazifalar registri, shu brief

@@ -7,3 +7,7 @@ dist/
 
 # GPT-2 weights (548 MB) are downloaded, never committed
 data/gpt2/
+
+# runtime logs
+nohup.out
+*.log

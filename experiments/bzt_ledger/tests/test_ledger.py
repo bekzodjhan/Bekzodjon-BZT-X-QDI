@@ -254,3 +254,32 @@ def test_tuning_uses_the_small_block_set() -> None:
     small = [r for r in rows if r["tuned_blocks"] == "small"]
     assert len(small) >= 8, len(small)
     assert all(r["tuned_backend"] == "lzma6" for r in rows)
+
+
+def test_search_bytes_are_unchanged() -> None:
+    """The optimised search must ship the same streams: sha256 of 60 real channels."""
+    from bztqdi import twolayer
+
+    want = json.loads((RESULTS / "encode_hashes.json").read_text(encoding="utf-8"))
+    objs = datasets.objects()
+    for key, digest in want.items():
+        name, tol, channel = key.split("|")
+        blob, _ = twolayer.encode_best(objs[name][channel], float(tol))
+        assert hashlib.sha256(blob).hexdigest() == digest, key
+
+
+def test_fast_path_is_pinned() -> None:
+    """Speed is bought with bits, and the price is small: 26.7x for +6.9 %."""
+    rows = json.loads((RESULTS / "fast_path.json").read_text(encoding="utf-8"))
+    tuned = {(r["object"], r["param"]): r for r in
+             json.loads((RESULTS / "tuned.json").read_text(encoding="utf-8"))["rows"]}
+    assert len(rows) == 18
+    for row in rows:
+        assert row["worst"] <= float(row["param"]) * 1.0000001, row
+        assert row["fast_bits"] < tuned[(row["object"], row["param"])]["zfp_bits"], row
+        assert row["fast_bits"] <= tuned[(row["object"], row["param"])]["tuned_bits"] * 1.30, row
+    overhead = sum(r["fast_bits"] for r in rows) / sum(
+        tuned[(r["object"], r["param"])]["tuned_bits"] for r in rows) - 1
+    assert overhead <= 0.08, overhead
+    speeds = [tuned[(r["object"], r["param"])]["tuned_encode_s"] / r["fast_encode_s"] for r in rows]
+    assert sorted(speeds)[len(speeds) // 2] >= 20.0, speeds
