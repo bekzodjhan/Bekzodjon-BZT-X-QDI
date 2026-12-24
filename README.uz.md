@@ -94,6 +94,7 @@ docs/
   SOFTMAX_CLIFF_REPORT.md   hisobot (manba)
   SOFTMAX_CLIFF_REPORT.pdf  hisobot (PDF, 8 bet, EN + UZ xulosa)
   figures/                  beshta o'lchangan grafik
+  plan/                     dastur nizomi: master reja, vazifalar registri, shu brief
 scripts/md2pdf.py           Markdown -> PDF
 ```
 

@@ -1,0 +1,15 @@
+﻿ID,Priority,Task,Owner role,Dependencies,Deliverable,Acceptance criteria,Status
+BZT-000,P0,Repository inventory and claims audit,Project Lead + Research Analyst,Repository access,"Inventory, claims ledger",Every claim linked to file/evidence/status,Not started
+BZT-001,P0,Mathematical and software risk register,Math Lead + QA,BZT-000,Risk register,"All known assumptions, bugs, and blockers listed",Not started
+BZT-010,P1,Formal BZT numerical specification,Math Lead,BZT-000,Specification v1,"Domain, signed values, NaN/Inf, rounding, overflow defined",Not started
+BZT-011,P1,Reference encoder/decoder and test vectors,Codec Engineer,BZT-010,Reference implementation,Round-trip and edge-case tests pass,Not started
+BZT-020,P2,Benchmark harness,Systems Engineer,BZT-010,Automated benchmark suite,"Configs, logs, seeds, hardware and versions captured",Not started
+BZT-021,P2,Baseline comparisons,Research Analyst + Codec Engineer,BZT-020,Baseline report,Fair comparisons with relevant formats/codecs,Not started
+BZT-030,P3,Formal invariants and SMT model,Verification Engineer,BZT-010,SMT/Lean artifacts,Claims and proof gaps documented,Not started
+BZT-031,P3,"Property, fuzz and differential tests",QA,BZT-011,Test suite and report,No unresolved critical failures,Not started
+BZT-040,P4,Adaptive coefficient optimizer,Optimization Engineer,"BZT-020, BZT-030",Optimizer module,Constraints respected; baselines and ablations reported,Not started
+BZT-050,P5,One AI memory/KV-cache use case,AI Engineer,BZT-020,End-to-end demo,"Quality, memory and latency measured",Not started
+BZT-060,P6,One forecasting use case,Data Scientist,Dataset and leakage protocol,Forecast report,"Temporal split, calibration and baselines included",Not started
+BZT-070,P7,Quantum feasibility experiment,Quantum Researcher,Problem definition,Simulator notebook and resource estimate,Not started
+BZT-080,P8,Profile-guided CPU/GPU optimization,HPC Engineer,Stable baseline,Optimized backend,Measured speedup without correctness regression,Not started
+BZT-090,P9,Independent reproduction and publication package,Independent Reproducer + PI,P0-P8,Replication package and paper draft,Independent rerun and limitations disclosed,Not started
