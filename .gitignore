@@ -4,3 +4,6 @@ __pycache__/
 *.egg-info/
 build/
 dist/
+
+# GPT-2 weights (548 MB) are downloaded, never committed
+data/gpt2/

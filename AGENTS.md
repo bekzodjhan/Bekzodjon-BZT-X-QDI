@@ -11,6 +11,7 @@ each with its own report, figures, results and tests:
 |---|---|---|
 | `experiments/softmax_cliff/` | where does a probability die inside a number format? | `docs/SOFTMAX_CLIFF_REPORT.pdf` |
 | `experiments/bzt_ledger/` | how many bits does BZT-2L need to reach a stated error, and what does that cost? | `docs/BZT_LEDGER_REPORT.pdf` |
+| `experiments/ai_attention/` | what does 4-byte storage cost inside a real transformer? | `docs/AI_ATTENTION_REPORT.pdf` |
 | `experiments/bzt_fast/` | can the encoder be fast enough for its own saving to pay? | `docs/STAGE_REPORT_v0.4.pdf` |
 | `experiments/bztr32_boundary/` | how many bits of `u = min(f, 1−f)` does each 32-bit format keep on real fractions? | `docs/BZTR32_BOUNDARY_REPORT.pdf` |
 
@@ -22,7 +23,7 @@ BZT-2L codec vendored unchanged from the parent repository (`twolayer.py`, `cont
 ```bash
 pip install -r requirements.txt
 pip install -r requirements-bench.txt             # optional competitors (zfpy, brotli, zstandard)
-python3 -m pytest experiments -q                 # 72 tests, ~3 min
+python3 -m pytest experiments -q                 # 81 tests, ~4 min
 python3 -m experiments.softmax_cliff.run         # -> experiments/softmax_cliff/results/
 python3 -m experiments.bzt_ledger.run            # -> experiments/bzt_ledger/results/ (~2.5 min)
 python3 -m experiments.bzt_ledger.charts         # -> docs/figures/
@@ -63,6 +64,19 @@ python3 scripts/md2pdf.py docs/BZT_LEDGER_REPORT.md docs/BZT_LEDGER_REPORT.pdf "
   saying which encoder speed it assumes.
 - `data/` is 2.1 MB of real data (SGP4 trajectories + NASA OMNI2) and therefore committed.
   Do not add anything bigger without a reason that survives review.
+
+## ai_attention specifics (GPT-2, numpy)
+
+- `data/gpt2/` (548 MB) is downloaded, never committed. Model tests skip without it; the pinned
+  claims read `results/*.csv`, which are committed.
+- The forward is float64 numpy on purpose: it is the reference for a *storage* question. Never
+  turn it into a throughput claim about inference.
+- `test_model_perplexity_is_in_the_published_band` (2..5 nats) is the canary for a broken
+  forward pass — a wrong attention orientation or a missing LayerNorm fails it immediately.
+- The verdict on attention maps is **negative for BZT-R32** (posit32 is 7-20x better) and pinned
+  by `test_attention_map_claim_is_pinned`. Do not soften it; the KV-cache win is the AI result.
+- `kv.quantise_block` uses `fast2l` per channel with block sizes <= T, because the container's
+  default block list starts at 512 and a 256-token cache has none of them.
 
 ## bzt_fast specifics (the vectorised encoder)
 

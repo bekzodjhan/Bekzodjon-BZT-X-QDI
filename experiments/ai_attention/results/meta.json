@@ -1,0 +1,44 @@
+{
+  "python": "3.13.15",
+  "numpy": "2.5.5",
+  "platform": "Linux-6.8.0-1055-gke-x86_64-with-glibc2.41",
+  "model": "gpt2 (124M), safetensors, float64 forward",
+  "text_sha256": "5a5ad4bd7f91b2f5ec12d7ebfd2bcb91d02da02a03a116283bdc36824a0771e8",
+  "tokens_long": 256,
+  "tokens_short": 64,
+  "tolerance": [
+    0.01,
+    0.001
+  ],
+  "row_stride": 16,
+  "kernel": {
+    "values": 10000000,
+    "identical_to_reference": true,
+    "decode_max_abs_gap": 0.0,
+    "encode_ms": 72.49310599581804,
+    "decode_ms": 52.90444700221997,
+    "encode_mb_s": 1103.5532124201577,
+    "decode_mb_s": 1512.1602158820988
+  },
+  "kv_meta": {
+    "values": 4718592,
+    "nll_base": 3.1814834286404308,
+    "top1_base": 262,
+    "tokens": 256
+  },
+  "map_meta": {
+    "nll_base": 3.1814834286404308,
+    "tokens": 256,
+    "layers": [
+      0,
+      5,
+      11
+    ]
+  },
+  "elapsed_s": 142.4,
+  "source_sha256": {
+    "bztqdi/fast32.py": "8510b7e8986e7f16aac5640821a8176ccdeb80927c342c57bd674ca063c6cb48",
+    "bztqdi/fast2l.py": "b4aa4ab32e1fec74ca58b3299b01791c89704f4618499c3ed8ee48a75d545bb3",
+    "experiments/ai_attention/model.py": "d5a58ca5390c8e2f354a8b3b96f5d33cfe49243f2ae550ee1d4f886802c1e0c5"
+  }
+}

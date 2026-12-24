@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — sonli formatlar, siqish, AI xotirasi va
 verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.4.0** · [english](README.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.5.0** · [english](README.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 2012-yil 18-mart
@@ -163,13 +163,30 @@ Halol narx: tez yo'l oqimni o'rtacha **+3.7 %** kattalashtiradi (ISS da +7.85 %,
 
 ---
 
+## Beshinchi natija: GPT-2 124M ichida o'lchov — bitta yutuq, bitta halol mag'lubiyat
+
+**Yutuq — KV-kesh.** Kalit/qiymatlar BZT-2L bilan 1e-2 toleransda: **11.93 bit/qiymat**,
+float32 dan **2.68× kichik**, va model buni sezmaydi: NLL 3.1815 → 3.1817 (**+0.00026
+nat/token**), top-1 javob o'zgarmadi. 1e-3 da: 14.94 bit/qiymat, ΔNLL +0.00124.
+
+**Mag'lubiyat — attention xaritalari.** BZT-R32 bu yerda **yutmadi**: 36 xaritaning 13 tasida
+u **aynan binary32**, eng yaxshisi 47 % yaxshi, eng yomoni 6 % yomon — **posit32 esa 4 baytda
+7–20× yaxshiroq**. Ya'ni gipoteza rad etildi, yozma ravishda, ma'lumot bilan.
+
+**Yadro (A1).** 10 mln qiymat: enkod **72.5 ms** (1.10 GB/s), dekod **52.9 ms**, bit-aynan.
+Reja <50 ms edi — enkod yetilmadi, hisobotda shunday yozilgan.
+
+*Hisobot: [`docs/AI_ATTENTION_REPORT.pdf`](docs/AI_ATTENTION_REPORT.pdf).*
+
+---
+
 ## Qanday ishga tushirish
 
 ```bash
 pip install -r requirements.txt
 pip install -r requirements-bench.txt            # ZFP + backendlar; ixtiyoriy, best-effort
 
-python3 -m pytest experiments -q                 # 72 test, ~3 daqiqa (ledger ZFP ni chaqiradi)
+python3 -m pytest experiments -q                 # 81 test, ~4 daqiqa (ledger ZFP ni chaqiradi)
 python3 -m experiments.softmax_cliff.run         # results/*.json + results/*.csv
 python3 -m experiments.softmax_cliff.charts      # docs/figures/*.png
 python3 -m experiments.bzt_ledger.run            # ledger: 6 haqiqiy obyekt, ~2.5 daqiqa
@@ -178,6 +195,8 @@ python3 -m experiments.bztr32_boundary.run       # chegara tajribasi, ~1 s
 python3 -m experiments.bztr32_boundary.charts    # bit sxemasi, o'lchov, qaror xaritasi
 python3 -m experiments.bzt_fast.run              # bayt-aynanlik + tezlik + xarajat (~1 daq)
 python3 -m experiments.bzt_fast.charts           # tezlik vs chegara, xarajat
+python3 -m experiments.ai_attention.run          # GPT-2 KV-kesh + attention, ~3 daq
+python3 -m experiments.ai_attention.charts       # KV-kesh, attention xaritalari
 ```
 
 Yuqoridagi har bir jadval ikkinchi buyruq bilan qayta hosil bo'ladi. `results/meta.json` da
@@ -224,6 +243,7 @@ docs/
   BZT_LEDGER_REPORT.pdf     ledger (EN, o'zbekcha xulosa bilan)
   BZTR32_BOUNDARY_REPORT.md/.pdf   BZT-R32 4 baytini qayerda oqlaydi
   STAGE_REPORT_v0.4.md/.pdf nima qildik, nima o'zgardi, qaysi tekshiruv isbotlaydi
+  AI_ATTENTION_REPORT.md/.pdf  KV-kesh 2.68x, va attention'da halol mag'lubiyat
   ROADMAP_0.3.md            qolgan ishlar, har birida qabul testi
   figures/                  o'nta o'lchangan grafik (har bir eksperimentga beshtadan)
   plan/                     dastur nizomi: master reja, vazifalar registri, shu brief
