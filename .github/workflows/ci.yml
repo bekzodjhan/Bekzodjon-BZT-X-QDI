@@ -159,6 +159,18 @@ jobs:
           assert len(vectors) == 20
           print("keys are used, int6 still wins, 20 spec vectors present")
           PY
+      - name: The KV frontier stays written down
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          root = pathlib.Path("experiments/kv_squeeze/results")
+          mixed = json.loads((root / "mixed.json").read_text())
+          assert mixed["best_512"]["k_bits"] == 6 and mixed["best_512"]["v_bits"] == 6
+          tel = json.loads((root / "telemetry_flat.json").read_text())
+          assert tel["flat_beats_zfp"] < tel["rows_total"], "flat must not claim a sweep"
+          assert tel["flat_beats_zfp"] > 0
+          print("six-bit symmetric still wins; flat still wins 5 of 18 on telemetry")
+          PY
       - name: Results must not depend on the machine
         run: |
           python - <<'PY'

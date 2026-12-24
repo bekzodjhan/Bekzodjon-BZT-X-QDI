@@ -1,0 +1,134 @@
+{
+  "tokens": {
+    "512": {
+      "nll_base": 3.1580128718789324
+    },
+    "1024": {
+      "nll_base": 3.368097943646997
+    }
+  },
+  "rows": [
+    {
+      "tokens": 512,
+      "kind": "int",
+      "k_bits": 4,
+      "v_bits": 8,
+      "bits": 6.0625,
+      "kl": 0.010226466072396334,
+      "nll_delta": 0.018808446976039672,
+      "top1_same": true
+    },
+    {
+      "tokens": 512,
+      "kind": "int",
+      "k_bits": 5,
+      "v_bits": 7,
+      "bits": 6.0625,
+      "kl": 0.002496039547668237,
+      "nll_delta": 0.00030146195310676305,
+      "top1_same": true
+    },
+    {
+      "tokens": 512,
+      "kind": "int",
+      "k_bits": 6,
+      "v_bits": 6,
+      "bits": 6.0625,
+      "kl": 0.001268742673137598,
+      "nll_delta": 0.004709447133852684,
+      "top1_same": true
+    },
+    {
+      "tokens": 512,
+      "kind": "int",
+      "k_bits": 3,
+      "v_bits": 9,
+      "bits": 6.0625,
+      "kl": 0.05707578653422367,
+      "nll_delta": 0.05945687878288197,
+      "top1_same": false
+    },
+    {
+      "tokens": 512,
+      "kind": "int",
+      "k_bits": 8,
+      "v_bits": 4,
+      "bits": 6.0625,
+      "kl": 0.007092399564755849,
+      "nll_delta": 0.023258119055598936,
+      "top1_same": true
+    },
+    {
+      "tokens": 512,
+      "kind": "flat",
+      "k_bits": 4,
+      "v_bits": 8,
+      "k_tol": 0.585455919746365,
+      "v_tol": 0.03152460090263116,
+      "bits": 5.999009874131945,
+      "kl": 0.009684626681752446,
+      "nll_delta": 0.01372274310645949,
+      "top1_same": true
+    },
+    {
+      "tokens": 1024,
+      "kind": "int",
+      "k_bits": 4,
+      "v_bits": 8,
+      "bits": 6.03125,
+      "kl": 0.02182824646388154,
+      "nll_delta": 0.007863905934928805,
+      "top1_same": true
+    },
+    {
+      "tokens": 1024,
+      "kind": "int",
+      "k_bits": 5,
+      "v_bits": 7,
+      "bits": 6.03125,
+      "kl": 0.004719876247283799,
+      "nll_delta": 0.010341425597150344,
+      "top1_same": true
+    },
+    {
+      "tokens": 1024,
+      "kind": "int",
+      "k_bits": 6,
+      "v_bits": 6,
+      "bits": 6.03125,
+      "kl": 0.0016490345040896508,
+      "nll_delta": 0.005996868181679993,
+      "top1_same": true
+    },
+    {
+      "tokens": 1024,
+      "kind": "int",
+      "k_bits": 3,
+      "v_bits": 9,
+      "bits": 6.03125,
+      "kl": 0.1270594974355959,
+      "nll_delta": 0.13761505519811745,
+      "top1_same": true
+    },
+    {
+      "tokens": 1024,
+      "kind": "int",
+      "k_bits": 8,
+      "v_bits": 4,
+      "bits": 6.03125,
+      "kl": 0.008699777673866677,
+      "nll_delta": 0.017886742069180617,
+      "top1_same": true
+    }
+  ],
+  "best_512": {
+    "tokens": 512,
+    "kind": "int",
+    "k_bits": 6,
+    "v_bits": 6,
+    "bits": 6.0625,
+    "kl": 0.001268742673137598,
+    "nll_delta": 0.004709447133852684,
+    "top1_same": true
+  }
+}

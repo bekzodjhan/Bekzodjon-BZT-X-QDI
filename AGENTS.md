@@ -24,7 +24,7 @@ BZT-2L codec vendored unchanged from the parent repository (`twolayer.py`, `cont
 ```bash
 pip install -r requirements.txt
 pip install -r requirements-bench.txt             # optional competitors (zfpy, brotli, zstandard)
-python3 -m pytest experiments -q                 # 110 tests, ~5 min
+python3 -m pytest experiments -q                 # 116 tests, ~5 min
 python3 -m experiments.softmax_cliff.run         # -> experiments/softmax_cliff/results/
 python3 -m experiments.bzt_ledger.run            # -> experiments/bzt_ledger/results/ (~2.5 min)
 python3 -m experiments.bzt_ledger.charts         # -> docs/figures/
@@ -65,6 +65,17 @@ python3 scripts/md2pdf.py docs/BZT_LEDGER_REPORT.md docs/BZT_LEDGER_REPORT.pdf "
   saying which encoder speed it assumes.
 - `data/` is 2.1 MB of real data (SGP4 trajectories + NASA OMNI2) and therefore committed.
   Do not add anything bigger without a reason that survives review.
+
+## the KV line is closed (v0.10)
+
+- The cache frontier is a file, not a claim: `experiments/kv_squeeze/results/{quality,sweep,
+  mixed,bound,telemetry_flat}.json|csv`. At six bits int6 wins (1.27e-3 at 512, 1.65e-3 at
+  1024); our best is 3.57e-3. Do not publish a cache claim that does not beat those files.
+- Asymmetric K/V precision does not work here: values gain 3x more per bit at the margin, but
+  removing a bit from keys costs more than that. Same non-additivity as the layer allocator.
+- `flat` is a narrow tool: it beats zfp only on a smooth object (5/18 rows) and loses to the hull
+  code everywhere except below the hull's 9-bit floor. Telemetry stays BZT-2L's business.
+- `flat.encode_channel` refuses NaN/inf now; OMNI2's fill values are what exposed it.
 
 ## the harness bug (v0.5 - v0.8) and what it taught
 
