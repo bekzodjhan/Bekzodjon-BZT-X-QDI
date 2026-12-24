@@ -24,7 +24,7 @@ BZT-2L codec vendored unchanged from the parent repository (`twolayer.py`, `cont
 ```bash
 pip install -r requirements.txt
 pip install -r requirements-bench.txt             # optional competitors (zfpy, brotli, zstandard)
-python3 -m pytest experiments -q                 # 88 tests, ~5 min
+python3 -m pytest experiments -q                 # 91 tests, ~5 min
 python3 -m experiments.softmax_cliff.run         # -> experiments/softmax_cliff/results/
 python3 -m experiments.bzt_ledger.run            # -> experiments/bzt_ledger/results/ (~2.5 min)
 python3 -m experiments.bzt_ledger.charts         # -> docs/figures/
@@ -77,6 +77,14 @@ python3 scripts/md2pdf.py docs/BZT_LEDGER_REPORT.md docs/BZT_LEDGER_REPORT.pdf "
   pinned in `test_kv_quality_claim_is_pinned`; do not "fix" the report to say otherwise.
 - Query-weighted allocation (`qalloc`) bought nothing on this cache (0.03 bits, identical KL).
   It stays in `variants.py` as a measured negative result.
+- Block size is a real lever at low bit counts (64 -> 192 is 2.1x better KL at six bits); the
+  format refuses blocks above 255 because the block count is a uint8.
+- Percentile clipping (`flat.encode_channel(..., clip=...)`) made quality worse at every block
+  tested. It stays because it is measured and because `outlier_fraction()` reports the coverage
+  it costs; do not enable it by default.
+- Per-tensor allocation from local sensitivity is **not** a valid allocator: it extrapolates a
+  derivative measured at 1e-2 over a 4x range where the softmax saturates (KL 2.85 / 2.54e-2
+  against 2.96e-3 for uniform). End-to-end sensitivity is the roadmap fix.
 
 ## ai_attention specifics (GPT-2, numpy)
 

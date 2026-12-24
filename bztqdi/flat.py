@@ -29,16 +29,29 @@ def _bit_matrix(codes: np.ndarray, bits: int) -> np.ndarray:
     return ((codes[:, None] >> shifts) & np.uint32(1)).astype(np.uint8)
 
 
-def encode_channel(x, tol: float, block: int = BLOCK) -> bytes:
-    """One channel (any 1-D array) -> bytes. Error bound: `tol`, absolute, per block span."""
+def encode_channel(x, tol: float, block: int = BLOCK, clip: float = 1.0) -> bytes:
+    """One channel (any 1-D array) -> bytes. Error bound: `tol`, absolute, per block span.
+
+    `clip < 1` replaces the block's min/max with that central quantile range, so a handful of
+    outliers no longer widen every other value's quantiser. The bound then holds for the
+    `clip` fraction of values that fall inside the range; the rest are clamped, and the caller
+    is expected to report how many (see `outlier_fraction`).
+    """
     a = np.ascontiguousarray(np.asarray(x, dtype=np.float64))
     if a.ndim != 1:
         raise ValueError("one channel at a time")
+    if not 1 <= block <= 255:
+        raise ValueError("block must fit the uint8 block count (1..255)")
     parts = []
     for start in range(0, a.size, block):
         blk = a[start:start + block]
-        lo = float(blk.min())
-        span = float(blk.max()) - lo
+        if clip < 1.0:
+            lo_q, hi_q = np.quantile(blk, [(1.0 - clip) / 2.0, 1.0 - (1.0 - clip) / 2.0])
+            lo = float(lo_q)
+            span = float(hi_q) - lo
+        else:
+            lo = float(blk.min())
+            span = float(blk.max()) - lo
         bits = 0 if span <= 0.0 else int(min(MAX_BITS, max(1, np.ceil(np.log2(span / tol)))))
         parts.append(np.array([(lo, lo + span, bits, blk.size)], dtype=HEADER).tobytes())
         if bits:
@@ -69,11 +82,24 @@ def decode_channel(blob: bytes) -> np.ndarray:
     return np.concatenate(out) if out else np.zeros(0)
 
 
-def encode_matrix(x: np.ndarray, tol: float, block: int = BLOCK) -> bytes:
+def outlier_fraction(x, decoded, tol: float, block: int = BLOCK, clip: float = 1.0) -> float:
+    """Fraction of values whose error exceeds `tol * block_span` — zero when clip == 1."""
+    out = 0
+    total = 0
+    for start in range(0, x.size, block):
+        blk, rec = x[start:start + block], decoded[start:start + block]
+        span = float(np.ptp(blk)) or 1.0
+        out += int(np.sum(np.abs(rec - blk) > tol * span))
+        total += blk.size
+    return out / total if total else 0.0
+
+
+def encode_matrix(x: np.ndarray, tol: float, block: int = BLOCK, clip: float = 1.0) -> bytes:
     """x: (T, C) -> one blob: block count, channel count, then each channel's bytes."""
     a = np.asarray(x, dtype=np.float64)
     parts = [np.array([a.shape[0], a.shape[1]], dtype="<u4").tobytes()]
-    payloads = [encode_channel(np.ascontiguousarray(a[:, i]), tol, block) for i in range(a.shape[1])]
+    payloads = [encode_channel(np.ascontiguousarray(a[:, i]), tol, block, clip)
+                for i in range(a.shape[1])]
     sizes = np.array([len(p) for p in payloads], dtype="<u4").tobytes()
     return b"".join(parts) + sizes + b"".join(payloads)
 
