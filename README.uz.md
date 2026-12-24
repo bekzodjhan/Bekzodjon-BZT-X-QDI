@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — sonli formatlar, siqish, AI xotirasi va
 verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.9.0** · [english](README.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.10.0** · [english](README.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 2012-yil 18-mart
@@ -180,6 +180,39 @@ Reja <50 ms edi — enkod yetilmadi, hisobotda shunday yozilgan.
 
 ---
 
+## O'ninchi natija: KV-kesh yopildi, flat ning mahsulot da'vosi ham yopildi
+
+Olti oila, ikki kontekst, tuzatilgan harness — va g'olib **bizniki emas**. 6 bitda har bir qator
+6.06 bit sarflaydi:
+
+| oila | KL (512 / 1024 token) |
+|---|---|
+| **int6, per-channel (63 daraja, sarlavhasiz)** | **1.27e-3 / 1.65e-3** |
+| k5 / v7 | 2.50e-3 / 4.72e-3 |
+| flat, blok 128 | 3.57e-3 / — |
+| flat + 24 o'lchovli taqsimot | 4.42e-3 / — |
+| k8 / v4 | 7.09e-3 / 8.70e-3 |
+| k4 / v8 | 1.02e-2 / 2.18e-2 |
+| flat, blok 128, clip 0.995 | 7.03e-2 / — |
+| k3 / v9 | 5.71e-2 / 1.27e-1 |
+
+Uch sabab, hammasi o'lchangan: blok sarlavhasi 0.31 bit/qiymat (6-bit byudjetning 5 %);
+per-channel darajasi yetarli; va **assimetrik aniqlik ko'chmaydi** — qiymatlar marginal bitdan 3×
+ko'proq foyda oladi, lekin kalitdan bit **olib tashlash** o'sha foydadan qimmat.
+
+**Keyin format biz yutadigan joyda sinaldi.** Flat v1 zfp ga qarshi, zfp ning o'z o'lchangan eng
+yomon xatosida, olti haqiqiy obyektda: flat **18 dan 5** qatorda yutadi (hammasi silliq orbital
+obyektda, 1.63× gacha), sakrashli obyektlarda yutqazadi; **hull kod esa 18/18 da** zfp ni
+1.4–4.3× yutadi. Bitta istisno yashirilmaydi: GOES16 da eng qat'iy talabda flat **8.71 bit**,
+hull kod **9.45 bit** — hull ning 9-bit poli pastdan ko'rindi.
+
+**Yo'lda topilgan nuqson:** `flat.encode_channel` NaN va inf ni qabul qilib, axlat kodlardi.
+Endi rad etadi, testi bilan.
+
+*Hisobot: [`docs/KV_BOUNDARY.pdf`](docs/KV_BOUNDARY.pdf).*
+
+---
+
 ## To'qqizinchi natija: o'z o'lchovimiz xato edi — kalitlar to'landi, lekin ishlatilmadi
 
 To'rt reliz davomida KV-kesh harnessi `kv_store` ni **attention skorlaridan keyin** chaqirgan.
@@ -296,7 +329,7 @@ o'zgarishi. Yozib qo'yildi.
 pip install -r requirements.txt
 pip install -r requirements-bench.txt            # ZFP + backendlar; ixtiyoriy, best-effort
 
-python3 -m pytest experiments -q                 # 110 test, ~5 daqiqa (ledger ZFP ni chaqiradi)
+python3 -m pytest experiments -q                 # 116 test, ~5 daqiqa (ledger ZFP ni chaqiradi)
 python3 -m experiments.softmax_cliff.run         # results/*.json + results/*.csv
 python3 -m experiments.softmax_cliff.charts      # docs/figures/*.png
 python3 -m experiments.bzt_ledger.run            # ledger: 6 haqiqiy obyekt, ~2.5 daqiqa
@@ -365,6 +398,7 @@ docs/
   ROADMAP_CLOSURE.md/.pdf      24 band: holat va dalil
   HARNESS_FIX_REPORT.md/.pdf   harness nuqsoni, tuzatilgan jadvallar, uch hujum
   FORMAT_V1.md                 bzt-flat-v1 spetsifikatsiyasi (20 vektor)
+  KV_BOUNDARY.md/.pdf          6 bitda olti oila, va telemetriyada flat vs zfp
   ROADMAP_0.3.md            qolgan ishlar, har birida qabul testi
   figures/                  o'nta o'lchangan grafik (har bir eksperimentga beshtadan)
   plan/                     dastur nizomi: master reja, vazifalar registri, shu brief

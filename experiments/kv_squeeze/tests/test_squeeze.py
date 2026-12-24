@@ -163,3 +163,51 @@ def test_bound_audit_is_pinned() -> None:
     assert flat8["worst_score_error"] < int8["worst_score_error"] / 2.0, (flat8, int8)
     assert flat8["worst_row_l1"] < int8["worst_row_l1"], (flat8, int8)
     assert flat8["top1_flips"] <= int8["top1_flips"] * 1.2, (flat8, int8)
+
+
+def test_mixed_split_is_pinned() -> None:
+    """Strike 4: at six bits the symmetric split wins; the K/V asymmetry does not transfer."""
+    import json
+
+    data = json.loads((RESULTS / "mixed.json").read_text(encoding="utf-8"))
+    by_tokens = {}
+    for row in data["rows"]:
+        if row["kind"] == "int":
+            by_tokens.setdefault(row["tokens"], {})[(row["k_bits"], row["v_bits"])] = row
+
+    for tokens, rows in by_tokens.items():
+        symmetric = rows[(6, 6)]
+        for split in ((4, 8), (5, 7), (3, 9), (8, 4)):
+            assert symmetric["kl"] < rows[split]["kl"], (tokens, split, symmetric, rows[split])
+        for row in rows.values():
+            assert abs(row["bits"] - 6.05) < 0.15, (tokens, row["bits"])
+
+    flat_row = next(r for r in data["rows"] if r["kind"] == "flat")
+    assert flat_row["kl"] > by_tokens[512][(6, 6)]["kl"], flat_row
+    assert data["best_512"]["k_bits"] == 6 and data["best_512"]["v_bits"] == 6
+
+
+def test_flat_refuses_non_finite_values() -> None:
+    """Found by the telemetry run: a NaN or inf used to encode as garbage, silently."""
+    x = np.array([1.0, 2.0, np.nan, 4.0])
+    with pytest.raises(ValueError):
+        flat.encode_channel(x, 1e-2)
+    with pytest.raises(ValueError):
+        flat.encode_matrix(np.array([[1.0, np.inf], [2.0, 3.0]]), 1e-2)
+
+
+def test_flat_on_telemetry_is_pinned() -> None:
+    """Strike 5: flat beats zfp only on the smooth object; the hull code beats it everywhere."""
+    import json
+
+    data = json.loads((RESULTS / "telemetry_flat.json").read_text(encoding="utf-8"))
+    rows = data["rows"]
+    wins = [r for r in rows if r["flat_vs_zfp"] > 1.0]
+    assert data["flat_beats_zfp"] == len(wins)
+    assert 0 < len(wins) < len(rows), "the honest result is partial, not a sweep"
+    assert all(r["object"] == "GOES16" for r in wins), wins
+    # the hull code wins against flat everywhere except where its own 9-bit floor shows:
+    # at the tightest tolerance on the smooth object, flat is cheaper (8.71 against 9.45 bits)
+    beats_hull = [(r["object"], r["param"]) for r in rows
+                  if r["flat_vs_bzt2l"] is not None and r["flat_vs_bzt2l"] > 1.0]
+    assert set(beats_hull) == {("GOES16", "0.0001")}, beats_hull

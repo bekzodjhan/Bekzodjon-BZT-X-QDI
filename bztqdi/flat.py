@@ -63,6 +63,8 @@ def encode_channel(x, tol: float, block: int = BLOCK, clip: float = 1.0,
         raise ValueError("one channel at a time")
     if not 1 <= block <= 255:
         raise ValueError("block must fit the uint8 block count (1..255)")
+    if not np.all(np.isfinite(a)):
+        raise ValueError("flat needs finite values: NaN or inf would encode as garbage")
     parts = []
     for start in range(0, a.size, block):
         blk = a[start:start + block]
