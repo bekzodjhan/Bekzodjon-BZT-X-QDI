@@ -312,3 +312,20 @@ regenerated from `results/` is a bug.
   else; `docs/PRIOR_ART.md` section 4 lists what this repo must stop claiming.
 - When adding a claim to a report, add the closest prior art first. If there is none, say so
   explicitly — "no prior art found" is a claim that needs the same evidence as any other.
+
+## synthesis and quality (v0.13)
+
+- `docs/SYNTHESIS.md` is the entry point: seven claims with evidence and boundaries, five
+  refusals, the five strongest objections, and eight open problems each with the measurement that
+  would settle it. `experiments/synthesis/tests/test_consistency.py` recomputes every headline
+  number from the JSON it came from, so the report cannot drift from the data.
+- **Coverage is a claim too**: 86 % of `bztqdi/` (container 74 %, blockindex 78 %, flat 98 %).
+  Run `python3 -m pytest experiments -q --cov=bztqdi --cov-report=term-missing` before claiming a
+  module is tested.
+- Two defects found by the v0.13 deep pass and fixed with tests: `encode_object(backend=...)`
+  raised `KeyError` instead of `ValueError`, and `encode_best` could not encode a channel shorter
+  than the smallest candidate block at any tolerance (it now uses a block of the channel's own
+  length; n = 1..511 measured against the bound).
+- `parse` in `blockindex` is a header probe: a stream whose base layer fits parses even when the
+  tail is truncated, and the decoder is what refuses it (checksum). Do not "fix" parse to reject
+  that — the split is deliberate and pinned by `test_index_contract.py`.
