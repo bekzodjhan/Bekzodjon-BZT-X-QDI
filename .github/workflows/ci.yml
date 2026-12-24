@@ -202,7 +202,10 @@ jobs:
           PY
       - name: No randomness in the package
         run: |
-          if grep -rnE "\brandom\b|np\.random|default_rng" bztqdi experiments --include=*.py | grep -v tests/; then
+          # Match RNG *use*, not the English word: "random access" is the subject of WP-1 and
+          # appears in prose, which the old pattern flagged as randomness.
+          PAT='(^|[^A-Za-z0-9_])(import random|from random import|random\.(seed|random|randint|randrange|choice|choices|shuffle|sample|uniform|gauss|normalvariate)|np\.random|numpy\.random|default_rng|Generator\(|secrets\.(token_bytes|token_hex|token_urlsafe|randbits|choice|randbelow))'
+          if grep -rnE "$PAT" bztqdi experiments --include=*.py | grep -v tests/; then
             echo "randomness found in non-test code"; exit 1
           fi
           echo "no randomness"
