@@ -1,0 +1,200 @@
+[
+ {
+  "object": "GOES16",
+  "param": "0.01",
+  "fast_bits": 3.1718713856118437,
+  "fast_encode_s": 0.027726779000659008,
+  "fast_decode_s": 0.0009148000026470982,
+  "worst": 0.007793022326641106,
+  "tuned_bits": 3.1718713856118437,
+  "tuned_encode_s": 0.20813864899537293,
+  "ok": true
+ },
+ {
+  "object": "GOES16",
+  "param": "0.001",
+  "fast_bits": 5.4961832061068705,
+  "fast_encode_s": 0.02938147799432045,
+  "fast_decode_s": 0.0009863200029940344,
+  "worst": 0.0009734412162061874,
+  "tuned_bits": 5.4961832061068705,
+  "tuned_encode_s": 0.26418151699908776,
+  "ok": true
+ },
+ {
+  "object": "GOES16",
+  "param": "0.0001",
+  "fast_bits": 9.04557020587555,
+  "fast_encode_s": 0.03029598899593111,
+  "fast_decode_s": 0.001058170004398562,
+  "worst": 9.164788835475404e-05,
+  "tuned_bits": 8.294240111034004,
+  "tuned_encode_s": 0.9151486830014619,
+  "ok": true
+ },
+ {
+  "object": "ISS",
+  "param": "0.01",
+  "fast_bits": 2.4805770937005747,
+  "fast_encode_s": 0.08921227500104578,
+  "fast_decode_s": 0.0019622100007836707,
+  "worst": 0.007810671180417476,
+  "tuned_bits": 2.1911044246422096,
+  "tuned_encode_s": 2.494186174000788,
+  "ok": true
+ },
+ {
+  "object": "ISS",
+  "param": "0.001",
+  "fast_bits": 5.037071326621147,
+  "fast_encode_s": 0.12630597400129773,
+  "fast_decode_s": 0.002582950000942219,
+  "worst": 0.0009765501313632565,
+  "tuned_bits": 4.661806118119045,
+  "tuned_encode_s": 4.2726428149981075,
+  "ok": true
+ },
+ {
+  "object": "ISS",
+  "param": "0.0001",
+  "fast_bits": 8.95883964047371,
+  "fast_encode_s": 0.1563553320011124,
+  "fast_decode_s": 0.003387450000445824,
+  "worst": 6.102817472004676e-05,
+  "tuned_bits": 8.559503143926243,
+  "tuned_encode_s": 4.24118120699859,
+  "ok": true
+ },
+ {
+  "object": "Moon",
+  "param": "0.01",
+  "fast_bits": 4.115513767629281,
+  "fast_encode_s": 0.018087218995788135,
+  "fast_decode_s": 0.0008666699941386469,
+  "worst": 0.007809527284548581,
+  "tuned_bits": 4.115513767629281,
+  "tuned_encode_s": 0.17052120100561297,
+  "ok": true
+ },
+ {
+  "object": "Moon",
+  "param": "0.001",
+  "fast_bits": 6.869935079471682,
+  "fast_encode_s": 0.023794868000550196,
+  "fast_decode_s": 0.0009669600040069781,
+  "worst": 0.0009752412065022169,
+  "tuned_bits": 6.869935079471682,
+  "tuned_encode_s": 0.27925953500380274,
+  "ok": true
+ },
+ {
+  "object": "Moon",
+  "param": "0.0001",
+  "fast_bits": 10.44459368703828,
+  "fast_encode_s": 0.031417079000675585,
+  "fast_decode_s": 0.0011579499987419695,
+  "worst": 8.560685696664234e-05,
+  "tuned_bits": 10.086411461831206,
+  "tuned_encode_s": 0.9141143140004715,
+  "ok": true
+ },
+ {
+  "object": "Parker",
+  "param": "0.01",
+  "fast_bits": 2.404720583130857,
+  "fast_encode_s": 0.02955769799882546,
+  "fast_decode_s": 0.0009548500020173378,
+  "worst": 0.009663433385042481,
+  "tuned_bits": 2.1862779127617724,
+  "tuned_encode_s": 0.3808973509949283,
+  "ok": true
+ },
+ {
+  "object": "Parker",
+  "param": "0.001",
+  "fast_bits": 4.189286127502025,
+  "fast_encode_s": 0.05051197799912188,
+  "fast_decode_s": 0.001236770003743004,
+  "worst": 0.0009756240652950672,
+  "tuned_bits": 3.6339234062246906,
+  "tuned_encode_s": 1.281006746001367,
+  "ok": true
+ },
+ {
+  "object": "Parker",
+  "param": "0.0001",
+  "fast_bits": 7.314127039222492,
+  "fast_encode_s": 0.051892597002733964,
+  "fast_decode_s": 0.0014403199966182,
+  "worst": 9.938329713212594e-05,
+  "tuned_bits": 5.7757723012842765,
+  "tuned_encode_s": 1.9612016110040713,
+  "ok": true
+ },
+ {
+  "object": "Voyager1",
+  "param": "0.01",
+  "fast_bits": 1.8690394706821811,
+  "fast_encode_s": 0.016259048999927472,
+  "fast_decode_s": 0.0006840999994892627,
+  "worst": 0.009501825207890483,
+  "tuned_bits": 1.9055441478439425,
+  "tuned_encode_s": 0.17456061099801445,
+  "ok": true
+ },
+ {
+  "object": "Voyager1",
+  "param": "0.001",
+  "fast_bits": 3.3073237508555784,
+  "fast_encode_s": 0.023581068999192212,
+  "fast_decode_s": 0.0008399299986194819,
+  "worst": 0.0008348248860256058,
+  "tuned_bits": 2.5772302076203513,
+  "tuned_encode_s": 0.6211921680005617,
+  "ok": true
+ },
+ {
+  "object": "Voyager1",
+  "param": "0.0001",
+  "fast_bits": 5.143509012092174,
+  "fast_encode_s": 0.02759388899721671,
+  "fast_decode_s": 0.0009645600002841093,
+  "worst": 9.531803706829562e-05,
+  "tuned_bits": 4.033766826374629,
+  "tuned_encode_s": 0.932634942997538,
+  "ok": true
+ },
+ {
+  "object": "OMNI2",
+  "param": "0.01",
+  "fast_bits": 4.445114454153853,
+  "fast_encode_s": 0.5320717139984481,
+  "fast_decode_s": 0.012225108999700751,
+  "worst": 0.009911205602801381,
+  "tuned_bits": 4.397332316854725,
+  "tuned_encode_s": 11.890829730997211,
+  "ok": true
+ },
+ {
+  "object": "OMNI2",
+  "param": "0.001",
+  "fast_bits": 7.135496407455068,
+  "fast_encode_s": 0.6967723350026063,
+  "fast_decode_s": 0.01588954900216777,
+  "worst": 0.000999327788894436,
+  "tuned_bits": 7.135496407455068,
+  "tuned_encode_s": 22.025551141006872,
+  "ok": true
+ },
+ {
+  "object": "OMNI2",
+  "param": "0.0001",
+  "fast_bits": 11.10884250409123,
+  "fast_encode_s": 0.908847334998427,
+  "fast_decode_s": 0.02022012900124537,
+  "worst": 9.9879041083049e-05,
+  "tuned_bits": 10.84150098734083,
+  "tuned_encode_s": 37.975183647999074,
+  "ok": true
+ }
+]
