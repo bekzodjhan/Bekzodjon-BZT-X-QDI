@@ -100,3 +100,43 @@ def test_long_context_reproduces_the_order() -> None:
     by = {r["label"]: r for r in rows}
     assert float(by["int8"]["kl_mean"]) < float(by["flat 1e-1"]["kl_mean"])
     assert float(by["int4"]["kl_mean"]) > float(by["flat 1e-1"]["kl_mean"])
+
+
+# --------------------------------------------------------------- six-bit sweep
+
+def test_clip_trades_coverage_for_bits() -> None:
+    """clip < 1 must reduce the covered fraction honestly: report it, do not hide it."""
+    x = np.concatenate([np.sin(np.linspace(0, 6, 300)), np.full(20, 40.0)])
+    full = flat.decode_channel(flat.encode_channel(x, 1e-2, clip=1.0))
+    assert flat.outlier_fraction(x, full, 1e-2, clip=1.0) == 0.0
+    clipped = flat.decode_channel(flat.encode_channel(x, 1e-2, clip=0.99))
+    assert flat.outlier_fraction(x, clipped, 1e-2, clip=0.99) > 0.0
+    assert flat.outlier_fraction(x, clipped, 1e-2, clip=0.99) < 0.05
+
+
+def test_block_size_is_limited_by_the_uint8_count() -> None:
+    with pytest.raises(ValueError):
+        flat.encode_channel(np.zeros(300), 1e-2, block=256)
+
+
+def test_six_bit_sweep_is_pinned() -> None:
+    """The target was not met. These assertions keep the verdict, not a hope."""
+    with (RESULTS / "sweep.csv").open(encoding="utf-8") as fh:
+        rows = {r["config"]: r for r in csv.DictReader(fh)}
+
+    int6 = float(rows["int6 reference"]["kl_mean"])
+    b64, b192 = float(rows["flat b64 clip1"]["kl_mean"]), float(rows["flat b192 clip1"]["kl_mean"])
+
+    # 1. larger blocks buy quality at the same bit count
+    assert b192 < b64 / 1.8, (b64, b192)
+    # 2. clipping hurt at every setting tested
+    for block in ("b64", "b128", "b192"):
+        key = f"flat {block} clip0.995"
+        if key in rows:
+            assert float(rows[key]["kl_mean"]) > float(rows[f"flat {block} clip1"]["kl_mean"]), key
+    # 3. int6 still wins at six bits, and the allocation attempt failed badly
+    assert int6 < b192 / 3.0, (int6, b192)
+    assert float(rows["flat alloc clip1"]["kl_mean"]) > 100 * b192, rows["flat alloc clip1"]
+    # 4. everything stays within a tenth of a bit of the 6.0 target
+    for name in ("flat b64 clip1", "flat b192 clip1", "int6 reference"):
+        assert abs(float(rows[name]["bits_per_value"]) - 6.0) < 0.2, name

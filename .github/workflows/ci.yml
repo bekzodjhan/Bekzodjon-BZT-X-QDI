@@ -121,6 +121,16 @@ jobs:
           assert float(flat_lo["bits_per_value"]) < float(hull["bits_per_value"]) - 3.5
           print("the correction and the flat-mode win reproduce from committed results")
           PY
+      - name: The six-bit verdict stays a verdict
+        run: |
+          python - <<'PY'
+          import csv, pathlib
+          rows = {r["config"]: r for r in csv.DictReader(pathlib.Path("experiments/kv_squeeze/results/sweep.csv").open())}
+          int6, b192 = float(rows["int6 reference"]["kl_mean"]), float(rows["flat b192 clip1"]["kl_mean"])
+          assert int6 < b192 / 3.0, "int6 must still win at six bits"
+          assert float(rows["flat alloc clip1"]["kl_mean"]) > 100 * b192, "the allocation failure must stay recorded"
+          print("int6 still wins at six bits; the failed allocation is still in the data")
+          PY
       - name: Results must not depend on the machine
         run: |
           python - <<'PY'

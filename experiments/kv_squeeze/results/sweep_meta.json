@@ -1,0 +1,8 @@
+{
+  "tokens": 512,
+  "nll_base": 3.1580128718789324,
+  "target_bits": 6.0,
+  "sensitivity_median": 0.059136391012937495,
+  "sensitivity_max": 3.2675782523332955,
+  "elapsed_s": 259.3
+}

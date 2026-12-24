@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — sonli formatlar, siqish, AI xotirasi va
 verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.6.0** · [english](README.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.7.0** · [english](README.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 2012-yil 18-mart
@@ -180,6 +180,35 @@ Reja <50 ms edi — enkod yetilmadi, hisobotda shunday yozilgan.
 
 ---
 
+## Yettinchi natija: 6 bit maqsadi oldindan qo'yildi va bajarilmadi — uchta o'lchangan sabab
+
+v0.6 da **int6 (6.06 bit, KL 6.2e-4)** ni 6 bitda yutish va'da qilingan edi. Natija (har qator —
+6.0 ± 0.2 bitda to'liq forward):
+
+| sozlama | bit/qiymat | KL |
+|---|---|---|
+| flat, blok 64 | 6.11 | 6.22e-3 |
+| flat, blok 64, clip 0.995 | 6.07 | 7.18e-3 |
+| flat, blok 128 | 6.14 | 3.92e-3 |
+| **flat, blok 192** | **6.08** | **2.96e-3** |
+| flat, blok 192, clip 0.995 | 6.01 | 1.93e-2 |
+| flat, tensor taqsimoti | 5.99 | 2.85 |
+| **int6** | **6.06** | **6.20e-4** |
+
+**int6 hali ham 4.8× yaxshiroq.** Bu bosqich nima berdi:
+
+1. **Blok o'lchami ishlaydi**: 64 → 192 bir xil bitda **2.1×** sifat yutug'i.
+2. **Clipping zarar qiladi** — uchala blokda ham; endi `outlier_fraction()` chegara buzilgan
+   qiymatlar ulushini **o'lchab** ko'rsatadi.
+3. **Lokal hosila — taqsimotchi emas.** Sezgirlik bo'yicha chegara berish (55× tarqoq) KL ni
+   2.85 (chegarasiz) va 2.54e-2 (chegara bilan) ga olib keldi: sezgirlik 1e-2 da o'lchanib,
+   4× kengroq oraliqqa ekstrapolyatsiya qilinganda softmax chiziqli emas. Sabab tashxis qilindi,
+   yechim (288 forward) — yo'l xaritasida.
+
+*Hisobot: [`docs/SIX_BIT_REPORT.pdf`](docs/SIX_BIT_REPORT.pdf).*
+
+---
+
 ## Oltinchi natija: o'z KV-kesh da'vomizni tuzatdik va uni hal qiladigan rejimni chiqardik
 
 v0.5 da "float32 dan 2.68× kichik" degan edik. To'g'ri — lekin **noto'g'ri raqibga** qarshi
@@ -216,7 +245,7 @@ o'zgarishi. Yozib qo'yildi.
 pip install -r requirements.txt
 pip install -r requirements-bench.txt            # ZFP + backendlar; ixtiyoriy, best-effort
 
-python3 -m pytest experiments -q                 # 88 test, ~5 daqiqa (ledger ZFP ni chaqiradi)
+python3 -m pytest experiments -q                 # 91 test, ~5 daqiqa (ledger ZFP ni chaqiradi)
 python3 -m experiments.softmax_cliff.run         # results/*.json + results/*.csv
 python3 -m experiments.softmax_cliff.charts      # docs/figures/*.png
 python3 -m experiments.bzt_ledger.run            # ledger: 6 haqiqiy obyekt, ~2.5 daqiqa
@@ -229,6 +258,7 @@ python3 -m experiments.ai_attention.run          # GPT-2 KV-kesh + attention, ~3
 python3 -m experiments.ai_attention.charts       # KV-kesh, attention xaritalari
 python3 -m experiments.kv_squeeze.run            # sifat/bit: kodek vs int8/int4/bf16
 python3 -m experiments.kv_squeeze.charts         # sifat-bit grafigi
+python3 -m experiments.kv_squeeze.sweep          # 6-bit grid: blok, clipping, taqsimot
 ```
 
 Yuqoridagi har bir jadval ikkinchi buyruq bilan qayta hosil bo'ladi. `results/meta.json` da
@@ -277,6 +307,7 @@ docs/
   STAGE_REPORT_v0.4.md/.pdf nima qildik, nima o'zgardi, qaysi tekshiruv isbotlaydi
   AI_ATTENTION_REPORT.md/.pdf  KV-kesh 2.68x, va attention'da halol mag'lubiyat
   KV_SQUEEZE_REPORT.md/.pdf    tuzatish: int8 hull kodekni yutadi, flat rejim hal qiladi
+  SIX_BIT_REPORT.md/.pdf       bajarilmagan 6-bit maqsadi va tashxis
   ROADMAP_0.3.md            qolgan ishlar, har birida qabul testi
   figures/                  o'nta o'lchangan grafik (har bir eksperimentga beshtadan)
   plan/                     dastur nizomi: master reja, vazifalar registri, shu brief

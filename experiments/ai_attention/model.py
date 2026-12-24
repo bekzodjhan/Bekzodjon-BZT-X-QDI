@@ -134,7 +134,7 @@ class GPT2:
                           self.w[name.split("|")[0] + ".bias"])
 
     def forward(self, ids: list[int], store=None, want_attention: bool = False,
-                kv_store=None, capture_kv=None, capture_q=None):
+                kv_store=None, capture_kv=None, capture_q=None, layer_hook=None):
         """Run the model.
 
         `store(p, layer, head) -> p_hat`     is applied to every attention map,
@@ -165,6 +165,8 @@ class GPT2:
                 capture_kv.append((k.copy(), v.copy()))
             if capture_q is not None:
                 capture_q.append(q.copy())
+            if layer_hook is not None:
+                layer_hook(L, q, k, v, probs)
             if kv_store is not None:
                 k, v = kv_store(k, v, L)
             if store is not None:
