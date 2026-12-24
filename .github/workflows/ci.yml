@@ -97,6 +97,18 @@ jobs:
           assert w["results"]["bzt_fast"]["total_usd"] < w["results"]["zfp"]["total_usd"], w
           print("fast path reproduces byte identity and the cost claim (speed is machine-specific)")
           PY
+      - name: AI claims are pinned (no weights in CI, so model tests skip)
+        run: |
+          python -m pytest experiments/ai_attention -q
+          python - <<'PY'
+          import csv, json, pathlib
+          kv = list(csv.DictReader(pathlib.Path("experiments/ai_attention/results/kv.csv").open()))
+          loose = [r for r in kv if float(r["tolerance"]) == 1e-2][0]
+          assert 11.5 <= float(loose["bits_per_value"]) <= 12.5, loose
+          assert float(loose["nll_delta"]) < 0.002, loose
+          assert loose["top1_same"] == "True", loose
+          print("KV-cache claim and attention verdict reproduce from committed results")
+          PY
       - name: Results must not depend on the machine
         run: |
           python - <<'PY'
