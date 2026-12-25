@@ -56,6 +56,7 @@
 | 7 | yaxlitlash chegarasi | `proofs/round_bound.py` | `test_formal` (6) | **isbotlandi (Z3)** | `header_slack` aniq ifoda, lekin float32 semantikasi bo'yicha mashina isboti yo'q |
 | 9 | sarlavha aniqligi | `header/results/census.json` | `test_census` (9) | **o'lchandi** | float32 semantikasi isbotsiz (PROOF GAP ochiq) |
 | 10 | BZT-D 32/16 bitda chempion | `head_to_head/results/head_to_head.json` | `test_head_to_head` (12) | **o'lchandi** | `[0,1]` domeni; 64-bit faqat aniq ratsionallarda ajraladi |
+| 11 | masofa arifmetikasi (KL teoremasi) | `bztd_arithmetic/results/arithmetic.json` | `test_arithmetic` (9) | **isbotlandi + o'lchandi** | 32-bit arifmetika; `logit`/`odds` da kichik `k` uchun 2-4x narx |
 
 ## 3. Da'volar bir-biriga qanday tayanadi
 
@@ -113,6 +114,20 @@ strukturaviy emas, **bit taqsimoti**: posit32 ishora bitini `f ≥ 0` uchun behu
 **8.6e-11** (posit32 8.7e-10). Aniq
 ratsionallarda 64 bitda ham: `u` min **61** bit, f64/posit64 esa
 0 ga qulaydi. Batafsil: `docs/HEAD_TO_HEAD.md`. Chegara: faqat `[0,1]`.
+
+### 4.2c Masofa arifmetikasi — **YANGI TEOREMA + O'LCHOV**
+Bernulli KL faqat masofalarga bog'liq:
+
+```
+KL(p||q) = d_p*log(d_p/d_q) + (1-d_p)*log((1-d_p)/(1-d_q))
+```
+
+32-bit saqlash + 32-bit arifmetikada, chegara vazifalarida: qiymat-birinchi yo'l `median` nisbiy
+xato **1.00** (68% qator qulaydi),
+masofa-birinchi yo'l **2.5e-06** (0 %). `logit` da: `inf` ->
+**2.5e-08**. Muhim: `bztd32+f` ustuni `f32+f` bilan **aynan bir xil** --
+saqlash yolg'iz yordam bermaydi, **juftlik** (saqlash + formula) beradi. Batafsil:
+`docs/BZTD_ARITHMETIC.md`.
 
 ### 4.3 "Qatlamlar qo'shilmaydi, shuning uchun allokator yutqazdi" — **URG'U O'ZGARDI**
 Qo'shilmaslik o'lchandi (κ = 1.13) va u **19% qoldiqni** tushuntiradi. Asosiy sabab —

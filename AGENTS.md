@@ -375,3 +375,19 @@ regenerated from `results/` is a bug.
   reports `value_err` and `side_flip` next to it.
 - On float64 inputs a 64-bit comparison is vacuous (the input is the answer); `rational_probe`
   in the same experiment separates 53-bit from 62-bit formats with exact rationals.
+
+## distance arithmetic (v0.16)
+
+- `bztqdi/bztd_math.py` is the arithmetic half of BZT-D. The Bernoulli KL depends only on the
+  distances: `KL(p||q) = d_p log(d_p/d_q) + (1-d_p)(log1p(-d_p) - log1p(-d_q))`. It is invariant
+  under complementing both arguments; do not "simplify" it back to `p log(p/q) + ...`.
+- The rewrite rule is mechanical: `1-f -> d` (flag flip), `log f -> log1p(-d)` for `f = 1-d`,
+  `f/(1-f) -> (1-d)/d`, `f union g -> 1 - d_f d_g`. Any expression that forms `1-f` as a value
+  loses the tail at 32 bits, no matter which format stored `f`.
+- Storage alone is not the contribution: `bztd32` with the value-first formula measures exactly
+  like float32 (`test_the_storage_alone_does_not_help`). Report the pair.
+- Honest cost: for `logit`/`odds` in the representable regime the value-first form is up to 4x
+  more accurate (one log instead of two). `test_the_value_first_form_is_competitive_while_it_lasts`
+  pins both sides of that boundary.
+- Everything in `experiments/bztd_arithmetic/` is deterministic: inputs are `2**-k`, `sin`,
+  golden-ratio fractions. No RNG, and a test asserts it.
