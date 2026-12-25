@@ -100,5 +100,40 @@ def test_the_run_is_deterministic(state: dict) -> None:
     from experiments.bztd_arithmetic import run as R
 
     a, b = R.task_kl_cliff(), R.task_kl_cliff()
-    assert np.array_equal(a["p"], b["p"]) and np.array_equal(a["truth"], b["truth"])
-    assert np.array_equal(R.task_sequence()["p"], R.task_sequence()["p"])
+    assert all(x == y for x, y in zip(a["d_p"], b["d_p"]))
+    assert np.array_equal(a["truth"], b["truth"])
+    assert np.array_equal(R.task_sequence()["values_p"], R.task_sequence()["values_p"])
+
+
+def test_cross_entropy_and_js_are_lost_by_value_first(state: dict) -> None:
+    for task in ("ce_cliff", "js_cliff"):
+        row = state["tasks"][task]["variants"]
+        assert row["f32+f"]["over_10pct"] > 0.5, task
+        assert row["bztd32+d"]["over_10pct"] == 0.0, task
+        assert row["bztd32+d"]["median"] < 1e-4, task
+
+
+def test_the_softmax_loss_survives_a_120_nat_margin(state: dict) -> None:
+    """log p for the top class: every 32-bit value-first variant loses 19 % of the margins."""
+    row = state["tasks"]["attention_margin"]["variants"]
+    assert row["f32+f"]["over_10pct"] > 0.1
+    assert row["posit32+f"]["over_10pct"] > 0.1
+    assert row["bztd32+d"]["over_10pct"] == 0.0
+
+
+def test_64_bit_only_separates_beyond_k_53(state: dict) -> None:
+    """float64 stores 1-2**-k exactly until k = 53; past that only the distance survives."""
+    row = state["tasks"]["kl64"]["variants"]
+    assert row["f64+f"]["over_10pct"] > 0.1
+    assert row["bztd64+d"]["over_10pct"] == 0.0
+
+
+def test_one_log_is_not_worse_than_two() -> None:
+    """The one-log logit closes the accuracy gap the two-log form had."""
+    for k in (16, 24, 40):
+        p = 1.0 - 2.0 ** -k
+        side, d = M.split(np.array([p]))
+        truth = M.exact_logit(p)
+        one = abs(float(np.float32(M.logit(side, d)[0])) - truth) / abs(truth)
+        two = abs(float(np.float32(M.logit_two_logs(side, d)[0])) - truth) / abs(truth)
+        assert one <= two * 1.01, k

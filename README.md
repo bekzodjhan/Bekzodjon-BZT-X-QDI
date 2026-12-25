@@ -15,57 +15,55 @@ is labelled as one.**
 
 ---
 
-## BZT-D: store the distance, then compute in it (v0.16)
+## BZT-D: store the distance, then compute in it (v0.17)
 
-A probability near 1 carries its information in `1 - p`. Every value-first format throws that
-away at the storage step, and no formula can bring it back. BZT-D stores it, and the arithmetic
+A probability near 1 carries its information in `1 - p`. Every value-first format throws that away
+at the storage step, and no formula can bring it back. BZT-D stores the distance; the arithmetic
 below is the half that makes the storage usable.
 
-**Representation.** For `f ∈ [0,1]`:
+**Representation.** For `f ∈ [0,1]`: `d = min(f, 1-f)`, `side = [f > 1/2]`, `f = side ? 1-d : d`
+(exact: `1 - d` is a flag flip). The sign bit of the posit carries `side`, so no bit is spent on it.
+
+**The formulas** (`side = 1` means `f = 1 - d`):
 
 ```
-d = min(f, 1 - f)            side = [f > 1/2]
-f = side ? 1 - d : d         (exact in float64: 1 - d is a flag flip)
+1 - f        = d                              flag flip, exact
+-log f       = -log1p(-d)                     (f = d: -log d)
+logit f      = log((1-d)/d)                   one logarithm, not two
+f/(1-f)      = (1-d)/d
+f ∪ g        = 1 - d_f·d_g                    both near 1
+H(f,g)       = -[(1-d_f)·log1p(-d_g) + d_f·log(d_g)]
+KL(f‖g)      = d_f·log(d_f/d_g) + (1-d_f)·[log1p(-d_f) - log1p(-d_g)]
+JS(f,g)      = ½KL(f‖m) + ½KL(g‖m),   d_m = (d_f + d_g)/2   (no subtraction at all)
 ```
 
-The sign bit of the underlying posit carries `side`, so no bit is spent on it.
+The KL line is a theorem: the right-hand side contains neither `p` nor `q`, so
+`KL(p‖q) = KL(1-p‖1-q)` and the evaluation needs `log1p(-d)`, never `log(1-d)`.
 
-**Theorem (distance form of the Bernoulli KL).** For `p, q ∈ (0,1)`, with `d_p = min(p, 1-p)`:
+**Measured: 32-bit storage and 32-bit arithmetic, exact 60-digit reference.** Each cell is the
+median relative error, and in brackets the share of rows wrong by more than 10 %:
 
-```
-KL(p ‖ q) = d_p·log(d_p/d_q) + (1 - d_p)·log((1 - d_p)/(1 - d_q))
-```
+| task | float32 + value form | posit32 + value form | **BZT-D32 + distance form** |
+|---|---|---|---|
+| KL, `p,q → 1` | 1.0e+00 (68%) | 1.0e+00 (68%) | **2.5e-06 (0%)** |
+| KL, `p,q → 0` | 2.6e+00 (68%) | 2.6e+00 (68%) | **2.5e-06 (0%)** |
+| cross-entropy, `p,q → 1` | 1.0e+00 (68%) | 1.0e+00 (68%) | **2.1e-08 (0%)** |
+| Jensen-Shannon, `p,q → 1` | 1.0e+00 (72%) | 1.0e+00 (72%) | **1.2e-05 (0%)** |
+| `-log p`, `p → 1` | 1.0e+00 (64%) | 1.0e+00 (64%) | **2.9e-11 (0%)** |
+| `logit p`, `p → 1` | inf (64%) | inf (64%) | **1.9e-08 (0%)** |
+| `p/(1-p)`, `p → 1` | inf (64%) | inf (64%) | **7.3e-12 (0%)** |
+| softmax loss, margin 0..120 | 0 (19%) | 0 (19%) | **0 (0%)** |
+| softmax row / 8×64 KV / 4096 sequence | 1.5e-6 / 1.1e-6 / 1.3e-7 (0 %) | 1.7e-6 / 8.1e-7 / 1.3e-7 (0 %) | 1.7e-6 / 8.1e-7 / 3.3e-8 (0 %) |
+| mid-range KL (control) | 8.7e-05 (0%) | 9.5e-05 (0%) | 6.1e-05 (0%) |
 
-The right-hand side contains neither `p` nor `q`. Hence `KL(p‖q) = KL(1-p‖1-q)`, and the
-evaluation needs `log1p(-d)` rather than `log(1 - d)`.
+**64 bit:** `float64` stores `1 - 2**-k` exactly only up to `k = 53`. Past that the value is gone
+and only the distance survives: `f64+f` fails on 20% of the
+`k = 20..60` rows, **`bztd64+d` on 0 %**.
 
-**The rewrite table** (`side = 1` means `f = 1 - d`):
-
-| expression | value coordinates | distance coordinates |
-|---|---|---|
-| `1 - f` | subtraction, catastrophic | `d` — a flag flip, exact |
-| `-log f` | `log(1-d)` is destroyed | `-log1p(-d)` |
-| `logit f` | `log(f/(1-f))` → `inf` | `log1p(-d) - log(d)` |
-| `f/(1-f)` | `f/(1-f)` → `inf` | `(1-d)/d` |
-| `f ∪ g` | `f + g - fg` | `1 - d_f·d_g` (both near 1) |
-| `KL(f‖g)` | `f log(f/g) + (1-f) log((1-f)/(1-g))` | the theorem above |
-
-**Measured, 32-bit storage and 32-bit arithmetic, ten structures** (median relative error against
-a 60-digit Decimal; in brackets, the share of rows wrong by more than 10 %):
-
-| task | float32 + value form | **BZT-D32 + distance form** |
-|---|---|---|
-| KL, `p,q → 1` (`1-2^-k`, k = 16..40) | 1.0e+00 (68%) | **2.5e-06 (0%)** |
-| `-log p`, `p → 1` | 1.0e+00 (64%) | **2.7e-08 (0%)** |
-| `logit p`, `p → 1` | inf (64%) | **2.5e-08 (0%)** |
-| softmax row (64), 8×64 KV matrix, 4096 sequence | 5.7e-5 … 1.3e-7 (0 %) | 3.3e-5 … 3.2e-8 (0 %) |
-| mid-range KL (control) | 6.8e-5 (0 %) | 4.1e-5 (0 %) |
-
-**The honest part.** `bztd32` storage with the *value-first* formula is exactly as bad as
-float32: the storage alone buys nothing, because `1-d` still has to be materialised as a value.
-The pair is the contribution. And where the value is still representable, the value-first form
-is up to 4x more accurate for `logit`/`odds` (one log beats two) — that cost is real and is
-pinned by a test. Full account: [docs/BZTD_ARITHMETIC.md](docs/BZTD_ARITHMETIC.md).
+**The honest part.** `bztd32` storage with the *value-first* formula measures exactly like float32
+(`1.0e+00 (68%)`) — the storage alone buys nothing, because `1-d` still has to be
+materialised as a value. The pair is the contribution. Full account:
+[docs/BZTD_ARITHMETIC.md](docs/BZTD_ARITHMETIC.md).
 
 ---
 
@@ -87,7 +85,7 @@ each work package has its own report in `docs/`.
 | two-sided bit allocation: the plan is flat (5 %), the budget is not | 132 bits, 3 plans measured; uniform 120 bits costs 3.5× | measured |
 | the float32 header bound was not a theorem (`max(|dlo|,|dhi|)` understates 3x) | 10 377 of 20 859 blocks, up to 2.72x | corrected, and it never failed on the corpus |
 | BZT-D: the sign bit carries the hull side, the posit carries the distance | 32 bit: 29.1 bits of u vs posit32 26.6, f32 22.6; value error 8.6e-11 vs 8.7e-10 | measured (6 objects) |
-| distance arithmetic: `KL(p‖q) = d_p log(d_p/d_q) + (1-d_p) log1p(-d_p) - ...` | cliff: 1.0e+00 → 2.5e-06; logit: inf → 2.5e-08 | measured (10 structures) |
+| distance arithmetic: `KL(p‖q) = d_p log(d_p/d_q) + (1-d_p) log1p(-d_p) - ...` | cliff: 1.0e+00 (68%) → 2.5e-06 (0%); cross-entropy, JS, logit, softmax loss, 64-bit | measured (14 tasks) |
 
 **Refused, in writing:** the exact allocator beat the heuristics on the model and lost to them in
 measurement (4.4 %), because the plan differences are smaller than the model's own error; a closed-form law for `flat` (it is a definition, not a law); the naive
@@ -95,7 +93,7 @@ bound (false on Voyager-1 data); "layers do not add up, so the allocator failed"
 cause, non-additivity is 19 % of it); and eight novelty claims that belong to zfp, SZ3, posit,
 KIVI, KVQuant, LLM.int8(), Pinsker and Gappa — see [docs/PRIOR_ART.md](docs/PRIOR_ART.md).
 
-**Quality:** 235 tests (231 pass, 4 skip), 86 % line coverage of `bztqdi/`, no randomness in the
+**Quality:** 239 tests (235 pass, 4 skip), 86 % line coverage of `bztqdi/`, no randomness in the
 package, `python3 -m proofs.round_bound` prints `PROOF OK`, and the synthesis is checked against
 the JSON it quotes (`experiments/synthesis/tests/test_consistency.py`).
 

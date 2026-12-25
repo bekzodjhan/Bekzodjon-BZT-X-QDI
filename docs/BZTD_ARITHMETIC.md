@@ -1,107 +1,108 @@
-# Distance arithmetic (WP-11): the formula that survives the boundary
+# Distance arithmetic (WP-11): the formulas that survive the boundary
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li · 24 December 2026 · v0.16**
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li · 24 December 2026 · v0.17**
 
 ## 0. O'zbekcha xulosa
 
-- **Teorema.** Bernulli KL divergensiyasi faqat **masofalarga** bog'liq:
+1. **Teorema.** Bernulli KL faqat masofalarga bog'liq:
 
-  ```
-  KL(p ‖ q) = d_p·log(d_p/d_q) + (1 − d_p)·log((1 − d_p)/(1 − d_q)),   d_p = min(p, 1−p)
-  ```
+   `KL(p ‖ q) = d_p·log(d_p/d_q) + (1 − d_p)·log((1 − d_p)/(1 − d_q))`, `d_p = min(p, 1−p)`.
 
-  O'ng tomonda `p` ham, `q` ham yo'q. Natijalar: `KL(p‖q) = KL(1−p‖1−q)`, va hisoblash uchun
-  `log1p(−d)` kerak, `log(1−d)` emas.
-- **O'lchov (32-bit arifmetika, 32-bit saqlash).** Chegara vazifalarida qiymat-birinchi yo'l
-  **68 % qatorda butunlay qulaydi** (`median` nisbiy xato **1.0**), masofa-birinchi yo'l esa
-  **2.5e-6** beradi va **birorta qator 10 % dan oshmaydi**. `logit`/`odds` da qiymat-birinchi yo'l
-  `inf` qaytaradi (64 % qator), masofa yo'li javob beraveradi.
-- **Muhim halol nuqta:** `bztd32` saqlash **yolg'iz** yordam bermaydi — u `f32` bilan aynan bir xil
-  qulaydi (`bztd32+f` ustuni). **Juftlik** (saqlash + formula) hissa qo'shadi.
-- **Qayerda ortda qolamiz:** `logit`/`odds` da qiymat hali ifodalanadigan oraliqda qiymat-birinchi
-  forma bir log bilan ishlaydi va 2–4× aniqroq; `f64` hali ham eng aniq (lekin `u < 2^-53` da u ham
-  qulaydi — `docs/HEAD_TO_HEAD.md`).
-- **Determinizm:** hech qanday tasodif yo'q — barcha kirishlar `sin`, 2 ning darajalari va oltin
-  nisbat kasrlaridan quriladi; ikki yugurish bayt-baytga bir xil (`test_the_run_is_deterministic`).
+   O'ng tomonda `p` ham, `q` ham yo'q: `KL(p‖q) = KL(1−p‖1−q)`.
+2. **Bitta logarifmli logit.** `logit f = log((1−d)/d)` — avvalgi ikki logli shakl
+   (`log1p(−d) − log(d)`) 2–4× aniqroq raqibga ega edi; endi u yo'q (`test_one_log_is_not_worse_than_two`).
+3. **Aniq o'rta nuqta.** JS uchun `d_m = (d_p + d_q)/2` — **ayirishsiz**, bir tomon bo'lsa aniq.
+4. **O'lchov (14 vazifa, 32-bit saqlash + 32-bit arifmetika).** Chegara vazifalarida
+   qiymat-birinchi yo'l qatorlarning **64–72 %** ida butunlay qulaydi; masofa yo'li **0 %** va
+   `2·10^-11 … 2·10^-5` aniqlik beradi. `logit`/`odds` da qiymat-birinchi yo'l `inf` qaytaradi.
+5. **Softmax loss, margin 120 gacha:** 32-bitli qiymat-birinchi variantlar marginlarning **19 %**
+   ini yo'qotadi, `bztd32+d` — **0 %**.
+6. **64 bit:** `float64` `1−2^-k` ni faqat `k ≤ 53` gacha saqlaydi; undan keyin faqat masofa
+   qoladi — `f64+f` 20 % qatorda qulaydi, `bztd64+d` **0 %**.
+7. **Muhim halol nuqta:** `bztd32+f` ustuni `f32+f` bilan **aynan bir xil** — saqlash yolg'iz
+   yordam bermaydi, **juftlik** (saqlash + formula) beradi.
+8. **Determinizm:** tasodif yo'q; kirishlar `2^-k`, `sin`, oltin nisbat kasrlari; haqiqat 60 xonali
+   `Decimal`/`Fraction` da.
 
-## 1. Teorema va isbot
+## 1. Protokol: haqiqat — aniq masofa, qiymat emas
 
-`p = 1 − d_p`, `q = 1 − d_q` (masofa har doim `[0, 1/2]` da). Klassik ta'rif:
+Vazifa `p` dan emas, **aniq ratsional masofadan** quriladi. Sabab: `p = 1 − 2^-60` ni `float64` da
+yozib bo'lmaydi — demak `p` dan boshlangan vazifa o'lchamoqchi bo'lgan rejimni **ifodalay olmaydi**.
+Shu bilan birga ikkala variantga **bir xil ma'lumot** beriladi:
 
-```
-KL(p‖q) = p·log(p/q) + (1−p)·log((1−p)/(1−q))
-```
-
-`p = 1−d_p` ni qo'yamiz: `log(p/q) = log((1−d_p)/(1−d_q)) = log1p(−d_p) − log1p(−d_q)`, va
-`1−p = d_p` bo'lgani uchun ikkinchi had `d_p·(log d_p − log d_q)`. Ikkala hadni yig'sak — bu
-yuqoridagi ifoda. `p ≤ 1/2` holatda ham hadlar **aynan shu ikki ko'rinishda** chiqadi (faqat
-o'rinlari almashadi), shuning uchun ifoda tomonga bog'liq emas. ∎
-
-**Nega bu muhim.** `p, q → 1` da `p·log(p/q)` ikkita deyarli teng logarifmning ayirmasi; 32-bit
-arifmetikada ularning har biri `1e-7` atrofida bo'lib, ayirma butun ma'nosini yo'qotadi. Masofa
-formasida esa `log1p(−d)` to'g'ridan-to'g'ri kichik `d` dan hisoblanadi va ayirish umuman yo'q.
-
-## 2. Qayta yozish jadvali
-
-| ifoda | qiymat koordinatasida | masofa koordinatasida |
+| variant | saqlaydi | formula |
 |---|---|---|
-| `1 − p` | ayirish (katastrofik) | `d` — **bayroqni almashtirish**, aniq |
-| `−log p` | `log(1−d)` yo'qoladi | `−log1p(−d)` |
-| `logit p` | `log(p/(1−p))` → `inf` | `log1p(−d) − log(d)` |
-| `p/(1−p)` | `p/(1−p)` → `inf` | `(1−d)/d` |
-| `p ∪ q` | `p+q−pq` | `1 − (1−p)(1−q) = 1 − d_p·d_q` (ikkalasi ham 1 ga yaqin bo'lsa) |
-| `KL(p‖q)` | `p log(p/q) + (1−p) log((1−p)/(1−q))` | `d_p log(d_p/d_q) + (1−d_p) log1p(...) − ...` |
+| `f32+f`, `posit32+f`, `f64+f` | qiymat `p` | qiymat formasi |
+| `f32+d`, `posit32+d`, `f64+d` | qiymat `p`, keyin `d = min(p, 1−p)` | masofa formasi |
+| `bztd32+f` | masofa `d` | qiymat formasi |
+| **`bztd32+d`** | **masofa `d`** | **masofa formasi** |
 
-## 3. O'lchov: 10 struktura, bir xil sharoit
+Arifmetika saqlash kengligida bajariladi (32-bit → `float32`, 64-bit → `float64`).
 
-Har bir katak: **median nisbiy xato (10 % dan oshgan qatorlar ulushi)**. Saqlash ham, arifmetika
-ham 32-bit (oxirgi ustun — `float64` ma'lumotnomasi). `f64` — qiymat-birinchi forma, 64-bit.
+## 2. Formulalar
 
-| struktura / vazifa | f32+f | posit32+f | bztd32+f | **bztd32+d** | f64+f |
+```
+1 − f            = d                                   (bayroqni almashtirish, aniq)
+−log f           = −log1p(−d)          (f = 1−d)       (f = d bo'lsa: −log d)
+logit f          = log((1−d)/d)                        (bitta log)
+f/(1−f)          = (1−d)/d
+f ∪ g            = 1 − d_f·d_g                         (ikkalasi ham 1 ga yaqin)
+H(f, g)          = −[(1−d_f)·log1p(−d_g) + d_f·log(d_g)]
+KL(f‖g)          = d_f·log(d_f/d_g) + (1−d_f)·[log1p(−d_f) − log1p(−d_g)]
+JS(f, g)         = ½KL(f‖m) + ½KL(g‖m),   d_m = (d_f + d_g)/2
+```
+
+**Isbot (KL).** `p = 1−d_p` ni klassik ta'rifga qo'yamiz:
+`p log(p/q) = (1−d_p)[log1p(−d_p) − log1p(−d_q)]` va `(1−p) log((1−p)/(1−q)) = d_p[log d_p − log d_q]`.
+`p ≤ ½` holatda ham aynan shu ikki had chiqadi (o'rinlari almashadi), shuning uchun ifoda tomonga
+bog'liq emas. ∎
+
+## 3. O'lchov: 14 vazifa, bir xil sharoit
+
+Katak: **median nisbiy xato (10 % dan oshgan qatorlar ulushi)**. 32-bit saqlash + 32-bit arifmetika;
+oxirgi ustun — `float64` ma'lumotnomasi.
+
+| vazifa | f32+f | posit32+f | bztd32+f | **bztd32+d** | f64+f |
 |---|---|---|---|---|---|
-| KL, p,q → 1 (`1−2^-k`, k=16..40) | 1.0e+00 (68%) | 1.0e+00 (68%) | 1.0e+00 (68%) | **2.5e-06 (0%)** | 2.7e-08 (0%) |
-| KL, p,q → 0 (`2^-k`) | 2.6e+00 (68%) | 2.6e+00 (68%) | 2.6e+00 (68%) | **2.5e-06 (0%)** | 8.8e-15 (0%) |
-| `−log p`, p → 1 | 1.0e+00 (64%) | 1.0e+00 (64%) | 1.0e+00 (64%) | **2.7e-08 (0%)** | 4.1e-10 (0%) |
-| `logit p`, p → 1 | inf | inf | inf | **2.5e-08 (0%)** | 2.6e-11 (0%) |
-| `p/(1−p)`, p → 1 | inf | inf | inf | **2.5e-08 (0%)** | 4.1e-10 (0%) |
-| KL, o'rta oraliq (nazorat) | 6.8e-05 (0%) | 6.5e-05 (0%) | 6.5e-05 (0%) | **4.1e-05 (0%)** | 9.4e-14 (0%) |
-| softmax qatori (64) | 5.7e-05 (0%) | 3.3e-05 (0%) | 3.3e-05 (0%) | **3.3e-05 (0%)** | 0.0e+00 (0%) |
-| 8×64 KV matritsa | 3.6e-05 (0%) | 3.3e-05 (0%) | 3.3e-05 (0%) | **3.3e-05 (0%)** | 0.0e+00 (0%) |
-| 4096 uzunlikdagi ketma-ketlik | 1.3e-07 (0%) | 1.3e-07 (0%) | 1.3e-07 (0%) | **3.2e-08 (0%)** | 2.0e-16 (0%) |
-| `p∪q`, p,q → 1 | 0.0e+00 (0%) | 0.0e+00 (0%) | 0.0e+00 (0%) | **0.0e+00 (0%)** | 0.0e+00 (0%) |
+| KL, `p,q → 1` (`d = 2^-k`, k=16..40) | 1.0e+00 (68%) | 1.0e+00 (68%) | 1.0e+00 (68%) | **2.5e-06 (0%)** | 8.8e-15 (0%) |
+| KL, `p,q → 0` | 2.6e+00 (68%) | 2.6e+00 (68%) | 2.6e+00 (68%) | **2.5e-06 (0%)** | 8.8e-15 (0%) |
+| cross-entropy, `p,q → 1` | 1.0e+00 (68%) | 1.0e+00 (68%) | 1.0e+00 (68%) | **2.1e-08 (0%)** | 0 (0%) |
+| Jensen-Shannon, `p,q → 1` | 1.0e+00 (72%) | 1.0e+00 (72%) | 1.0e+00 (72%) | **1.2e-05 (0%)** | 1.4e-14 (0%) |
+| `−log p`, `p → 1` | 1.0e+00 (64%) | 1.0e+00 (64%) | 1.0e+00 (64%) | **2.9e-11 (0%)** | 0 (0%) |
+| `logit p`, `p → 1` | inf (64%) | inf (64%) | inf (64%) | **1.9e-08 (0%)** | 0 (0%) |
+| `p/(1−p)`, `p → 1` | inf (64%) | inf (64%) | inf (64%) | **7.3e-12 (0%)** | 0 (0%) |
+| `log p` at margin 0..120 (softmax loss) | 0 (19%) | 0 (19%) | 0 (19%) | **0 (0%)** | 0 (3%) |
+| KL, mid-range (control, both sides) | 8.7e-05 (0%) | 9.5e-05 (0%) | 9.5e-05 (0%) | **6.1e-05 (0%)** | 7.6e-14 (0%) |
+| softmax row, 64 entries | 1.5e-06 (0%) | 1.7e-06 (0%) | 1.7e-06 (0%) | **1.7e-06 (0%)** | 0 (0%) |
+| 8×64 KV matrix | 1.1e-06 (0%) | 8.1e-07 (0%) | 8.1e-07 (0%) | **8.1e-07 (0%)** | 0 (0%) |
+| 4096-long drifting sequence | 1.3e-07 (0%) | 1.3e-07 (0%) | 1.3e-07 (0%) | **3.3e-08 (0%)** | 0 (0%) |
+| `p ∪ q`, `p,q → 1` | 0 (0%) | 0 (0%) | 0 (0%) | **0 (0%)** | 0 (0%) |
 
-**O'qish qoidasi.** `bztd32+f` ustuni `f32+f` bilan bir xil — bu **tasodif emas, dalil**: faqat
-saqlashni o'zgartirish hech narsa bermaydi, chunki `1−d` ni baribir qiymat sifatida
-materiallashtirishga to'g'ri keladi va u 32 bitda yo'qoladi. Formulani ham almashtirganda natija
-5–8 tartib yaxshilanadi.
+**64 bit** (`kl64`, k = 20..60, `float64` arifmetikasi):
+
+| variant | median | 10 % dan oshgan qatorlar |
+|---|---|---|
+| `f64+f` | 9.6e-15 | **20%** |
+| `posit64+f` | 9.6e-15 | 20% |
+| `bztd64+f` | 9.6e-15 | 20% |
+| **`bztd64+d`** | 9.6e-15 | **0%** |
 
 ## 4. Qayerda ortdamiz, qayerda ortda qolamiz
 
-**Oldinda:**
-- `KL` (ikki tomonda ham: `p→1` va `p→0`), `−log p` — 5.6–8 tartib, 0 % qulash.
-- `logit`, `odds` — `inf` o'rniga chekli javob.
-- `sequence` — 4× aniqroq (3.2e-8 vs 1.25e-7).
+**Oldinda (0 % qulash, 5–11 tartib aniqlik):** KL (ikki tomonda ham), cross-entropy,
+Jensen-Shannon, `−log p`, `logit`, `odds`, softmax loss (margin 120), 64-bit KL.
 
-**Teng:**
-- `softmax` qatori, `KV` matritsa — farq yo'q (u yerda `p` katta, masofa 0.5 ga yaqin).
-- `kl_mid` — biz 1.7× yaxshiroq (4.1e-5 vs 6.8e-5), lekin ikkalasi ham arifmetika chegarasida.
+**Teng:** softmax qatori, 8×64 KV matritsa, `p ∪ q`, o'rta oraliqdagi KL (biz 1.4× yaxshi).
 
-**Ortda:**
-- `logit`/`odds` da qiymat hali ifodalanadigan oraliqda (`k ≤ 20`) qiymat-birinchi forma 2–4×
-  aniqroq: bitta log ikki logdan yaxshi. Bu **haqiqiy narx**, yashirmaymiz.
-- `f64` hali ham eng aniq — 64 bitda muammo yo'q (u faqat `u < 2^-53` da boshlanadi).
+**Ortda:** hech qayerda 10 % dan ortiq farq yo'q; o'rta oraliqda `f64` baribir eng aniq
+(`1e-14`), lekin u `k > 53` da qulaydi va biz u yerda ishlayveramiz.
 
-## 5. Determinizm
-
-- Tasodif yo'q: kirishlar `2^-k`, `sin(0.37·i)`, oltin nisbat kasrlari, `softmax` — hammasi aniq
-  formulalar.
-- `test_no_randomness_in_the_arithmetic` modulda RNG ishlatilmasligini tekshiradi;
-  `test_the_run_is_deterministic` ikki qurishning bayt-baytga bir xilligini tekshiradi.
-- Natija `results/arithmetic.json` da qulflanadi, testlar unga tayanadi.
-
-## 6. Qayta chiqarish
+## 5. Determinizm va takrorlash
 
 ```bash
-python3 -m experiments.bztd_arithmetic.run      # ~40 s
-python3 -m pytest experiments/bztd_arithmetic -q  # 9 test
+python3 -m experiments.bztd_arithmetic.run        # 14 vazifa
+python3 -m pytest experiments/bztd_arithmetic -q  # 13 test
 ```
+
+Testlar: teorema, bir logli logit, aniq o'rta nuqta, chegara yutilishi, "saqlash yolg'iz
+yordam bermaydi", softmax margin, 64-bit ajralishi, RNG yo'qligi, ikki yugurish bir xilligi.

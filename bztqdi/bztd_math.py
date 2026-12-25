@@ -79,7 +79,21 @@ def surprisal(side, d) -> np.ndarray:
 
 
 def logit(side, d) -> np.ndarray:
-    """log(f / (1 - f)), written as a difference of two logs of small quantities."""
+    """log(f / (1 - f)) with a single logarithm.
+
+    `log1p(-d) - log(d)` is two roundings; `log((1-d)/d)` is one, and the ratio is safe because
+    `1 - d` is exact for every d this representation produces and `(1-d)/d <= 2**121` stays inside
+    binary32's range. The two-log form is kept as `logit_two_logs` for the measurement.
+    """
+    side = np.asarray(side, dtype=np.int8)
+    d = np.asarray(d, dtype=np.float64)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        ratio = np.where(side == 1, (1.0 - d) / d, d / (1.0 - d))
+        return np.log(ratio)
+
+
+def logit_two_logs(side, d) -> np.ndarray:
+    """The first version: correct, but it pays two logarithm roundings instead of one."""
     side = np.asarray(side, dtype=np.int8)
     d = np.asarray(d, dtype=np.float64)
     return np.where(side == 1, np.log1p(-d) - np.log(d), np.log(d) - np.log1p(-d))
@@ -113,18 +127,44 @@ def kl_f(p, q) -> np.ndarray:
     return a + b
 
 
-def js_bernoulli(p_side, p_d, q_side, q_d) -> np.ndarray:
-    """Jensen-Shannon in distance form. The midpoint's distance is exact for equal sides and one
-    subtraction away otherwise; `docs/BZTD_ARITHMETIC.md` measures both cases."""
+def midpoint(p_side, p_d, q_side, q_d) -> tuple[np.ndarray, np.ndarray]:
+    """The midpoint of two probabilities, as `(side, d)`.
+
+    When both inputs are on the same side the distance of the midpoint is the plain average
+    `(d_p + d_q)/2` -- exact, with no cancellation at all. For mixed sides the value is
+    `(1 - d_p + d_q)/2`, one subtraction of small quantities, and the result may cross 1/2, so the
+    side is recomputed. `docs/BZTD_ARITHMETIC.md` measures both branches.
+    """
     p_side = np.asarray(p_side, dtype=np.int8)
     q_side = np.asarray(q_side, dtype=np.int8)
     p_d = np.asarray(p_d, dtype=np.float64)
     q_d = np.asarray(q_d, dtype=np.float64)
-    p = np.where(p_side == 1, 1.0 - p_d, p_d)
-    q = np.where(q_side == 1, 1.0 - q_d, q_d)
-    m = 0.5 * (p + q)
-    m_side, m_d = split(m)
+    same = p_side == q_side
+    d_same = 0.5 * (p_d + q_d)
+    value = 0.5 * ((1.0 - p_d) + q_d)          # only reached when the sides differ
+    mixed_side = (value > 0.5).astype(np.int8)
+    mixed_d = np.where(mixed_side == 1, 1.0 - value, value)
+    return np.where(same, p_side, mixed_side), np.where(same, d_same, mixed_d)
+
+
+def js_bernoulli(p_side, p_d, q_side, q_d) -> np.ndarray:
+    """Jensen-Shannon in distance form, with the exact midpoint of `midpoint`."""
+    m_side, m_d = midpoint(p_side, p_d, q_side, q_d)
     return 0.5 * kl_bernoulli(p_side, p_d, m_side, m_d) + 0.5 * kl_bernoulli(q_side, q_d, m_side, m_d)
+
+
+def cross_entropy(p_side, p_d, q_side, q_d) -> np.ndarray:
+    """-p log q - (1-p) log(1-q). The p weights are exact; only q's distance enters the logs."""
+    p_side = np.asarray(p_side, dtype=np.int8)
+    q_side = np.asarray(q_side, dtype=np.int8)
+    p_d = np.asarray(p_d, dtype=np.float64)
+    q_d = np.asarray(q_d, dtype=np.float64)
+    w_q = np.where(p_side == 1, 1.0 - p_d, p_d)          # weight on log(q)
+    w_1mq = np.where(p_side == 1, p_d, 1.0 - p_d)        # weight on log(1-q)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        log_q = np.where(q_side == 1, np.log1p(-q_d), np.log(q_d))
+        log_1mq = np.where(q_side == 1, np.log(q_d), np.log1p(-q_d))
+        return -(w_q * log_q + w_1mq * log_1mq)
 
 
 def softmax(logits) -> np.ndarray:
@@ -177,3 +217,43 @@ def relative_error(got: float, truth: float) -> float:
         return abs(got)
     return abs(got - truth) / abs(truth)
 
+
+def exact_ce(p, q) -> float:
+    """Reference cross-entropy at 60 decimal digits."""
+    from decimal import Decimal, getcontext
+
+    getcontext().prec = 60
+    P, Q = Decimal(repr(float(p))), Decimal(repr(float(q)))
+    out = Decimal(0)
+    if P > 0:
+        out -= P * Q.ln()
+    if P < 1:
+        out -= (1 - P) * (1 - Q).ln()
+    return float(out)
+
+
+def exact_js(p, q) -> float:
+    from decimal import Decimal, getcontext
+
+    getcontext().prec = 60
+    P, Q = Decimal(repr(float(p))), Decimal(repr(float(q)))
+    M_ = (P + Q) / 2
+
+    def kl(a, b):
+        out = Decimal(0)
+        if a > 0:
+            out += a * (a.ln() - b.ln())
+        if a < 1:
+            out += (1 - a) * ((1 - a).ln() - (1 - b).ln())
+        return out
+
+    return float((kl(P, M_) + kl(Q, M_)) / 2)
+
+
+def exact_log_probability(margin: float) -> float:
+    """log sigmoid(margin) at 60 digits: the quantity a softmax loss needs for the top class."""
+    from decimal import Decimal, getcontext
+
+    getcontext().prec = 60
+    m = Decimal(repr(float(margin)))
+    return float(-(1 + (-m).exp()).ln())
