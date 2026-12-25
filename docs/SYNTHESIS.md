@@ -53,7 +53,8 @@
 | 5 | bashorat 19% aniqlikda | o'sha fayl | o'sha | **o'lchandi** | birinchi tartibli yaqinlashuv |
 | 6 | break-even 0.256651 | `breakeven/results/breakeven.json` | `test_breakeven` (5) | **qayta chiqarildi** | bir kodlash, ro'yxat narxlari |
 | 8 | ikki tomonlama taqsimlash | `allocator/results/allocator.json` | `test_measured` (8) | **o'lchandi** | GPT-2, 1 matn, 3 sath; rejalar orasidagi farq model xatosidan kichik |
-| 7 | yaxlitlash chegarasi | `proofs/round_bound.py` | `test_formal` (6) | **isbotlandi (Z3)** | `header_slack` isbotsiz (PROOF GAP) |
+| 7 | yaxlitlash chegarasi | `proofs/round_bound.py` | `test_formal` (6) | **isbotlandi (Z3)** | `header_slack` aniq ifoda, lekin float32 semantikasi bo'yicha mashina isboti yo'q |
+| 9 | sarlavha aniqligi | `header/results/census.json` | `test_census` (9) | **o'lchandi** | float32 semantikasi isbotsiz (PROOF GAP ochiq) |
 
 ## 3. Da'volar bir-biriga qanday tayanadi
 
@@ -85,11 +86,21 @@ Reja "flat ham yopiq formula bilan bashorat qilinadi" derdi. O'lchov: flat model
 **aynan 0** xato beradi, lekin u `count_b` (blokdagi qiymatlar soni) ga bog'liq, ya'ni u **qonun
 emas, ta'rif**. Qonun faqat hull kodeki uchun yozildi. Bu halol rad etish.
 
-### 4.2 `tol·span` chegarasi — **TUZATILDI**
-Sarlavha `lo, hi` ni float32 saqlaydi, shuning uchun `tol·span` ba'zi bloklarda **buziladi**.
-Repo ichidagi haqiqiy holat: Voyager-1 `VY`, `lo = −16.4`, `span = 5.36e-5`, τ = 1e-4 → va'da
-**5.36e-9**, yetkazilgan **2.71e-5** (5058×). Yangi chegara: `tol·span + header_slack`
-(`flat.stated_bound`, `flat.bound_reachable`), test bilan qulflandi.
+### 4.2 `tol·span` chegarasi — **IKKI MARTA TUZATILDI (WP-9)**
+Dastlab "float32 sarlavha tufayli `tol·span` buziladi, Voyager blokida 5058×" deb yozilgan edi.
+WP-9 sanoqi buni **bayonot xatosi** ekanini ko'rsatdi:
+
+- **Birliklar:** `encode_channel(tol)` — absolyut; `tol·span` hech qachon shartnoma bo'lmagan.
+  Voyager `VY`: yetkazilgan **2.71e-5** ≤ `tol = 1e-4` ✓; `tol·span = 5.36e-9` ✗ (1.9e4× farq).
+- **Konstanta:** `max(|δlo|,|δhi|)` teorema emas; to'g'risi `|δlo| + |δ(hi−lo)|` — korpusda
+  **10377** blokda (50%) kam ko'rsatadi,
+  maksimal **2.72×**. Eski chegara o'lchovda hech qachon buzilmagan
+  (`delivered/old ≤ 1.0000000001`) — tasodifan omon qolgan.
+
+Yangi kontrakt: `flat.stated_bound` (aniq ifoda) va **absolyut** `bound_reachable`. Haqiqiy
+chegaralar — 16-bit shift (8673 blok) va katta ofsetli sarlavha haddi
+(1006 birlik) — ikkalasi ham **jimgina emas**, `stated_bound` da.
+Batafsil: `docs/HEADER_PRECISION.md`.
 
 ### 4.3 "Qatlamlar qo'shilmaydi, shuning uchun allokator yutqazdi" — **URG'U O'ZGARDI**
 Qo'shilmaslik o'lchandi (κ = 1.13) va u **19% qoldiqni** tushuntiradi. Asosiy sabab —
@@ -135,7 +146,7 @@ shoxlari; ular xato shartnomasi emas, shuning uchun hozircha ochiq qoldirilgan.
 | "Bit qonuni — 261 qatorga fit" | Yo'q: konstantalar formatdan (6 bit pol, 128-bit sarlavha) chiqadi, model yopiq; qoldiq 0.0007 bit. Fit bo'lmagan yagona da'vo (flat) **rad etildi**. |
 | "Yangiligi kam — zfp/SZ3/KIVI bor" | Qabul: 10/16 KNOWN. Hissa — **o'lchov, chegara va rad etishlar**, ixtiro emas. |
 | "Break-even ro'yxat narxida" | Elastikliklar bir qatorda qayta narxlash imkonini beradi; bar **masshtabsiz**, ya'ni faqat narx darajasi muhim. |
-| "float32 sarlavha tufayli chegarangiz chegara emas" | Endi **ha**: `tol·span + header_slack`, testlangan. Bo'shliq PROOF GAP sifatida yozilgan, yechim — Gappa. |
+| "float32 sarlavha tufayli chegarangiz chegara emas" | **Qisman ha.** WP-9 aniqladi: bizning *bayonot* ikki marta xato edi (birliklar va konstanta), kodek esa `stated_bound` ni bajaradi. 16-bit shift va katta ofset — haqiqiy chegaralar, ikkalasi ham e'lon qilingan. Float32 semantikasi bo'yicha mashina isboti hali yo'q. |
 
 ## 7. Ochiq masalalar (har biri qanday yopiladi)
 
@@ -145,7 +156,8 @@ shoxlari; ular xato shartnomasi emas, shuning uchun hozircha ochiq qoldirilgan.
 3. **Sarlavhani f64 ga o'tkazish:** `lo` ni f64 qilish (+4 B/blok) WP-2 ning flat qatorlarini
    o'zgartiradi — qonun konstantasi 80 → 112 bo'ladimi?
 4. **Taper isbotini to'liq oilaga yoyish:** hozir `k ∈ 1..32`, `m ∈ {2,3,7,15,31}`.
-5. **Gappa bilan float32 hadini yopish** (PROOF GAP).
+5. **Gappa bilan float32 hadini yopish** (PROOF GAP) — endi ifoda aniq (`docs/HEADER_PRECISION.md`),
+   faqat float32 semantikasi bo'yicha mashina isboti qoldi.
 6. **zfp/SZ3 bilan teng *qator* xatosida taqqoslash** — metrika teskariligi kodeklar orasida
    ko'rinadimi?
 7. **Qisqa kanallar:** tuzatishdan keyin container nisbati ular uchun ham saqlanadimi?

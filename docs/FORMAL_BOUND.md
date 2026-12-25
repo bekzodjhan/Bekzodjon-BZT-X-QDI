@@ -61,10 +61,19 @@ ekanini ishlatamiz. ∎ *(To'liq oila uchun `k, m` chekli to'plamda tekshirilgan
 `|x − x̂| ≤ span/(2n) + header_slack`. Ikkinchi had **float32 sarlavhadan**: `lo, hi` `f4` da
 saqlanadi, ya'ni `header_slack ≤ 2^-24·max(|lo|,|hi|)`.
 
-**PROOF GAP.** `header_slack` hadi **mashinada tekshirilmagan**: u float32 xossasi, Z3 modeli esa
-haqiqiy arifmetika. Uni analitik baholadim (`2^-24·|v|`), lekin float32 semantikasi bo'yicha
-formal isbot yo'q. Ikkinchi bo'shliq: float64 da `(x−lo)/span·n` hisoblash qo'shimcha `O(2^-53)`
-nisbiy xato beradi — bu `tol ≥ 1e-12` uchun ahamiyatsiz, lekin isbotsiz.
+**PROOF GAP (WP-9 da tuzatildi).** Bu bo'limning dastlabki varianti ikki narsani noto'g'ri
+aytgan edi; ikkalasi ham `docs/HEADER_PRECISION.md` da o'lchandi va tuzatildi:
+
+1. **Birliklar.** `encode_channel(tol)` — **absolyut** (`bits = log2(span/tol)`); "va'da"
+   sifatida `tol·span` (nisbiy) ko'rsatilgan edi. Voyager `VY` blokida farq **1.9e4×**, va
+   shu sababli blok "5000× buzilgan" ko'rinadi — aslida u `tol = 1e-4` ni bajaradi.
+2. **Konstanta.** Header haddi `|δlo| + |δ(hi−lo)|`, `max(|δlo|,|δhi|)` emas. Eski ifoda
+   teorema emas: qarama-qarshi yumaloqlashda **3× gacha** kam ko'rsatadi (korpusda 50% blok,
+   maks. 2.72×), garchi o'lchovda hech qachon buzilmagan bo'lsa ham.
+
+`stated_bound` endi aniq chegarani qaytaradi; `bound_reachable` **absolyut** `tol` bo'yicha
+javob beradi. Float32 semantikasi bo'yicha formal (mashinada) isbot hali yo'q — bu ochiq qoladi
+(`SYNTHESIS` §7.5), lekin endi *noto'g'ri* chegara emas, balki *isbotsiz to'g'ri* chegara.
 
 ## 4. Kod
 
@@ -100,7 +109,8 @@ Uchinchi qator — repo ichidagi haqiqiy ma'lumot; `bound_reachable(...) = False
 
 ## 7. Cheklovlar — qayerda tugaydi
 
-1. **`header_slack` isbotsiz** (PROOF GAP) — faqat analitik baho va o'lchov.
+1. **`header_slack` isbotsiz** (PROOF GAP) — endi aniq ifoda + korpus sanoqi, lekin float32
+   semantikasi bo'yicha mashina isboti yo'q.
 2. **Teorema 2 chekli `k, m` to'plamida** tekshirilgan, umumiy holda emas.
 3. **NaN/inf** kirmaydi: `encode_channel` ularni rad etadi (`test_flat_refuses_non_finite_values`).
 4. **`clip < 1`** rejimida chegara faqat `clip` ulushi uchun — u boshqa da'vo.

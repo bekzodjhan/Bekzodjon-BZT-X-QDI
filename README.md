@@ -33,6 +33,7 @@ each work package has its own report in `docs/`.
 | rounding bound `|x−x̂| ≤ span/(2n)` | Z3, `PROOF OK`, CI | proved |
 | `flat`'s promise is `tol·span + header_slack`, not `tol·span` | real block: promised 5.4e-9, delivered 2.7e-5 | corrected |
 | two-sided bit allocation: the plan is flat (5 %), the budget is not | 132 bits, 3 plans measured; uniform 120 bits costs 3.5× | measured |
+| the float32 header bound was not a theorem (`max(|dlo|,|dhi|)` understates 3x) | 10 377 of 20 859 blocks, up to 2.72x | corrected, and it never failed on the corpus |
 
 **Refused, in writing:** the exact allocator beat the heuristics on the model and lost to them in
 measurement (4.4 %), because the plan differences are smaller than the model's own error; a closed-form law for `flat` (it is a definition, not a law); the naive
