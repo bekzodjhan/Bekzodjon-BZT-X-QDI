@@ -1,0 +1,78 @@
+{
+  "block": 64,
+  "tolerances": [
+    0.01,
+    0.001,
+    0.0001
+  ],
+  "blocks": 20859,
+  "objects": {
+    "GOES16": {
+      "blocks": 414,
+      "exact_exceeds_old": 330,
+      "absolute_violations": 167,
+      "relative_violations": 107,
+      "capped": 179
+    },
+    "ISS": {
+      "blocks": 2430,
+      "exact_exceeds_old": 1888,
+      "absolute_violations": 1122,
+      "relative_violations": 8,
+      "capped": 1365
+    },
+    "Moon": {
+      "blocks": 432,
+      "exact_exceeds_old": 365,
+      "absolute_violations": 216,
+      "relative_violations": 202,
+      "capped": 216
+    },
+    "Parker": {
+      "blocks": 810,
+      "exact_exceeds_old": 741,
+      "absolute_violations": 406,
+      "relative_violations": 37,
+      "capped": 413
+    },
+    "Voyager1": {
+      "blocks": 414,
+      "exact_exceeds_old": 414,
+      "absolute_violations": 207,
+      "relative_violations": 207,
+      "capped": 207
+    },
+    "OMNI2": {
+      "blocks": 16359,
+      "exact_exceeds_old": 6639,
+      "absolute_violations": 2996,
+      "relative_violations": 0,
+      "capped": 6293
+    }
+  },
+  "exact_exceeds_old": 10377,
+  "max_exact_over_old": 2.7222286271686618,
+  "max_delivered_over_old": 1.0000000000776055,
+  "max_delivered_over_stated": 1.0000000000776055,
+  "absolute_violations": 5114,
+  "relative_violations": 561,
+  "capped_at_max_bits": 8673,
+  "max_header_term": 1005.891658782959,
+  "max_span_term": 1672.9064483642578,
+  "relative_extra_bits_per_value": {
+    "0.01": 0.132142768737778,
+    "0.001": 0.1508226012246193,
+    "0.0001": 0.21610412639547416
+  },
+  "worst_block": {
+    "object": "OMNI2",
+    "channel": "V_sw",
+    "offset": 30080,
+    "tol": 0.001,
+    "span": 48.0,
+    "lo": 329.0,
+    "delivered": 0.00036621652554913453,
+    "stated": 0.0003662165255207141,
+    "ratio": 1.0000000000776055
+  }
+}

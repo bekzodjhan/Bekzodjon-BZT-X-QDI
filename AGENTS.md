@@ -344,3 +344,19 @@ regenerated from `results/` is a bug.
 - The cost sign convention is load-bearing: `cost = kl[5] - kl[6]` (damage of lowering). A flipped
   sign silently turns water-filling into anti-water-filling and made an early run report an
   eight-fold win that did not exist.
+
+## the flat header contract (WP-9, v0.14)
+
+- `flat.encode_channel(x, tol)` takes an **absolute** tolerance (`bits = log2(span/tol)`); the
+  contract is `flat.stated_bound(lo, hi, tol)`, not `tol` and never `tol*span`. The old `tol*span`
+  phrasing in the docs was a unit error: on Voyager VY it is 1.9e4x stricter than the encoder ever
+  promised. `relative_bound`/`relative_bits` state what a relative contract would cost.
+- `stated_bound` = `|dlo| + |d(hi-lo)| + 0.5(span + |d(hi-lo)|)/(2**bits - 1)`. Do not "simplify"
+  it back to `max(|dlo|, |dhi|)`: opposite-sign rounding then understates by up to 3x (measured on
+  10 377 of 20 859 corpus blocks, up to 2.72x). `test_opposite_sign_rounding_breaks_the_old_bound`
+  pins the counter-example.
+- `bound_reachable` answers the absolute question (`stated_bound <= tol`). The two real limits are
+  the 16-bit cap (8 673 blocks) and the header term on large-offset channels (up to 1006 counts);
+  both are reported by `stated_bound` instead of being hidden.
+- `twolayer` and the indexed format store `lo`/`hi` as float64, so their header term is zero.
+  `experiments/header/` re-runs the census (~90 s).

@@ -49,18 +49,27 @@ def test_codec_meets_the_stated_bound_on_every_block() -> None:
     assert checked > 100
 
 
-def test_naive_bound_fails_on_a_real_block() -> None:
-    """Voyager-1 VY at 1e-4: span 5.36e-5, offset -16.4, so `tol*span` is 5000x too optimistic."""
+def test_the_relative_promise_was_the_wrong_one() -> None:
+    """Voyager-1 VY at 1e-4: span 5.36e-5, offset -16.4.
+
+    The encoder's tolerance is absolute (`bits = log2(span/tol)`), so this block gets one bit and
+    delivers 2.7e-5, which is under `tol = 1e-4`. The earlier revision compared it against
+    `tol*span = 5.4e-9` -- a relative promise the encoder never made -- and called the result a
+    proof gap. Both facts stay pinned here so the correction cannot be quietly undone.
+    """
     x = np.asarray(objects()["Voyager1"]["VY"], dtype=float)
     x = x[np.isfinite(x)]
     blk = x[1408:1472]
     lo, hi = float(blk.min()), float(blk.max())
     rec = flat.decode_channel(flat.encode_channel(blk, 1e-4, block=64))
-    naive = 1e-4 * (hi - lo)
+    relative = 1e-4 * (hi - lo)
     worst = float(np.max(np.abs(rec - blk)))
-    assert worst > naive, (worst, naive)
+    assert worst > relative, (worst, relative)                 # the relative promise fails
+    assert worst <= 1e-4                                       # the absolute one holds
     assert worst <= flat.stated_bound(lo, hi, 1e-4) * 1.0000001
-    assert flat.bound_reachable(lo, hi, 1e-4) is False
+    assert flat.bound_reachable(lo, hi, 1e-4) is True
+    assert flat.bits_for(hi - lo, 1e-4) == 1
+    assert flat.relative_bits(1e-4) == 14                      # what the relative promise needs
 
 
 def test_header_slack_is_what_the_header_costs() -> None:

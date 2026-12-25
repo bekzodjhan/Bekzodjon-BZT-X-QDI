@@ -15,13 +15,21 @@ therefore per value: |x - x_hat| <= tolerance wherever the block is not constant
 
 Cost: 10 header bytes per block plus `bits` per value.
 
-The bound is `tol * span + header_slack(lo, hi)`, not `tol * span`. The header stores `lo` and
-`hi` as float32, so a block with a large offset and a small span (Voyager-1 telemetry at 1e-4,
-say) cannot honour `tol * span` at any bit width: the float32 spacing at `lo` is already wider
-than the budget. `stated_bound()` returns the number that actually holds; `bound_reachable()`
-answers whether the requested tolerance is achievable for a block. Z3 checks the real-arithmetic
-half in `proofs/round_bound.py`; the float32 term is the standard relative bound, hand-analysed
-in `docs/FORMAL_BOUND.md`.
+`tol` is **absolute**, and the contract is
+
+    |x - x_hat|  <=  |dlo| + |d(hi-lo)| + (span + |d(hi-lo)|) / (2 * (2**bits - 1))
+
+where `dlo = fl32(lo) - lo` and `d(hi-lo) = (fl32(hi) - hi) - dlo` are the header's rounding
+errors. The first two terms are the header, the last is half a quantiser step; `bits` is capped
+at `MAX_BITS`, so a block whose span needs more than 16 bits cannot honour `tol` at all and
+`stated_bound` says so instead of pretending. `stated_bound()` returns this number,
+`bound_reachable()` answers whether it fits under `tol`.
+
+Earlier revisions promised `tol * span + header_slack`. That is a *relative* contract, and it is
+not what the encoder implements (`bits = log2(span / tol)`): on blocks with a large offset and a
+small span the two differ by four orders of magnitude. The relative helpers (`relative_bound`,
+`relative_bits`) state what the relative contract would cost; `docs/HEADER_PRECISION.md` has the
+census of both. Z3 checks the real-arithmetic half in `proofs/round_bound.py`.
 """
 from __future__ import annotations
 
@@ -36,23 +44,54 @@ HEADER = np.dtype([("lo", "<f4"), ("hi", "<f4"), ("bits", "u1"), ("count", "u1")
 
 
 def header_slack(lo: float, hi: float) -> float:
-    """Worst error the float32 header itself injects into the decoded block."""
+    """Worst error the float32 header itself injects into either endpoint."""
     return max(abs(float(np.float32(lo)) - lo), abs(float(np.float32(hi)) - hi))
 
 
+def header_terms(lo: float, hi: float) -> tuple[float, float]:
+    """`(|dlo|, |d(hi-lo)|)`: how float32 rounding moves the block's origin and its span."""
+    dlo = float(np.float32(lo)) - float(lo)
+    dspan = (float(np.float32(hi)) - float(hi)) - dlo
+    return abs(dlo), abs(dspan)
+
+
+def bits_for(span: float, tol: float) -> int:
+    """The bit width the encoder will use for this span at this absolute tolerance."""
+    if span <= 0.0:
+        return 0
+    return int(min(MAX_BITS, max(1, np.ceil(np.log2(span / tol)))))
+
+
 def stated_bound(lo: float, hi: float, tol: float) -> float:
-    """The bound a stream can actually promise for a block: half a step plus the header term."""
-    span = float(hi) - float(lo)
-    if span <= 0:
-        return header_slack(lo, hi)
-    bits = int(min(MAX_BITS, max(1, np.ceil(np.log2(span / tol)))))
-    return 0.5 * span / (2 ** bits - 1) + header_slack(lo, hi)
+    """The bound a stream can actually promise for a block: header terms plus half a step.
+
+    The header contributes `|dlo| + |d(hi-lo)|`, not `max(|dlo|, |dhi|)`: when the two endpoints
+    round in opposite directions the decoded value can pick up both errors at once, and the
+    smaller expression understates the provable bound by up to 3x (`docs/HEADER_PRECISION.md`).
+    """
+    lo, hi = float(lo), float(hi)
+    span = hi - lo
+    dlo, dspan = header_terms(lo, hi)
+    if span <= 0.0:
+        return dlo + dspan
+    levels = float(2 ** bits_for(span, tol) - 1)
+    return dlo + dspan + 0.5 * (span + dspan) / levels
 
 
 def bound_reachable(lo: float, hi: float, tol: float) -> bool:
-    """True when the float32 header still leaves room for the requested tolerance."""
+    """True when the stated bound fits under the requested *absolute* tolerance."""
+    return stated_bound(lo, hi, tol) <= tol
+
+
+def relative_bound(lo: float, hi: float, rel: float) -> float:
+    """What a *relative* contract (`rel * span`) would promise, header included."""
     span = float(hi) - float(lo)
-    return span <= 0 or 2.0 * header_slack(lo, hi) <= tol * span
+    return rel * span + header_slack(lo, hi)
+
+
+def relative_bits(rel: float) -> int:
+    """Bit width a relative contract needs: `step/2 <= rel*span` -> `bits >= log2(1/rel)`."""
+    return int(min(MAX_BITS, max(1, np.ceil(np.log2(1.0 / rel)))))
 
 
 def _bit_matrix(codes: np.ndarray, bits: int) -> np.ndarray:
