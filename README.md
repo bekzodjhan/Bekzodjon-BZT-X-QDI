@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — a measurement-first engineering programme for
 numerical formats, compression, AI memory and verification.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.20.1** · [o'zbekcha](README.uz.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.21.0** · [o'zbekcha](README.uz.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 18 March 2012
@@ -14,6 +14,28 @@ and testable. The rule here is simple: **a claim without a measurement is a hypo
 is labelled as one.**
 
 ---
+
+## The span rule: necessary, not sufficient (v0.21)
+
+The rule from WP-14b — an integer-bit allocation can only move if the log2 span of its weights
+exceeds ~1 bit — was tested as a predictor on four targets of the same model.
+
+| target | weight | span (bits) | bit counts | loss: uniform -> allocated | gain | top-1 |
+|---|---|---|---|---|---|---|
+| **row** (WP-13) | `d^2/(2p)` | **13.16** | many | — | **KL 99x** | — |
+| keys | `sum Var_p(q_.c)` | 3.96 | 3 | 3.157929 -> 3.158071 | **-0.000142** | 1.0000 -> 1.0000 |
+| values | `(sum p v)^2` | 7.65 | 5 | 3.158077 -> 3.158003 | +0.000074 | 1.0000 -> 0.9980 |
+| `c_fc` | `||column||` | 2.38 | 3 | 3.157986 -> 3.157985 | +0.000002 | 1.0000 -> 1.0000 |
+
+Span is **necessary**: the channel weights of WP-14b span 0.68 bits and the allocation is provably a
+no-op; here every target spans more than a bit and every allocation moves. Span is **not
+sufficient**: the key allocation has 3.96 bits of room and still loses, because `Var_p(q)` is the
+KL sensitivity, not the loss sensitivity — the loss goes through the whole downstream Jacobian. The
+value allocation gains +0.000074 on the loss and loses
+0.0020 on top-1; both numbers are
+reported. At 8-bit relative storage the model is already lossless to five digits, so there is almost
+no room left at this budget — the row-level KL of WP-13 is where the difference actually lives.
+Full account: [docs/SPAN_RULE.md](docs/SPAN_RULE.md).
 
 ## The span rule: where an allocation can help at all (v0.20.1)
 
@@ -202,7 +224,7 @@ bound (false on Voyager-1 data); "layers do not add up, so the allocator failed"
 cause, non-additivity is 19 % of it); and eight novelty claims that belong to zfp, SZ3, posit,
 KIVI, KVQuant, LLM.int8(), Pinsker and Gappa — see [docs/PRIOR_ART.md](docs/PRIOR_ART.md).
 
-**Quality:** 262 tests (258 pass, 4 skip), 86 % line coverage of `bztqdi/`, no randomness in the
+**Quality:** 268 tests (264 pass, 4 skip), 86 % line coverage of `bztqdi/`, no randomness in the
 package, `python3 -m proofs.round_bound` prints `PROOF OK`, and the synthesis is checked against
 the JSON it quotes (`experiments/synthesis/tests/test_consistency.py`).
 

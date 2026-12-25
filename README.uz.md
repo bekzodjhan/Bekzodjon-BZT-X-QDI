@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — sonli formatlar, siqish, AI xotirasi va
 verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.20.1** · [english](README.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.21.0** · [english](README.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 2012-yil 18-mart
@@ -11,6 +11,25 @@ verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 Bu repo o'sha gap tufayli bor. Yarim tugatib qo'yilgan yo'nalish — **ehtimollik 1 ga yaqin
 saqlanganda aslida nima bo'ladi** — endi tugatilgan, o'lchangan va test bilan qo'riqlangan.
 Qoida bitta: **o'lchovsiz da'vo — gipoteza, va u gipoteza deb yoziladi.**
+
+## Span qoidasi: zarur, lekin yetarli emas (v0.21)
+
+WP-14b qoidasi — butun-son bit taqsimoti faqat og'irliklar `log₂` oralig'i ~1 bitdan katta bo'lsa
+harakat qiladi — to'rtta nishonda bashoratchi sifatida sinaldi.
+
+| nishon | og'irlik | oraliq (bit) | bit qiymatlari | loss: uniform → taqsimlangan | foyda | top-1 |
+|---|---|---|---|---|---|---|
+| **qator** (WP-13) | `d²/(2p)` | **13.16** | ko'p | — | **KL 99×** | — |
+| kalitlar | `Σ Var_p(q_.c)` | 3.96 | 3 | 3.157929 → 3.158071 | **-0.000142** | 1.0000 → 1.0000 |
+| qiymatlar | `(Σ p·v)²` | 7.65 | 5 | 3.158077 → 3.158003 | +0.000074 | 1.0000 → 0.9980 |
+| `c_fc` | `‖ustun‖₂` | 2.38 | 3 | 3.157986 → 3.157985 | +0.000002 | 1.0000 → 1.0000 |
+
+**Oraliq — zarur:** kanalda 0.68 bit edi va taqsimot isbotlanadigan no-op bo'ldi; bu yerda hammasi
+>1 bit va hammasi harakat qiladi. **Oraliq — yetarli emas:** kalitlarda 3.96 bit joy bor, lekin
+taqsimot yutqazadi, chunki `Var_p(q)` — KL sezgirligi, loss sezgirligi emas. Qiymatlarda loss
+yaxshilanadi, top-1 esa tushadi — ikkalasi ham yozildi. 8-bitli nisbiy saqlashda model allaqachon
+besh xonagacha lossless, shuning uchun bu byudjetda bo'sh joy deyarli qolmagan.
+To'liq hisobot: [docs/SPAN_RULE.md](docs/SPAN_RULE.md).
 
 ## Span qoidasi: taqsimot qayerda umuman yordam bera oladi (v0.20.1)
 

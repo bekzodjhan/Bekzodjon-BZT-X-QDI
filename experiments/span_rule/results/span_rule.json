@@ -1,0 +1,46 @@
+{
+  "tokens": 512,
+  "calib": 256,
+  "budget": 8,
+  "baseline_loss": 3.1580128718789324,
+  "targets": {
+    "keys": {
+      "weight_span_bits": 3.959671589230425,
+      "unique_bit_counts": 3,
+      "loss_uniform": 3.1579291563952916,
+      "loss_allocated": 3.1580707879560714,
+      "top1_uniform": 1.0,
+      "top1_allocated": 1.0,
+      "gain": -0.0001416315607798424,
+      "predicted_no_op": false,
+      "actually_no_op": false
+    },
+    "values": {
+      "weight_span_bits": 7.6473240453897695,
+      "unique_bit_counts": 5,
+      "loss_uniform": 3.1580769562466675,
+      "loss_allocated": 3.1580030830466392,
+      "top1_uniform": 1.0,
+      "top1_allocated": 0.998046875,
+      "gain": 7.38732000282738e-05,
+      "predicted_no_op": false,
+      "actually_no_op": false
+    },
+    "c_fc": {
+      "weight_span_bits": 2.3848389379980124,
+      "unique_bit_counts": 3,
+      "loss_uniform": 3.1579863525368994,
+      "loss_allocated": 3.157984531805693,
+      "top1_uniform": 1.0,
+      "top1_allocated": 1.0,
+      "gain": 1.8207312062479275e-06,
+      "predicted_no_op": false,
+      "actually_no_op": false
+    }
+  },
+  "row_target": {
+    "weight_span_bits_p50": 13.164829133744743,
+    "weight_span_bits_p10": 6.865631724783978,
+    "note": "row weights span 13 bits; the WP-13 allocation measured a 99x KL gain there"
+  }
+}

@@ -60,6 +60,7 @@
 | 12 | Bekzodjon chegarasi: `KL = Σδ²/(2p)` | `kv_bound/results/kv_bound.json` | `test_kv_bound` (7) | **isbotlandi + o'lchandi** | yetakchi had klassik χ²; bit hisobi teng emas |
 | 13 | bitlar chegaradan: dum oladi, bosh emas | `bound_alloc/results/bound_alloc.json` | `test_bound_alloc` (9) | **o'lchandi** | KIVI/KVQuant prior art; chegaraning absolyut qiymati bo'sh |
 | 14 | yopiq sikl: nisbiy saqlash 8 bitda 33×; span qoidasi | `closed_loop/results/{closed_loop,spans}.json` | `test_closed_loop` (7) | **o'lchandi** | kanal taqsimoti no-op (0.68 bit oraliq) |
+| 15 | span qoidasi bashoratchi sifatida | `span_rule/results/span_rule.json` | `test_span_rule` (6) | **qisman tasdiqlandi** | zarur, yetarli emas: kalitlarda joy bor, foyda yo'q |
 
 ## 3. Da'volar bir-biriga qanday tayanadi
 
@@ -170,6 +171,14 @@ vs `1.7e-04`) va **0** top-1 almashinuvi. Kanal darajasidagi taqsimot esa
 **no-op**: og'irliklar oraliq `0.68` bit → bitta bit qiymati;
 qatorda esa `13.2` bit → 99× foyda. **Span qoidasi:** taqsimot faqat
 og'irlik oraliq ~1 bitdan katta bo'lsa ishlaydi. Batafsil: `docs/CLOSED_LOOP.md`.
+
+### 4.2g Span qoidasi — **ZARUR, YETARLI EMAS**
+To'rt nishon: qator `13.2` bit oraliq → KL 99×; kalitlar
+`3.96` bit → loss `-1.4e-04` (**yutqazdi**);
+qiymatlar `7.65` bit → loss `+7.4e-05`,
+top-1 `0.9980`; `c_fc` `2.38` bit →
+`+1.8e-06`. Oraliq harakatni ochadi, foydani **kafolatlamaydi**.
+Batafsil: `docs/SPAN_RULE.md`.
 
 ### 4.3 "Qatlamlar qo'shilmaydi, shuning uchun allokator yutqazdi" — **URG'U O'ZGARDI**
 Qo'shilmaslik o'lchandi (κ = 1.13) va u **19% qoldiqni** tushuntiradi. Asosiy sabab —
