@@ -360,3 +360,18 @@ regenerated from `results/` is a bug.
   both are reported by `stated_bound` instead of being hidden.
 - `twolayer` and the indexed format store `lo`/`hi` as float64, so their header term is zero.
   `experiments/header/` re-runs the census (~90 s).
+
+## formats: posit reference and BZT-D (v0.15)
+
+- The vendored posit reference had four defects, all fixed and pinned: negatives were encoded by
+  shifting the sign into the payload (every negative round-tripped positive), code 0 decoded as
+  4.7e-38, the encoder refused the extremes the decoder accepts (`encode(decode(c))` must be `c`),
+  and the decoder rounded through float64, which capped every format at 53 bits.
+  `posit_decode_exact` returns a `Fraction`; use it for any 64-bit comparison.
+- `bztd_encode/decode` is **BZT-D**: `f` in [0,1] is stored as `+d` for `f <= 1/2` and `-d` for
+  `f > 1/2`, `d = min(f, 1-f)`, with the sign bit carrying the hull side. `f = 1` maps to `-minpos`
+  because a posit has one zero. Never compare formats on `u_bits` alone: it is symmetric in
+  `f` and `1-f`, so a decoder that loses the side scores perfectly. `experiments/head_to_head/`
+  reports `value_err` and `side_flip` next to it.
+- On float64 inputs a 64-bit comparison is vacuous (the input is the answer); `rational_probe`
+  in the same experiment separates 53-bit from 62-bit formats with exact rationals.
