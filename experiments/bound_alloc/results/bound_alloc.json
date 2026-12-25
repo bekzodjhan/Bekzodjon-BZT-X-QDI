@@ -1,0 +1,68 @@
+{
+  "tokens": 512,
+  "stride": 8,
+  "rows": 9216,
+  "cols": 512,
+  "allocations": {
+    "uniform 8": {
+      "mean_bits": 8.0,
+      "kl_mean": 0.5458613390915393,
+      "kl_p99": 2.462239937029638,
+      "frac_inf": 0.0,
+      "pred_mean": 3.487244728618016e+101,
+      "bits_at_max_p": 8.0,
+      "bits_at_tail": 8.0
+    },
+    "uniform 16": {
+      "mean_bits": 16.0,
+      "kl_mean": 0.00036288547904765313,
+      "kl_p99": 0.0025420264804978067,
+      "frac_inf": 0.0,
+      "pred_mean": 5.321113172329736e+96,
+      "bits_at_max_p": 16.0,
+      "bits_at_tail": 16.0
+    },
+    "head protect": {
+      "mean_bits": 8.078125,
+      "kl_mean": 0.5454664380495906,
+      "kl_p99": 2.4623024945599514,
+      "frac_inf": 0.0,
+      "pred_mean": 3.487244728618016e+101,
+      "bits_at_max_p": 16.0,
+      "bits_at_tail": 8.125
+    },
+    "bound @ 8": {
+      "mean_bits": 8.0,
+      "kl_mean": 0.00552204978344719,
+      "kl_p99": 0.03327384143822766,
+      "frac_inf": 0.0,
+      "pred_mean": 8.513781075727578e+97,
+      "bits_at_max_p": 5.467013888888889,
+      "bits_at_tail": 13.136827256944445
+    },
+    "bound @ 12": {
+      "mean_bits": 12.0,
+      "kl_mean": 5.370182041513252e-06,
+      "kl_p99": 3.970325110675907e-05,
+      "frac_inf": 0.0,
+      "pred_mean": 5.196399582353258e+93,
+      "bits_at_max_p": 15.265190972222221,
+      "bits_at_tail": 20.18532986111111
+    }
+  },
+  "order_by_kl": [
+    "bound @ 12",
+    "uniform 16",
+    "bound @ 8",
+    "head protect",
+    "uniform 8"
+  ],
+  "order_by_pred": [
+    "bound @ 12",
+    "uniform 16",
+    "bound @ 8",
+    "uniform 8",
+    "head protect"
+  ],
+  "order_agrees": false
+}

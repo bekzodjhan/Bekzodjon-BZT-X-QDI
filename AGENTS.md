@@ -406,3 +406,15 @@ regenerated from `results/` is a bug.
 - `experiments/kv_bound/` reuses the GPT-2 attention pipeline from `kv_squeeze`; the test reads
   `results/kv_bound.json` only. A row store spends bits per probability, a key store per key value:
   say so when comparing.
+
+## bound-driven bit allocation (v0.19)
+
+- `bztqdi/bound_alloc.py`: `c_i = d^2/(2p)`, water filling `b_i = 1/2 log2 c_i + const`. Bits go to
+  the *tail*, not the head: an `amax` scale (protect the largest) buys nothing on KL. Do not
+  "fix" the rule to protect large values.
+- `round_trip_row` applies one `floor` (1e-12) to every store: a positive mass stored as zero makes
+  the KL infinite and infinities cannot be ranked. Keep the floor identical across allocations.
+- `kl_categorical` returns `+inf` when a positive mass is stored as zero; do not silently drop
+  non-finite terms, that is how a KL turns negative.
+- Mixed-precision KV is prior art (KIVI, KVQuant). The claim is the allocation rule and its
+  measurement, never the idea of spending bits unevenly.
