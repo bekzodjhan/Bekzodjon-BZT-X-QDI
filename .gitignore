@@ -11,3 +11,4 @@ data/gpt2/
 # runtime logs
 nohup.out
 *.log
+.deps/

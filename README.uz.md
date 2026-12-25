@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — sonli formatlar, siqish, AI xotirasi va
 verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.12.0** · [english](README.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.16.0** · [english](README.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 2012-yil 18-mart
@@ -11,6 +11,58 @@ verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 Bu repo o'sha gap tufayli bor. Yarim tugatib qo'yilgan yo'nalish — **ehtimollik 1 ga yaqin
 saqlanganda aslida nima bo'ladi** — endi tugatilgan, o'lchangan va test bilan qo'riqlangan.
 Qoida bitta: **o'lchovsiz da'vo — gipoteza, va u gipoteza deb yoziladi.**
+
+## BZT-D: masofani saqla, keyin o'sha yerda hisobla (v0.16)
+
+1 ga yaqin ehtimollik o'z ma'lumotini `1 - p` da olib yuradi. Qiymat-birinchi har qanday format
+buni saqlash bosqichida yo'qotadi va hech qanday formula uni qaytara olmaydi. BZT-D uni saqlaydi,
+quyidagi arifmetika esa saqlashni ishlatib bo'ladigan qiladi.
+
+**Taqdimot.** `f ∈ [0,1]` uchun:
+
+```
+d = min(f, 1 - f)            side = [f > 1/2]
+f = side ? 1 - d : d         (float64 da aniq: 1 - d — bayroqni almashtirish)
+```
+
+Ostidagi pozitning ishora biti `side` ni olib yuradi — unga alohida bit ketmaydi.
+
+**Teorema (Bernulli KL ning masofa formasi).** `p, q ∈ (0,1)`, `d_p = min(p, 1-p)`:
+
+```
+KL(p ‖ q) = d_p·log(d_p/d_q) + (1 - d_p)·log((1 - d_p)/(1 - d_q))
+```
+
+O'ng tomonda na `p`, na `q` bor. Demak `KL(p‖q) = KL(1-p‖1-q)`, va hisoblash uchun `log(1-d)`
+emas, `log1p(-d)` kerak.
+
+**Qayta yozish jadvali** (`side = 1` — `f = 1 - d`):
+
+| ifoda | qiymat koordinatasida | masofa koordinatasida |
+|---|---|---|
+| `1 - f` | ayirish, katastrofik | `d` — bayroqni almashtirish, aniq |
+| `-log f` | `log(1-d)` yo'qoladi | `-log1p(-d)` |
+| `logit f` | `log(f/(1-f))` → `inf` | `log1p(-d) - log(d)` |
+| `f/(1-f)` | `f/(1-f)` → `inf` | `(1-d)/d` |
+| `f ∪ g` | `f + g - fg` | `1 - d_f·d_g` (ikkalasi ham 1 ga yaqin) |
+| `KL(f‖g)` | `f log(f/g) + (1-f) log((1-f)/(1-g))` | yuqoridagi teorema |
+
+**O'lchov: 32-bit saqlash va 32-bit arifmetika, o'nta struktura** (60 xonali Decimal etaloniga
+nisbatan median xato; qavsda 10 % dan ko'p xato qilgan qatorlar ulushi):
+
+| vazifa | float32 + qiymat formasi | **BZT-D32 + masofa formasi** |
+|---|---|---|
+| KL, `p,q → 1` (`1-2^-k`, k = 16..40) | 1.0e+00 (68%) | **2.5e-06 (0%)** |
+| `-log p`, `p → 1` | 1.0e+00 (64%) | **2.7e-08 (0%)** |
+| `logit p`, `p → 1` | inf (64%) | **2.5e-08 (0%)** |
+| softmax qatori (64), 8×64 KV matritsa, 4096 ketma-ketlik | 5.7e-5 … 1.3e-7 (0 %) | 3.3e-5 … 3.2e-8 (0 %) |
+| o'rta oraliqdagi KL (nazorat) | 6.8e-5 (0 %) | 4.1e-5 (0 %) |
+
+**Halol qism.** `bztd32` saqlash **qiymat-birinchi** formula bilan aynan float32 kabi yomon:
+saqlashning o'zi hech narsa bermaydi, chunki `1-d` ni baribir qiymat sifatida yasash kerak.
+Hissa — **juftlikda**. Va qiymat hali ifodalanadigan oraliqda `logit`/`odds` uchun qiymat-birinchi
+forma 4× gacha aniqroq (bitta log ikkitadan yaxshi) — bu narx haqiqiy va test bilan qulflangan.
+To'liq hisobot: [docs/BZTD_ARITHMETIC.md](docs/BZTD_ARITHMETIC.md).
 
 ---
 
