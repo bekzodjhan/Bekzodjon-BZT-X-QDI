@@ -55,6 +55,7 @@
 | 8 | ikki tomonlama taqsimlash | `allocator/results/allocator.json` | `test_measured` (8) | **o'lchandi** | GPT-2, 1 matn, 3 sath; rejalar orasidagi farq model xatosidan kichik |
 | 7 | yaxlitlash chegarasi | `proofs/round_bound.py` | `test_formal` (6) | **isbotlandi (Z3)** | `header_slack` aniq ifoda, lekin float32 semantikasi bo'yicha mashina isboti yo'q |
 | 9 | sarlavha aniqligi | `header/results/census.json` | `test_census` (9) | **o'lchandi** | float32 semantikasi isbotsiz (PROOF GAP ochiq) |
+| 10 | BZT-D 32/16 bitda chempion | `head_to_head/results/head_to_head.json` | `test_head_to_head` (12) | **o'lchandi** | `[0,1]` domeni; 64-bit faqat aniq ratsionallarda ajraladi |
 
 ## 3. Da'volar bir-biriga qanday tayanadi
 
@@ -101,6 +102,17 @@ Yangi kontrakt: `flat.stated_bound` (aniq ifoda) va **absolyut** `bound_reachabl
 chegaralar — 16-bit shift (8673 blok) va katta ofsetli sarlavha haddi
 (1006 birlik) — ikkalasi ham **jimgina emas**, `stated_bound` da.
 Batafsil: `docs/HEADER_PRECISION.md`.
+
+### 4.2b BZT-D: ishora biti qobiq tomoni uchun — **YANGI, O'LCHANGAN**
+`BZT-R32` chegara yaqinida yutadi, o'rtada posit32 ga yutqazadi (24.0 vs 26.6 bit). Sabab
+strukturaviy emas, **bit taqsimoti**: posit32 ishora bitini `f ≥ 0` uchun behuda sarflaydi.
+`BZT-D` o'sha bitni qobiq tomoniga beradi (`f ≤ 1/2 → +d`, `f > 1/2 → −d`) va magnituda maydonini
+`d` ning to'liq poziti qiladi. Natijada 32 bitda: `u` **29.1** bit
+(posit32 26.6, f32 22.6), eng yomon kanalda
+**25.7** (posit32 14.6), qiymat xatosi
+**8.6e-11** (posit32 8.7e-10). Aniq
+ratsionallarda 64 bitda ham: `u` min **61** bit, f64/posit64 esa
+0 ga qulaydi. Batafsil: `docs/HEAD_TO_HEAD.md`. Chegara: faqat `[0,1]`.
 
 ### 4.3 "Qatlamlar qo'shilmaydi, shuning uchun allokator yutqazdi" — **URG'U O'ZGARDI**
 Qo'shilmaslik o'lchandi (κ = 1.13) va u **19% qoldiqni** tushuntiradi. Asosiy sabab —

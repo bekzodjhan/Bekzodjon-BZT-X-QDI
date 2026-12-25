@@ -31,6 +31,7 @@ accuracy, not speed.
 from __future__ import annotations
 
 import math
+from fractions import Fraction
 
 import numpy as np
 
@@ -101,8 +102,10 @@ def posit_encode(x: float, nbits: int = 32, es: int = 2) -> int:
     Layout: sign | regime | es exponent bits | fraction.
     Regime: k >= 0 -> (k+1) ones then a zero; k < 0 -> |k| zeros then a one.
     """
-    v = float(x)
-    if v != v:
+    # A Fraction input is encoded exactly: rounding it to float64 first would hide every
+    # difference between 53-bit and 62-bit formats, which is the whole point of a 64-bit run.
+    v = x if isinstance(x, Fraction) else float(x)
+    if not isinstance(v, Fraction) and v != v:
         return 1 << (nbits - 1)
     sign = 0
     u = v
@@ -151,22 +154,29 @@ def posit_encode(x: float, nbits: int = 32, es: int = 2) -> int:
         bits += [(scaled >> i) & 1 for i in range(F - 1, -1, -1)]
 
     available = nbits - 1
-    if len(bits) > available:                        # outside the posit range
-        return (sign << (nbits - 1)) | maxpos
-    code = sign << (nbits - 1)
+    if len(bits) > available:
+        # The decoder reads a truncated regime as the extreme value (minpos is 2**-120 for
+        # 32/2, whose regime alone needs 31 of the 31 payload bits). Truncating keeps
+        # encode(decode(c)) == c at the extremes instead of refusing to encode them.
+        bits = bits[:available]
+    code = 0
     for b in bits:
         code = (code << 1) | b
-    return code << (available - len(bits))
+    code <<= (available - len(bits))
+    if sign:
+        # Posit Standard 2022 uses two's complement, not sign-magnitude: the earlier revision
+        # shifted the sign bit into the payload, so every negative value round-tripped positive.
+        code = (-code) & ((1 << nbits) - 1)
+    return code
 
 
-def posit_decode(code: int, nbits: int = 32, es: int = 2) -> float:
-    code &= (1 << nbits) - 1
-    if code == (1 << (nbits - 1)):
-        return float("nan")
-    sign = -1.0 if code >> (nbits - 1) else 1.0
+def _posit_parts(code: int, nbits: int, es: int):
+    """(sign, k, E, fraction bits) for a magnitude code; None for zero and NaR."""
+    if code == 0:
+        return None
     idx = nbits - 2
     if idx < 0:
-        return 0.0
+        return (1, 0, 0, [])
     first = (code >> idx) & 1
     run = 0
     while idx >= 0 and ((code >> idx) & 1) == first:
@@ -180,19 +190,84 @@ def posit_decode(code: int, nbits: int = 32, es: int = 2) -> float:
         if idx >= 0:
             E |= (code >> idx) & 1
         idx -= 1
+    frac = [(code >> i) & 1 for i in range(idx, -1, -1)]
+    return (1, k, E, frac)
+
+
+def posit_decode(code: int, nbits: int = 32, es: int = 2) -> float:
+    code &= (1 << nbits) - 1
+    if code == (1 << (nbits - 1)):
+        return float("nan")
+    if code >> (nbits - 1):                          # two's complement: decode -|code|
+        return -posit_decode((-code) & ((1 << nbits) - 1), nbits, es)
+    parts = _posit_parts(code, nbits, es)
+    if parts is None:
+        return 0.0
+    _, k, E, bits = parts
     frac, scale = 0.0, 0.5
-    while idx >= 0:
-        if (code >> idx) & 1:
-            frac += scale
+    for b in bits:
+        frac += scale * b
         scale *= 0.5
-        idx -= 1
-    return sign * (2.0 ** (k * (1 << es) + E)) * (1.0 + frac)
+    return (2.0 ** (k * (1 << es) + E)) * (1.0 + frac)
+
+
+def posit_decode_exact(code: int, nbits: int = 32, es: int = 2) -> Fraction:
+    """The exact value of a code. `posit_decode` rounds through float64, which caps every
+    format at 53 bits and makes a 64-bit comparison vacuous."""
+    code &= (1 << nbits) - 1
+    if code == (1 << (nbits - 1)):
+        raise ValueError("NaR has no value")
+    if code >> (nbits - 1):
+        return -posit_decode_exact((-code) & ((1 << nbits) - 1), nbits, es)
+    parts = _posit_parts(code, nbits, es)
+    if parts is None:
+        return Fraction(0)
+    _, k, E, bits = parts
+    num, den = 0, 1
+    for b in bits:
+        num = num * 2 + b
+        den *= 2
+    return (Fraction(2) ** (k * (1 << es) + E)) * (1 + Fraction(num, den))
 
 
 def posit_roundtrip(x, nbits: int = 32, es: int = 2) -> np.ndarray:
     arr = np.asarray(x, dtype=np.float64)
     enc = [posit_encode(v, nbits, es) for v in arr]
     return np.array([posit_decode(c, nbits, es) for c in enc], dtype=np.float64)
+
+
+# ----------------------------------------------------------------- BZT-D
+#
+# The signed-distance posit: `f` in [0, 1] is stored as `+d` when `f <= 1/2` and as `-d` when
+# `f > 1/2`, where `d = min(f, 1 - f)`. The sign bit carries the hull side, so no bit is spent on
+# it (posit32 already wastes a sign bit on a non-negative quantity), and the magnitude field is a
+# full posit on the *distance*. That keeps the tapered significand in the middle of the interval
+# and the distance's own magnitude at the edges: the two regimes that used to trade places.
+
+def bztd_encode(x, nbits: int = 32, es: int = 2) -> np.ndarray:
+    a = np.asarray(x, dtype=np.float64)
+    if a.size:
+        if not np.all(np.isfinite(a)):
+            raise ValueError("BZT-D needs finite input")
+        if a.min() < 0.0 or a.max() > 1.0:
+            raise ValueError("BZT-D domain is [0,1]")
+    side = a > 0.5
+    d = np.where(side, 1.0 - a, a)
+    tiny = posit_decode(1, nbits, es)      # posit has one zero: f = 1 needs -tiny, not -0
+    signed = [(-max(v, tiny) if s else v) for v, s in zip(d, side)]
+    return np.array([posit_encode(v, nbits, es) for v in signed], dtype=np.uint64)
+
+
+def bztd_decode(codes, nbits: int = 32, es: int = 2) -> np.ndarray:
+    out = []
+    for c in np.asarray(codes, dtype=np.uint64):
+        v = posit_decode(int(c), nbits, es)
+        out.append(1.0 - abs(v) if v < 0.0 else abs(v))
+    return np.array(out, dtype=np.float64)
+
+
+def bztd_roundtrip(x, nbits: int = 32, es: int = 2) -> np.ndarray:
+    return bztd_decode(bztd_encode(x, nbits, es), nbits, es)
 
 
 def posit16_roundtrip(x) -> np.ndarray:
