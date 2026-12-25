@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — a measurement-first engineering programme for
 numerical formats, compression, AI memory and verification.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.21.0** · [o'zbekcha](README.uz.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.22.0** · [o'zbekcha](README.uz.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 18 March 2012
@@ -14,6 +14,34 @@ and testable. The rule here is simple: **a claim without a measurement is a hypo
 is labelled as one.**
 
 ---
+
+## Low budget: where the currency splits (v0.22)
+
+At 8 bits the model is lossless, so the allocation had nothing to show. Sweeping the budget down:
+
+| bits | store | loss | Δloss | top-1 agree | row-KL |
+|---|---|---|---|---|---|
+| 8 | amax | 3.1588 | +0.0008 | 0.9844 | 6.45e-04 |
+| 8 | rel | 3.1579 | -0.0001 | 1.0000 | 5.05e-06 |
+| 8 | alloc | 3.1581 | +0.0001 | 1.0000 | 4.71e-06 |
+| 6 | amax | 3.1717 | +0.0137 | 0.9453 | 1.12e-02 |
+| 6 | rel | 3.1590 | +0.0010 | 0.9961 | 8.07e-05 |
+| 6 | alloc | 3.1584 | +0.0004 | 0.9961 | 7.62e-05 |
+| 4 | amax | 3.4312 | +0.2732 | 0.7402 | 2.45e-01 |
+| 4 | rel | 3.1558 | -0.0022 | 0.9785 | 1.28e-03 |
+| 4 | alloc | 3.1570 | -0.0011 | 0.9883 | 1.22e-03 |
+
+`amax` (the int8 family) collapses: at 4 bits it adds **+0.2732** to the loss and flips **26 %** of
+top-1 tokens, with a row-KL of 2.45e-1. Relative storage degrades gracefully: at the same 4 bits its
+loss delta is −0.0022 (noise), top-1 0.9785, and its row-KL is **190x** lower than amax's.
+
+The allocation finally pays at the low end: at 4 bits, same average budget, top-1 flips fall from
+**2.15 % to 1.17 %** (1.8x fewer), and at 6 bits the loss delta halves (+0.0004 against +0.0010).
+At 8 bits it lands on top of `rel`, exactly as the 3.96-bit span predicted (WP-15).
+
+Worth recording: at 4 bits `alloc` and `rel` have nearly the same row-KL (1.218e-3 vs 1.281e-3, 5 %)
+while the top-1 flips halve — **KL understates the gain**, and the end metric is what counts.
+Full account: [docs/LOW_BUDGET.md](docs/LOW_BUDGET.md).
 
 ## The span rule: necessary, not sufficient (v0.21)
 
@@ -224,7 +252,7 @@ bound (false on Voyager-1 data); "layers do not add up, so the allocator failed"
 cause, non-additivity is 19 % of it); and eight novelty claims that belong to zfp, SZ3, posit,
 KIVI, KVQuant, LLM.int8(), Pinsker and Gappa — see [docs/PRIOR_ART.md](docs/PRIOR_ART.md).
 
-**Quality:** 268 tests (264 pass, 4 skip), 86 % line coverage of `bztqdi/`, no randomness in the
+**Quality:** 275 tests (271 pass, 4 skip), 86 % line coverage of `bztqdi/`, no randomness in the
 package, `python3 -m proofs.round_bound` prints `PROOF OK`, and the synthesis is checked against
 the JSON it quotes (`experiments/synthesis/tests/test_consistency.py`).
 
