@@ -190,15 +190,19 @@ jobs:
           import numpy as np
           from bztqdi import flat
           from experiments.bzt_ledger.datasets import objects
-          # the naive bound must still fail on the Voyager-1 block, or this check has gone stale
+          # The Voyager-1 block separates the two contracts, or this check has gone stale:
+          # the relative promise (tol*span) fails, the absolute one (tol) holds.
           x = np.asarray(objects()["Voyager1"]["VY"], dtype=float)
           x = x[np.isfinite(x)]
           blk = x[1408:1472]
           lo, hi = float(blk.min()), float(blk.max())
           rec = flat.decode_channel(flat.encode_channel(blk, 1e-4, block=64))
-          assert float(np.max(np.abs(rec - blk))) > 1e-4 * (hi - lo)
-          assert flat.bound_reachable(lo, hi, 1e-4) is False
-          print("Z3 proof ok; the float32 header limit is still real")
+          delivered = float(np.max(np.abs(rec - blk)))
+          assert delivered > 1e-4 * (hi - lo)      # relative contract: fails
+          assert delivered <= 1e-4                 # absolute contract: holds
+          assert flat.bound_reachable(lo, hi, 1e-4) is True
+          assert flat.bits_for(hi - lo, 1e-4) == 1 and flat.relative_bits(1e-4) == 14
+          print("Z3 proof ok; the two contracts are distinguished on a real block")
           PY
       - name: No randomness in the package
         run: |
