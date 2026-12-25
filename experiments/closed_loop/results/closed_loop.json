@@ -1,0 +1,53 @@
+{
+  "tokens": 512,
+  "calib": 256,
+  "baseline_loss": 3.1580128718789324,
+  "stores": {
+    "int8": {
+      "mean_bits": 8.0,
+      "loss": 3.1590106477988953,
+      "loss_delta": 0.0009977759199628622,
+      "top1_agree": 0.994140625,
+      "row_kl_mean": 0.00016970186765251566,
+      "row_kl_p99": 0.0010897700365246632,
+      "bits_at_max_weight": 8.0,
+      "bits_at_min_weight": 8.0
+    },
+    "rel 8": {
+      "mean_bits": 8.0,
+      "loss": 3.1579291563952916,
+      "loss_delta": -8.371548364083381e-05,
+      "top1_agree": 1.0,
+      "row_kl_mean": 5.05298703966382e-06,
+      "row_kl_p99": 4.412123740731046e-05,
+      "bits_at_max_weight": 8.0,
+      "bits_at_min_weight": 8.0
+    },
+    "bound @ 8": {
+      "mean_bits": 8.0,
+      "loss": 3.158000166929418,
+      "loss_delta": -1.2704949514219521e-05,
+      "top1_agree": 0.99609375,
+      "row_kl_mean": 1.0840014584884547e-05,
+      "row_kl_p99": 0.00013324229516357324,
+      "bits_at_max_weight": 12.0,
+      "bits_at_min_weight": 7.0
+    },
+    "bound @ 12": {
+      "mean_bits": 12.0,
+      "loss": 3.1580252104736917,
+      "loss_delta": 1.2338594759242483e-05,
+      "top1_agree": 1.0,
+      "row_kl_mean": 4.1143153610299354e-08,
+      "row_kl_p99": 5.073258133879009e-07,
+      "bits_at_max_weight": 16.0,
+      "bits_at_min_weight": 11.0
+    }
+  },
+  "order_by_loss": [
+    "rel 8",
+    "bound @ 8",
+    "bound @ 12",
+    "int8"
+  ]
+}

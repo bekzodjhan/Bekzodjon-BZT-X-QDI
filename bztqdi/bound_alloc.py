@@ -118,3 +118,11 @@ def round_trip_row(p, bits, floor: float = 1e-12) -> np.ndarray:
     q = np.maximum(q, floor)
     s = q.sum(-1, keepdims=True)
     return q / s
+
+
+def store_relative_signed(x, bits) -> np.ndarray:
+    """Signed relative quantiser: keeps the sign, rounds |x| to `bits` of relative precision."""
+    x = np.asarray(x, dtype=np.float64)
+    sign = np.sign(x)
+    mag = np.abs(x)
+    return sign * store_relative(mag, bits)

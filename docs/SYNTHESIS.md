@@ -59,6 +59,7 @@
 | 11 | masofa arifmetikasi (KL teoremasi) | `bztd_arithmetic/results/arithmetic.json` | `test_arithmetic` (13) | **isbotlandi + o'lchandi** | 32-bit arifmetika; 14 vazifa; bitta logli logit narxni yopadi |
 | 12 | Bekzodjon chegarasi: `KL = Σδ²/(2p)` | `kv_bound/results/kv_bound.json` | `test_kv_bound` (7) | **isbotlandi + o'lchandi** | yetakchi had klassik χ²; bit hisobi teng emas |
 | 13 | bitlar chegaradan: dum oladi, bosh emas | `bound_alloc/results/bound_alloc.json` | `test_bound_alloc` (9) | **o'lchandi** | KIVI/KVQuant prior art; chegaraning absolyut qiymati bo'sh |
+| 14 | yopiq sikl: nisbiy saqlash 8 bitda 33× | `closed_loop/results/closed_loop.json` | `test_closed_loop` (6) | **o'lchandi** | kanal darajasidagi taqsimot **rad etildi** |
 
 ## 3. Da'volar bir-biriga qanday tayanadi
 
@@ -162,6 +163,12 @@ yomonroq KL beradi. Batafsil: `docs/BEKZODJON_BOUND.md`.
 narsa bermaydi**. Bosh element `5.5` bit, dum
 `13.1` bit oladi. 12 bit chegara 16 bit uniform'dan 68× yaxshi.
 Batafsil: `docs/BOUND_ALLOC.md`.
+
+### 4.2f Yopiq sikl — **VALYUTA O'TDI, KANAL TAQSIMOTI RAD ETILDI**
+Bir xil 8 bitda nisbiy saqlash `amax` int8 dan **33×** kam qator-KL (`5.1e-06`
+vs `1.7e-04`) va **0** top-1 almashinuvi. Lekin Fisher bo'yicha kanal
+taqsimoti (`bound @ 8`) uniform nisbiy 8 dan **yutqazdi** (`1.1e-05`) —
+rad etilgan da'vo. Batafsil: `docs/CLOSED_LOOP.md`.
 
 ### 4.3 "Qatlamlar qo'shilmaydi, shuning uchun allokator yutqazdi" — **URG'U O'ZGARDI**
 Qo'shilmaslik o'lchandi (κ = 1.13) va u **19% qoldiqni** tushuntiradi. Asosiy sabab —

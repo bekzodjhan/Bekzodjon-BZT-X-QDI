@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — a measurement-first engineering programme for
 numerical formats, compression, AI memory and verification.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.19.0** · [o'zbekcha](README.uz.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.20.0** · [o'zbekcha](README.uz.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 18 March 2012
@@ -14,6 +14,29 @@ and testable. The rule here is simple: **a claim without a measurement is a hypo
 is labelled as one.**
 
 ---
+
+## Closed loop: the currency survives the model (v0.20)
+
+The rows were measured; a cache stores keys and values. Does the bound's currency reach the logits?
+
+**Yes where it counts.** At the same 8 bits per element, *relative* storage (`rel 8`) gives **33x
+lower row-KL** than the `amax` int8 scale (5.05e-06 vs
+1.70e-04) and **zero** top-1 flips against int8's 0.59 %.
+
+| store | mean bits | loss | Δloss | top-1 agree | row-KL |
+|---|---|---|---|---|---|
+| `int8` (amax/254) | 8.00 | 3.1590 | +0.0010 | 0.9941 | 1.70e-04 |
+| **`rel 8`** | 8.00 | 3.1579 | -0.0001 | **1.0000** | **5.05e-06** |
+| `bound @ 8` (Fisher) | 8.00 | 3.1580 | -0.0000 | 0.9961 | 1.08e-05 |
+| `bound @ 12` (Fisher) | 12.00 | 3.1580 | +0.0000 | **1.0000** | **4.11e-08** |
+
+**No at the channel level, and that is recorded as a refusal.** The Fisher-weighted channel
+allocation at 8 bits (`bound @ 8`) loses to uniform relative 8: row-KL 1.08e-05
+vs 5.05e-06, top-1 0.9961 vs
+1.0000. The row-level allocation of WP-13 wins by 99x because it acts on the
+very object whose KL is measured; a channel-level weight is a different object and this one is not
+the right sensitivity. Calibration is the first 256 tokens, the measurement the whole sequence.
+Full account: [docs/CLOSED_LOOP.md](docs/CLOSED_LOOP.md).
 
 ## Bits by the bound: the tail earns them (v0.19)
 
@@ -159,7 +182,7 @@ bound (false on Voyager-1 data); "layers do not add up, so the allocator failed"
 cause, non-additivity is 19 % of it); and eight novelty claims that belong to zfp, SZ3, posit,
 KIVI, KVQuant, LLM.int8(), Pinsker and Gappa — see [docs/PRIOR_ART.md](docs/PRIOR_ART.md).
 
-**Quality:** 255 tests (251 pass, 4 skip), 86 % line coverage of `bztqdi/`, no randomness in the
+**Quality:** 261 tests (257 pass, 4 skip), 86 % line coverage of `bztqdi/`, no randomness in the
 package, `python3 -m proofs.round_bound` prints `PROOF OK`, and the synthesis is checked against
 the JSON it quotes (`experiments/synthesis/tests/test_consistency.py`).
 

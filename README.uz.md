@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — sonli formatlar, siqish, AI xotirasi va
 verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.19.0** · [english](README.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.20.0** · [english](README.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 2012-yil 18-mart
@@ -11,6 +11,29 @@ verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 Bu repo o'sha gap tufayli bor. Yarim tugatib qo'yilgan yo'nalish — **ehtimollik 1 ga yaqin
 saqlanganda aslida nima bo'ladi** — endi tugatilgan, o'lchangan va test bilan qo'riqlangan.
 Qoida bitta: **o'lchovsiz da'vo — gipoteza, va u gipoteza deb yoziladi.**
+
+## Yopiq sikl: valyuta modeldan o'tadi (v0.20)
+
+Qatorlar o'lchandi; keshda esa kalit/qiymat saqlanadi. Chegara valyutasi logitlargacha yetib boradimi?
+
+**Ha, muhim joyda.** Bir xil 8 bitda *nisbiy* saqlash (`rel 8`) `amax` int8 dan **33× kam qator-KL**
+beradi (5.05e-06 vs 1.70e-04) va **0** top-1 almashinuvi
+(int8: 0.59 %).
+
+| saqlash | bit | loss | Δloss | top-1 | qator-KL |
+|---|---|---|---|---|---|
+| `int8` (amax/254) | 8.00 | 3.1590 | +0.0010 | 0.9941 | 1.70e-04 |
+| **`rel 8`** | 8.00 | 3.1579 | -0.0001 | **1.0000** | **5.05e-06** |
+| `bound @ 8` (Fisher) | 8.00 | 3.1580 | -0.0000 | 0.9961 | 1.08e-05 |
+| `bound @ 12` (Fisher) | 12.00 | 3.1580 | +0.0000 | **1.0000** | **4.11e-08** |
+
+**Yo'q, kanal darajasida — va bu rad etilgan da'vo sifatida yozildi.** Fisher bo'yicha kanal
+taqsimoti 8 bitda uniform nisbiy 8 dan yutqazadi: qator-KL 1.08e-05 vs
+5.05e-06, top-1 0.9961 vs
+1.0000. WP-13 dagi qator darajasidagi taqsimot 99× yutadi, chunki u **aynan
+KL o'lchanadigan obyekt** ustida ishlaydi; kanal og'irligi boshqa obyekt va bu og'irlik to'g'ri
+sezgirlik emas. Kalibrlash — birinchi 256 token, o'lchov — butun ketma-ketlik.
+To'liq hisobot: [docs/CLOSED_LOOP.md](docs/CLOSED_LOOP.md).
 
 ## Chegara bo'yicha bitlar: ularni dum oladi (v0.19)
 
