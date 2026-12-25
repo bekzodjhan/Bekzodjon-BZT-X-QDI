@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — sonli formatlar, siqish, AI xotirasi va
 verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.21.0** · [english](README.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.22.0** · [english](README.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 2012-yil 18-mart
@@ -11,6 +11,34 @@ verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 Bu repo o'sha gap tufayli bor. Yarim tugatib qo'yilgan yo'nalish — **ehtimollik 1 ga yaqin
 saqlanganda aslida nima bo'ladi** — endi tugatilgan, o'lchangan va test bilan qo'riqlangan.
 Qoida bitta: **o'lchovsiz da'vo — gipoteza, va u gipoteza deb yoziladi.**
+
+## Past byudjet: valyuta qayerda ajralib chiqadi (v0.22)
+
+8 bitda model lossless, shuning uchun taqsimotga ko'rinadigan joy yo'q edi. Byudjetni tushirdik:
+
+| bit | saqlash | loss | Δloss | top-1 | qator-KL |
+|---|---|---|---|---|---|
+| 8 | amax | 3.1588 | +0.0008 | 0.9844 | 6.45e-04 |
+| 8 | rel | 3.1579 | -0.0001 | 1.0000 | 5.05e-06 |
+| 8 | alloc | 3.1581 | +0.0001 | 1.0000 | 4.71e-06 |
+| 6 | amax | 3.1717 | +0.0137 | 0.9453 | 1.12e-02 |
+| 6 | rel | 3.1590 | +0.0010 | 0.9961 | 8.07e-05 |
+| 6 | alloc | 3.1584 | +0.0004 | 0.9961 | 7.62e-05 |
+| 4 | amax | 3.4312 | +0.2732 | 0.7402 | 2.45e-01 |
+| 4 | rel | 3.1558 | -0.0022 | 0.9785 | 1.28e-03 |
+| 4 | alloc | 3.1570 | -0.0011 | 0.9883 | 1.22e-03 |
+
+`amax` (int8 oilasi) **yiqiladi**: 4 bitda Δloss **+0.2732**, top-1 **26 %** almashinadi, KL
+`2.45e-1`. Nisbiy saqlash sekin buziladi: bir xil 4 bitda Δloss `−0.0022` (shovqin), top-1 `0.9785`,
+KL `amax` dan **190×** past.
+
+Taqsimot pastda **yutadi**: 4 bitda bir xil o'rtacha byudjetda top-1 almashinuvi **2.15 % → 1.17 %**
+(1.8× kam), 6 bitda Δloss ikki baravar kamayadi (`+0.0004` vs `+0.0010`). 8 bitda esa `rel` ustiga
+tushadi — 3.96 bitlik oraliq bashorati **aynan** (WP-15).
+
+Yozib qo'yiladi: 4 bitda `alloc` va `rel` ning qator-KL si deyarli bir xil (`1.218e-3` vs `1.281e-3`),
+lekin top-1 almashinuvi ikki baravar kam — **KL foydani kamaytirib ko'rsatadi**, yakuniy metrika
+muhim. To'liq hisobot: [docs/LOW_BUDGET.md](docs/LOW_BUDGET.md).
 
 ## Span qoidasi: zarur, lekin yetarli emas (v0.21)
 

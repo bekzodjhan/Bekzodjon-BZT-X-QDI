@@ -61,6 +61,7 @@
 | 13 | bitlar chegaradan: dum oladi, bosh emas | `bound_alloc/results/bound_alloc.json` | `test_bound_alloc` (9) | **o'lchandi** | KIVI/KVQuant prior art; chegaraning absolyut qiymati bo'sh |
 | 14 | yopiq sikl: nisbiy saqlash 8 bitda 33×; span qoidasi | `closed_loop/results/{closed_loop,spans}.json` | `test_closed_loop` (7) | **o'lchandi** | kanal taqsimoti no-op (0.68 bit oraliq) |
 | 15 | span qoidasi bashoratchi sifatida | `span_rule/results/span_rule.json` | `test_span_rule` (6) | **qisman tasdiqlandi** | zarur, yetarli emas: kalitlarda joy bor, foyda yo'q |
+| 16 | past byudjet: 4 bitda taqsimot yutadi | `low_budget/results/low_budget.json` | `test_low_budget` (7) | **o'lchandi** | bitta model/matn; 4 bitda loss shovqini |
 
 ## 3. Da'volar bir-biriga qanday tayanadi
 
@@ -179,6 +180,13 @@ qiymatlar `7.65` bit → loss `+7.4e-05`,
 top-1 `0.9980`; `c_fc` `2.38` bit →
 `+1.8e-06`. Oraliq harakatni ochadi, foydani **kafolatlamaydi**.
 Batafsil: `docs/SPAN_RULE.md`.
+
+### 4.2h Past byudjet — **VALYUTA AJRALADI**
+4 bitda: `amax` Δloss **+0.2732**, top-1 **0.7402**; `rel` Δloss `-0.0022`,
+top-1 `0.9785`; `alloc` top-1 `0.9883`
+(almashinuv 2.15 % → 1.17 %). 6 bitda `alloc` Δloss `+0.0004` vs
+`rel` `+0.0010`. 8 bitda farq yo'q (oraliq 3.96 bit).
+Batafsil: `docs/LOW_BUDGET.md`.
 
 ### 4.3 "Qatlamlar qo'shilmaydi, shuning uchun allokator yutqazdi" — **URG'U O'ZGARDI**
 Qo'shilmaslik o'lchandi (κ = 1.13) va u **19% qoldiqni** tushuntiradi. Asosiy sabab —
