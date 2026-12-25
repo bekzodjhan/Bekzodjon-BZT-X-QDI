@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — sonli formatlar, siqish, AI xotirasi va
 verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.20.0** · [english](README.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.20.1** · [english](README.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 2012-yil 18-mart
@@ -11,6 +11,26 @@ verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 Bu repo o'sha gap tufayli bor. Yarim tugatib qo'yilgan yo'nalish — **ehtimollik 1 ga yaqin
 saqlanganda aslida nima bo'ladi** — endi tugatilgan, o'lchangan va test bilan qo'riqlangan.
 Qoida bitta: **o'lchovsiz da'vo — gipoteza, va u gipoteza deb yoziladi.**
+
+## Span qoidasi: taqsimot qayerda umuman yordam bera oladi (v0.20.1)
+
+Yopiq sikl tuzatildi. Bitta o'lchov xatosi topildi va tuzatildi: birinchi Fisher og'irligi *kalit*
+o'qini (`q[:CALIB]`) kesgan, holbuki faqat *qatorlar* kalibrlanadi — shu sababli og'irliklar
+"keng" ko'rinib, taqsimot tasodifiy bo'lgan va yutqazgan. Kesim tuzatilgach og'irliklar tekis.
+
+| daraja | og'irlik | `log₂` oraliq | bitta qiymatmi? | natija |
+|---|---|---|---|---|
+| kanal | `Σ_rows Var_p(q_.c)` | **0.68 bit** | ha (1) | taqsimot = uniform |
+| qator | `d²/(2p)` | **13.2 bit** (p10 6.9) | yo'q | 99× (WP-13) |
+
+Butun son bitga yaxlitlanadigan taqsimot faqat og'irliklarining `log₂` oralig'i ~1 bitdan katta
+bo'lsa ishlaydi. Diqqat qatorida 13 bit joy bor; kanalda 0.7 bit — va taqsimot **isbotlanadigan
+no-op** (uniform nisbiy 8 bilan bit-ma-bit bir xil). Bu — chegara qatorda ishlab, kanalda
+ishlamasligining **tuzilmaviy** sababi.
+
+Yopiq sikldan qolgan asosiy natija: bir xil 8 bitda nisbiy saqlash `amax`/int8 dan **33×** kam
+qator-KL beradi va **bitta ham** top-1 tokenni o'zgartirmaydi (int8: 0.59 %, loss +0.0010).
+To'liq hisobot: [docs/CLOSED_LOOP.md](docs/CLOSED_LOOP.md).
 
 ## Yopiq sikl: valyuta modeldan o'tadi (v0.20)
 

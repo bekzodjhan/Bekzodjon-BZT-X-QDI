@@ -1,65 +1,64 @@
-# Closed loop (WP-14): the currency survives the model — and one claim does not
+# Closed loop (WP-14b): the currency survives the model — and the span decides the rest
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li · 24 December 2026 · v0.20**
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li · 24 December 2026 · v0.20.1**
 
 ## 0. O'zbekcha xulosa
 
-Hozirgacha hamma o'lchov **diqqat qatorida** edi. Keshda esa **kalit/qiymat** saqlanadi. Savol:
-chegaradan chiqqan valyuta model **logitlariga** yetib boradimi?
+- **Valyuta modeldan o'tdi.** Bir xil 8 bitda **nisbiy saqlash** `amax`/int8 dan **33× kam qator-KL**
+  (`5.05e-06` vs `1.70e-04`) va **0** top-1 almashinuvi
+  (int8: 0.59 %, loss `+0.0010`).
+- **Kanal darajasida taqsimot — yo'q.** Sabab endi **o'lchangan**: kanal og'irliklari atigi
+  **0.68 bit** oraliqda yotadi, ya'ni butun son bitlarda
+  **bitta qiymat** chiqadi (`channel_bits_unique = 1`) — taqsimot
+  **hech narsa qilmaydi** va natija uniform nisbiy 8 bilan **bit-ma-bit bir xil**.
+- **Qator darajasida — ha.** Qator og'irliklari `13.2` bit oraliqda
+  (p10 `6.9`), shuning uchun u yerda taqsimot 99× beradi (WP-13).
+- **Span qoidasi:** taqsimot faqat og'irliklarining `log₂` oralig'i ~1 bitdan katta bo'lsa
+  ishlaydi. Bu — tuzilma, sozlash emas.
 
-- **Ha, eng muhim joyda.** Bir xil 8 bitda **nisbiy saqlash** (`rel 8`) `amax`/int8 dan
-  **33× kamroq qator-KL** beradi (`5.05e-6` vs `1.70e-4`) va **0 ta top-1 almashinuvi**
-  (int8: 0.59 %). Ya'ni "nisbiy — to'g'ri valyuta" degan xulosa modeldan o'tdi.
-- **Yo'q, kanal darajasida.** Fisher og'irligi bo'yicha kanal-bitlar taqsimoti (`bound @ 8`)
-  uniform nisbiy 8 dan **yutqazdi** (`1.08e-5` vs `5.05e-6`, top-1 0.9961 vs 1.0000).
-  Bu **rad etilgan da'vo** — yashirmaymiz: qator darajasidagi taqsimot (WP-13) 99× yutadi,
-  kanal darajasida bu og'irlik bilan yutmaydi.
-- `bound @ 12` eng aniq (`4.11e-8`, top-1 1.0000), lekin 50 % ko'proq bit bilan.
+## 1. Topilgan xato (va tuzatildi)
 
-## 1. Protokol
+Birinchi urinishda Fisher og'irligi **noto'g'ri kesim** bilan hisoblangan: kalitlar o'qi
+`q[:CALIB]` bilan kesilgan, holbuki kalibrlash faqat **qatorlar** bo'yicha bo'lishi kerak, kalitlar
+butun ketma-ketlikni qamraydi. Kesim tufayli og'irlik sun'iy ravishda "keng" ko'rinib, taqsimot
+tasodifiy bitlar bergan va **yutqazgan**. Kesim tuzatilgach og'irliklar tekis bo'lib chiqdi.
 
-- Model: repo ichidagi GPT-2, 512 token, `kv_store` ilgagi orqali kvantlangan kesh **haqiqatan**
-  ishlatiladi (skorlar undan keyin hisoblanadi).
-- **Kalibrlash** — ketma-ketlikning birinchi yarmi (256 token); o'lchov — butun ketma-ketlik.
-  Ya'ni taqsimot o'zi baholanadigan qatorlarni **ko'rmagan**.
-- Kanaldagi og'irlik: `weight_j = Σ_rows p_j(1−p_j)·q_j²` (Fisher), so'ng
-  `b_i = ½log₂(weight) + const` — WP-13 dagi suv quyish formasi, endi **kanallar** bo'yicha.
-- Metrikalar: keyingi-token CE loss, top-1 mosligi, qator-KL (chegara valyutasi).
+## 2. Natija (tuzatilgan)
 
-## 2. Natija
-
-| saqlash | o'rtacha bit | loss | Δloss | top-1 moslik | qator-KL |
+| saqlash | bit | loss | Δloss | top-1 | qator-KL |
 |---|---|---|---|---|---|
 | `int8` (amax/254) | 8.00 | 3.1590 | +0.0010 | 0.9941 | 1.697e-04 |
-| **`rel 8`** (nisbiy) | 8.00 | 3.1579 | -0.0001 | **1.0000** | **5.053e-06** |
-| `bound @ 8` (Fisher) | 8.00 | 3.1580 | -0.0000 | 0.9961 | 1.084e-05 |
-| `bound @ 12` (Fisher) | 12.00 | 3.1580 | +0.0000 | **1.0000** | **4.114e-08** |
+| **`rel 8`** | 8.00 | 3.1579 | -0.0001 | **1.0000** | **5.053e-06** |
+| `fisher @ 8` | 8.00 | 3.1579 | -0.0001 | 1.0000 | 5.053e-06 |
+| `var @ 8` (nazariy) | 8.00 | 3.1579 | -0.0001 | 1.0000 | 5.053e-06 |
+| `var @ 12` | 12.00 | 3.1580 | +0.0000 | **1.0000** | **1.977e-08** |
 
-Baseline loss `3.1580`.
+Baseline loss `3.1580`. `var` — nazariy hosil qilingan sezgirlik:
+kanal xatosi `δ_j` skorlarni `q_jδ_j/√d` ga suradi, birinchi tartib normallashuv tufayli yo'qoladi,
+demak `KL ≈ (δ_j²/(2d))·Σ_rows Var_p(q_{.j})`.
 
-**O'qish.** `int8` hamma metrikada eng yomon: loss `+0.0010`, 0.59 % top-1 almashinuvi, KL
-`1.7e-4`. `rel 8` — **bir xil 8 bit** — KL bo'yicha 33× yaxshi va top-1 ni **umuman buzmaydi**.
-Ya'ni `amax` masshtabi pulni **noto'g'ri valyutada** sarflaydi; bu endi model darajasida ham
-ko'rindi.
+## 3. Span qoidasi (o'lchangan)
 
-## 3. Rad etilgan da'vo (halol)
+| daraja | og'irlik | `log₂` oraliq | taqsimot bitta qiymatmi? | natija |
+|---|---|---|---|---|
+| kanal | `Σ_rows Var_p(q_{.c})` | **0.68 bit** | ha (1) | taqsimot = uniform |
+| qator | `d²/(2p)` | **13.2 bit** (p10 6.9) | yo'q | 99× (WP-13) |
 
-`bound @ 8` (kanal bo'yicha Fisher taqsimoti) **uniform nisbiy 8 dan yutqazdi**:
+**Xulosa:** taqsimlashdan foyda olish uchun og'irliklarning `log₂` oralig'i butun-son yaxlitlashdan
+(~1 bit) katta bo'lishi shart. Diqqat qatorida u 13 bit, kanalda 0.7 bit — shuning uchun chegara
+qatorda ishlaydi, kanalda ishlamaydi.
 
-```
-row-KL  1.084e-5  vs  5.053e-6      (2.1× yomon)
-top-1   0.9961    vs  1.0000        (0.39 % qo'shimcha almashinuv)
-```
+## 4. Halol chegaralar
 
-Sabab (taxmin): Fisher og'irligi `p_j(1−p_j)q_j²` — bu **qator** ning skorga nisbatan
-sezgirligi, lekin kanal xatosi ko'p qatorlarga **boshqacha** ta'sir qiladi; 8 bitda `b_min = 4`
-chegarasi ko'p kanalni 4 bitga tushirib, yutqazishni keltiradi. WP-13 da taqsimot **aynan KL
-o'lchanadigan obyekt** (qator elementi) ustida edi — o'sha yerda 99× yutdi. Kanal darajasi uchun
-**to'g'ri sezgirlik** hali topilmagan. Bu — keyingi ish, da'vo emas.
+- `rel 8` — bu **nisbiy** saqlash; u ham masofa valyutasining natijasi, lekin taqsimot emas.
+  Taqsimotning o'zi faqat qator darajasida o'lchangan (WP-13).
+- `int8` — LLM.int8 uslubidagi `amax/254`; boshqa amax variantlari boshqacha chiqishi mumkin.
+- Bitta model (repo ichidagi GPT-2), 512 token, bitta matn.
 
-## 4. Qayta chiqarish
+## 5. Qayta chiqarish
 
 ```bash
-python3 -m experiments.closed_loop.run        # ~5 daqiqa
-python3 -m pytest experiments/closed_loop -q  # 6 test
+python3 -m experiments.closed_loop.run     # ~6 daqiqa, 6 ta saqlash
+python3 -m experiments.closed_loop.spans   # ~3 daqiqa, span qoidasi
+python3 -m pytest experiments/closed_loop -q
 ```

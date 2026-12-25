@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — a measurement-first engineering programme for
 numerical formats, compression, AI memory and verification.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.20.0** · [o'zbekcha](README.uz.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.20.1** · [o'zbekcha](README.uz.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 18 March 2012
@@ -14,6 +14,26 @@ and testable. The rule here is simple: **a claim without a measurement is a hypo
 is labelled as one.**
 
 ---
+
+## The span rule: where an allocation can help at all (v0.20.1)
+
+The closed loop is now corrected. One measurement bug was found and fixed: the first Fisher weight
+sliced the *key* axis (`q[:CALIB]`) when only the *rows* may be calibrated, which made the weights
+look wide, gave a random allocation, and lost. With the slice fixed the weights are flat.
+
+| level | weight | log2 span | one unique bit count? | outcome |
+|---|---|---|---|---|
+| channel | `sum_rows Var_p(q_.c)` | **0.68 bits** | yes (1) | allocation == uniform |
+| row | `d^2/(2p)` | **13.2 bits** (p10 6.9) | no | 99x (WP-13) |
+
+An allocation that rounds to integer bits can only move anything if the log2 span of its weights
+exceeds about one bit. The attention row gives 13 bits of room; the channel gives 0.7 and the
+allocation is provably a no-op (bit-identical to uniform relative 8). That is the structural reason
+the bound pays at the row level and not at the channel level.
+
+Still standing from the closed loop: at the same 8 bits, relative storage has **33x** lower row-KL
+than `amax`/int8 and flips **no** top-1 token (int8: 0.59 %, loss +0.0010). Full account:
+[docs/CLOSED_LOOP.md](docs/CLOSED_LOOP.md).
 
 ## Closed loop: the currency survives the model (v0.20)
 
@@ -182,7 +202,7 @@ bound (false on Voyager-1 data); "layers do not add up, so the allocator failed"
 cause, non-additivity is 19 % of it); and eight novelty claims that belong to zfp, SZ3, posit,
 KIVI, KVQuant, LLM.int8(), Pinsker and Gappa — see [docs/PRIOR_ART.md](docs/PRIOR_ART.md).
 
-**Quality:** 261 tests (257 pass, 4 skip), 86 % line coverage of `bztqdi/`, no randomness in the
+**Quality:** 262 tests (258 pass, 4 skip), 86 % line coverage of `bztqdi/`, no randomness in the
 package, `python3 -m proofs.round_bound` prints `PROOF OK`, and the synthesis is checked against
 the JSON it quotes (`experiments/synthesis/tests/test_consistency.py`).
 

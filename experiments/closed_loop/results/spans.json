@@ -1,0 +1,9 @@
+{
+  "tokens": 512,
+  "calib": 256,
+  "channel_weight_span_bits": 0.6816653284832271,
+  "channel_bits_unique": 1,
+  "row_weight_span_bits_p50": 13.164829133744743,
+  "row_weight_span_bits_p10": 6.865631724783978,
+  "verdict": "channel allocation cannot move (span < 1 bit); row allocation can (span >> 1 bit)"
+}
