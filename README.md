@@ -32,8 +32,10 @@ each work package has its own report in `docs/`.
 | break-even encoder speed **0.256651 MB/s**, scale-free | reproduces `cost_fast.json` | reproduced |
 | rounding bound `|x−x̂| ≤ span/(2n)` | Z3, `PROOF OK`, CI | proved |
 | `flat`'s promise is `tol·span + header_slack`, not `tol·span` | real block: promised 5.4e-9, delivered 2.7e-5 | corrected |
+| two-sided bit allocation: the plan is flat (5 %), the budget is not | 132 bits, 3 plans measured; uniform 120 bits costs 3.5× | measured |
 
-**Refused, in writing:** a closed-form law for `flat` (it is a definition, not a law); the naive
+**Refused, in writing:** the exact allocator beat the heuristics on the model and lost to them in
+measurement (4.4 %), because the plan differences are smaller than the model's own error; a closed-form law for `flat` (it is a definition, not a law); the naive
 bound (false on Voyager-1 data); "layers do not add up, so the allocator failed" (convexity is the
 cause, non-additivity is 19 % of it); and eight novelty claims that belong to zfp, SZ3, posit,
 KIVI, KVQuant, LLM.int8(), Pinsker and Gappa — see [docs/PRIOR_ART.md](docs/PRIOR_ART.md).
