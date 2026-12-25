@@ -329,3 +329,18 @@ regenerated from `results/` is a bug.
 - `parse` in `blockindex` is a header probe: a stream whose base layer fits parses even when the
   tail is truncated, and the decoder is what refuses it (checksum). Do not "fix" parse to reject
   that — the split is deliberate and pinned by `test_index_contract.py`.
+
+## the two-sided allocator (WP-8, v0.14)
+
+- `experiments/allocator/` holds the exact solver (`margins.dp_allocate`, verified against brute
+  force), the closed form (`margins.closed_form`: `b_g = (log2(gamma_g A_g) - log2 lambda)/gamma_g`),
+  and the measured comparison of three 132-bit plans against uniform 6 (144) and uniform 5 (120).
+- **The measured result is a flat optimum**: all three selective plans land within 4.4 % of each
+  other, the DP's predicted 0.5 % edge reversed in measurement, and the first-order model's error
+  (1.6-3.5 % on sparse plans, 7.4-11.5 % on dense ones) is larger than the plan differences. Do not
+  claim an ordering below ~5 %; `test_measured.py` pins the defeat so nobody "fixes" the data.
+- `results/tolerances.json` caches the bits->tolerance calibration; delete it to recalibrate. The
+  run is ~40 s with the cache, ~6 min without.
+- The cost sign convention is load-bearing: `cost = kl[5] - kl[6]` (damage of lowering). A flipped
+  sign silently turns water-filling into anti-water-filling and made an early run report an
+  eight-fold win that did not exist.

@@ -36,7 +36,10 @@
    ya'ni κ = **1.13** — lekin bu ikkinchi darajali effekt.
 6. **Masshtabsiz break-even.** **0.256651 MB/s** (pin 0.256651),
    uch mijoz o'lchamida bir xil, dollar tejash $0.58 → $579.84.
-7. **Mashinada tekshirilgan chegara.** Z3 `unsat` (sat/unknown = muvaffaqiyatsizlik);
+7. **Ikki tomonlama taqsimlash o'lchandi.** 132 bitda uchta tanlab reja **4.077e-03–4.280e-03** KL beradi
+   (uniform 6 = 3.228e-03, uniform 5 = 1.124e-02); rejalar orasidagi farq 5% dan kichik,
+   ya'ni **tanlov tekis**, byudjet esa keskin. Batafsil: `docs/ALLOCATOR.md`.
+8. **Mashinada tekshirilgan chegara.** Z3 `unsat` (sat/unknown = muvaffaqiyatsizlik);
    `n` butunligi gipotezasi qarshi misol bilan asoslandi.
 
 ## 2. Da'vo daftari (har bir satr tekshiriladigan)
@@ -49,6 +52,7 @@
 | 4 | qavariqlik 24/24 | `additivity/results/per_group.json` | `test_additivity` (5) | **o'lchandi** | 5–7 bit oralig'i |
 | 5 | bashorat 19% aniqlikda | o'sha fayl | o'sha | **o'lchandi** | birinchi tartibli yaqinlashuv |
 | 6 | break-even 0.256651 | `breakeven/results/breakeven.json` | `test_breakeven` (5) | **qayta chiqarildi** | bir kodlash, ro'yxat narxlari |
+| 8 | ikki tomonlama taqsimlash | `allocator/results/allocator.json` | `test_measured` (8) | **o'lchandi** | GPT-2, 1 matn, 3 sath; rejalar orasidagi farq model xatosidan kichik |
 | 7 | yaxlitlash chegarasi | `proofs/round_bound.py` | `test_formal` (6) | **isbotlandi (Z3)** | `header_slack` isbotsiz (PROOF GAP) |
 
 ## 3. Da'volar bir-biriga qanday tayanadi
@@ -95,7 +99,13 @@ Qo'shilmaslik o'lchandi (κ = 1.13) va u **19% qoldiqni** tushuntiradi. Asosiy s
 zfp (2014), SZ3, posit (2017), KIVI, KVQuant, LLM.int8() — hammasi oldin qilingan.
 `docs/PRIOR_ART.md` §4 sakkizta da'voni ro'yxatga oladi.
 
-### 4.5 Ikkita kod xatosi (chuqur tahlil topdi)
+### 4.5 DP rejasi o'lchovda yutqazdi — **HALOL QAYD**
+WP-8 da aniq optimizator (DP) model bo'yicha eng yaxshi rejani tanladi, lekin o'lchovda oddiy
+"eng arzonini tushir" rejasidan **4.4% yomon** chiqdi. Sabab: rejalar orasidagi farq (0.5%)
+birinchi tartibli model xatosidan (1.6–3.5%) kichik. Xulosa: bu masala **tekis**, va 5% dan
+kichik farqlar bo'yicha tartib da'vo qilinmaydi.
+
+### 4.6 Ikkita kod xatosi (chuqur tahlil topdi)
 | xato | oqibat | tuzatish |
 |---|---|---|
 | `encode_object(backend="nope")` → `KeyError` | API shartnomasi buzuq (boshqa joyda `ValueError`) | aniq `ValueError`, test bilan |
@@ -130,8 +140,8 @@ shoxlari; ular xato shartnomasi emas, shuning uchun hozircha ochiq qoldirilgan.
 ## 7. Ochiq masalalar (har biri qanday yopiladi)
 
 1. **Ko'p model / ko'p matn:** 3 model × 3 matn → `γ = log₂(cost/gain)` 3…8 orasida qoladimi?
-2. **Ikki tomonlama allokatorni haqiqatan yugurtirish:** WP-4 `ΔKL < 0` deb **hisobladi**;
-   forward pass bilan tasdiqlash kerak.
+2. ~~Ikki tomonlama allokatorni yugurtirish~~ — **yopildi (WP-8)**: o'lchandi, `docs/ALLOCATOR.md`.
+   Natija: reja tanlovi tekis (5% ichida), byudjet qarori ustun.
 3. **Sarlavhani f64 ga o'tkazish:** `lo` ni f64 qilish (+4 B/blok) WP-2 ning flat qatorlarini
    o'zgartiradi — qonun konstantasi 80 → 112 bo'ladimi?
 4. **Taper isbotini to'liq oilaga yoyish:** hozir `k ∈ 1..32`, `m ∈ {2,3,7,15,31}`.
@@ -156,7 +166,7 @@ python3 -m experiments.attention_metric.run           # ~6 min
 
 ## 9. Qaror
 
-**Nazariya shu holatda turibdi:** ettita da'vo o'lchov yoki isbot bilan, beshta da'vo rad etilgan
+**Nazariya shu holatda turibdi:** sakkizta da'vo o'lchov yoki isbot bilan, oltita da'vo rad etilgan
 yoki tuzatilgan, oltita da'vo prior art bilan chegaralangan, sakkizta ochiq masala aniq
 o'lchov bilan belgilangan. Bu — "tayyor nazariya" emas; bu **tekshiriladigan holat**, va
 tekshirishning hamma yo'li bitta buyruq bilan ochiq.
