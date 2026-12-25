@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — sonli formatlar, siqish, AI xotirasi va
 verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.16.0** · [english](README.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.18.0** · [english](README.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 2012-yil 18-mart
@@ -11,6 +11,44 @@ verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 Bu repo o'sha gap tufayli bor. Yarim tugatib qo'yilgan yo'nalish — **ehtimollik 1 ga yaqin
 saqlanganda aslida nima bo'ladi** — endi tugatilgan, o'lchangan va test bilan qo'riqlangan.
 Qoida bitta: **o'lchovsiz da'vo — gipoteza, va u gipoteza deb yoziladi.**
+
+## Bekzodjon chegarasi: kvantlangan qator aslida qancha turadi (v0.18)
+
+Eski "har bir qiymat" chegarasi KV saqlashlarni **teskari** tartiblardi — repo buni aytgan, lekin
+sababini ko'rsatmagan edi. Mana sabab, tuzatilgan chegara va uning 73 728 haqiqiy diqqat qatoridagi
+o'lchovi.
+
+**Teorema.** `p` — qator, `q` — saqlangan nusxasi, `delta_i = p_i - q_i`:
+
+```
+KL(p‖q) = Σ_i delta_i^2/(2 p_i) + O(delta^3)        (chiziqli had yo'qoladi: Σ delta_i = 0)
+KL(p‖q) ≤ Σ_i delta_i^2/p_i                         agar |delta_i| ≤ p_i/2
+```
+
+Chiziqli had ikkala qator normallashgani uchun **nolga teng**. Qolgani **massa bilan tortilgan**:
+massasi `p_i` bo'lgan elementdagi `delta` xatosi `delta^2/(2 p_i)` turadi. Demak kafolatning valyutasi
+— `delta^2/p`, `delta` emas.
+
+**Absolut chegara nega yolg'on gapirardi.** `|p_i - q_i| ≤ u` kafolati `KL ≤ u^2 Σ 1/(2p_i)` ni
+va'da qiladi — bu `p_i -> 0` da cheksiz, ya'ni **hech narsa va'da qilmaydi**. Shuning uchun `int8`
+`flat 8` dan 22× "qattiqroq" chegara e'lon qiladi, KL bo'yicha esa 1.5× yomonroq bo'ladi.
+
+| saqlash | o'lchangan KL | chegara | nisbat | rank-korr | absolut chegara |
+|---|---|---|---|---|---|
+| `bztd16` qatorlar | 1.40e-07 | 1.52e-07 | 1.08 | 0.964 | nisbiy, ma'lumotsiz |
+| `flat 8` kalitlar | 3.15e-05 | 3.15e-05 | 0.999 | 1.0000 | 1.178 |
+| `int8` kalitlar | 4.79e-05 | 4.79e-05 | 1.000 | 1.0000 | 0.052 |
+| `flat 7` kalitlar | 1.27e-04 | 1.27e-04 | 1.001 | 0.9999 | 2.355 |
+| `bztd8` qatorlar (juda qo'pol) | 4.31e-03 | 9.38e-03 | 2.18 | 0.435 | — |
+
+Chegara uchta kalit saqlashda KL ni **0.1 %** aniqlikda aytadi, qatorlarni **1.0000** bilan
+tartiblaydi va beshta saqlashni **aynan o'lchangan tartibda** joylashtiradi. 16-bitli masofa
+saqlashi eng yaxshi 8-bitli kalit saqlashidan **226×** yaxshiroq.
+
+**Halol chegaralar.** Yetakchi had — klassik `KL = ½chi² + O(delta³)`, yangi deb da'vo qilinmaydi.
+8-bitli pozit `d` uchun juda qo'pol (chegarasi 2.2× bo'sh), 16 bit kerak. Bitlar element bo'yicha
+sanaladi: qator saqlashi ularni har bir ehtimolga sarflaydi, kalit saqlashi esa har bir kalit
+qiymatiga. To'liq hisobot: [docs/BEKZODJON_BOUND.md](docs/BEKZODJON_BOUND.md).
 
 ## BZT-D: masofani saqla, keyin o'sha yerda hisobla (v0.17)
 
