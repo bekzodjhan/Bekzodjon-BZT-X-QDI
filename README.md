@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — a measurement-first engineering programme for
 numerical formats, compression, AI memory and verification.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.16.0** · [o'zbekcha](README.uz.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.18.0** · [o'zbekcha](README.uz.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 18 March 2012
@@ -14,6 +14,43 @@ and testable. The rule here is simple: **a claim without a measurement is a hypo
 is labelled as one.**
 
 ---
+
+## The Bekzodjon bound: what a quantised row really costs (v0.18)
+
+The old per-value bound ordered KV stores backwards and the repo said so without an explanation.
+Here is the explanation, the corrected bound, and its measurement on 73 728 real attention rows.
+
+**Theorem.** For a row `p` and its stored copy `q`, with `delta_i = p_i - q_i`,
+
+```
+KL(p‖q) = Σ_i delta_i^2/(2 p_i) + O(delta^3)        (the linear term cancels: Σ delta_i = 0)
+KL(p‖q) ≤ Σ_i delta_i^2/p_i                         whenever |delta_i| ≤ p_i/2
+```
+
+The linear term vanishes because both rows are normalised. What remains is **mass-weighted**: an
+error `delta` on an element of mass `p_i` costs `delta^2/(2 p_i)`. So the currency of a guarantee is
+`delta^2/p`, not `delta`.
+
+**Why the absolute bound lied.** An absolute promise `|p_i - q_i| ≤ u` promises
+`KL ≤ u^2 Σ 1/(2p_i)`, which is unbounded as `p_i -> 0` — it promises nothing at all. That is why
+`int8` states a bound 22x tighter than `flat 8` and delivers a KL 1.5x worse.
+
+| store | measured KL | bound (predicted) | ratio | rank-corr | stated absolute bound |
+|---|---|---|---|---|---|
+| `bztd16` rows (16-bit distance store) | 1.40e-07 | 1.52e-07 | 1.08 | 0.964 | relative, data-free |
+| `flat 8` keys | 3.15e-05 | 3.15e-05 | 0.999 | 1.0000 | 1.178 |
+| `int8` keys | 4.79e-05 | 4.79e-05 | 1.000 | 1.0000 | 0.052 |
+| `flat 7` keys | 1.27e-04 | 1.27e-04 | 1.001 | 0.9999 | 2.355 |
+| `bztd8` rows (too coarse) | 4.31e-03 | 9.38e-03 | 2.18 | 0.435 | — |
+
+The bound predicts the measured KL to 0.1 % on the three key stores, ranks rows at 1.0000, and
+orders all five stores exactly as measured. The 16-bit distance store is 226x better than the best
+8-bit key store.
+
+**Honest limits.** The leading term is the classical `KL = ½chi² + O(delta³)` and is not claimed as
+new. An 8-bit posit of `d` is far too coarse (its bound is 2.2x loose); 16 bits are needed. The bits
+are counted per element, and a row store spends them per probability, not per key value. Full
+account: [docs/BEKZODJON_BOUND.md](docs/BEKZODJON_BOUND.md).
 
 ## BZT-D: store the distance, then compute in it (v0.17)
 
@@ -77,7 +114,7 @@ each work package has its own report in `docs/`.
 |---|---|---|
 | bit law: `bits = 6 + max(2, ⌈log₂(M/(τ·S))⌉ − 2) + 128/B` | 261 rows, median error **0.0007 bit** | measured |
 | index-free base layer | +0.134 % bits, 36/36 optimal blocks | measured |
-| the stated per-value bound orders KV stores **backwards** | 73 728 rows, int8 3.10× "safer", 3.03× worse KL | measured |
+| the stated per-value bound orders KV stores **backwards** | 73 728 rows: int8 states 0.052 (22x tighter than flat's 1.178) and delivers a 1.5x worse KL | measured, and now explained: KL = Σδ²/(2p), the Bekzodjon bound |
 | KL is convex in bits: removing one costs 4.41× what adding one gains | 24/24 groups | measured |
 | break-even encoder speed **0.256651 MB/s**, scale-free | reproduces `cost_fast.json` | reproduced |
 | rounding bound `|x−x̂| ≤ span/(2n)` | Z3, `PROOF OK`, CI | proved |
@@ -93,7 +130,7 @@ bound (false on Voyager-1 data); "layers do not add up, so the allocator failed"
 cause, non-additivity is 19 % of it); and eight novelty claims that belong to zfp, SZ3, posit,
 KIVI, KVQuant, LLM.int8(), Pinsker and Gappa — see [docs/PRIOR_ART.md](docs/PRIOR_ART.md).
 
-**Quality:** 239 tests (235 pass, 4 skip), 86 % line coverage of `bztqdi/`, no randomness in the
+**Quality:** 246 tests (242 pass, 4 skip), 86 % line coverage of `bztqdi/`, no randomness in the
 package, `python3 -m proofs.round_bound` prints `PROOF OK`, and the synthesis is checked against
 the JSON it quotes (`experiments/synthesis/tests/test_consistency.py`).
 

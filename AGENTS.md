@@ -391,3 +391,18 @@ regenerated from `results/` is a bug.
   pins both sides of that boundary.
 - Everything in `experiments/bztd_arithmetic/` is deterministic: inputs are `2**-k`, `sin`,
   golden-ratio fractions. No RNG, and a test asserts it.
+
+## the Bekzodjon bound (v0.18)
+
+- `bztqdi/distance_bound.py`: for a row `p` and its store `q`, `KL = sum (p-q)^2/(2p) + O(d^3)`
+  because the linear term cancels (`sum delta = 0`); strict form `KL <= sum (p-q)^2/p` while
+  `|p-q| <= p/2`. The leading term is the classical chi-square relation: do not present it as new
+  mathematics.
+- Consequence that matters: an absolute per-value promise `u` promises `u^2 sum 1/(2p)`, which is
+  unbounded as `p -> 0`. That is why ranking stores by a stated absolute bound orders them
+  backwards. Rank by `sum delta^2/p`.
+- `kl_categorical` is hybrid on purpose: distance form for `p >= 1/2`, value form below it. One
+  coordinate for both halves returns `-inf - -inf = nan` on a 1e-20 tail.
+- `experiments/kv_bound/` reuses the GPT-2 attention pipeline from `kv_squeeze`; the test reads
+  `results/kv_bound.json` only. A row store spends bits per probability, a key store per key value:
+  say so when comparing.

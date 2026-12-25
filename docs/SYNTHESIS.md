@@ -57,6 +57,7 @@
 | 9 | sarlavha aniqligi | `header/results/census.json` | `test_census` (9) | **o'lchandi** | float32 semantikasi isbotsiz (PROOF GAP ochiq) |
 | 10 | BZT-D 32/16 bitda chempion | `head_to_head/results/head_to_head.json` | `test_head_to_head` (12) | **o'lchandi** | `[0,1]` domeni; 64-bit faqat aniq ratsionallarda ajraladi |
 | 11 | masofa arifmetikasi (KL teoremasi) | `bztd_arithmetic/results/arithmetic.json` | `test_arithmetic` (13) | **isbotlandi + o'lchandi** | 32-bit arifmetika; 14 vazifa; bitta logli logit narxni yopadi |
+| 12 | Bekzodjon chegarasi: `KL = Σδ²/(2p)` | `kv_bound/results/kv_bound.json` | `test_kv_bound` (7) | **isbotlandi + o'lchandi** | yetakchi had klassik χ²; bit hisobi teng emas |
 
 ## 3. Da'volar bir-biriga qanday tayanadi
 
@@ -139,6 +140,20 @@ Shu qayta yozishdan chiqqan formulalar: `logit f = log((1-d)/d)` (bitta log),
 
 Muhim: `bztd32+f` ustuni `f32+f` bilan **aynan bir xil** — saqlash yolg'iz yordam bermaydi,
 **juftlik** (saqlash + formula) beradi. Batafsil: `docs/BZTD_ARITHMETIC.md`.
+
+### 4.2d Bekzodjon chegarasi — **TUZATILGAN TARTIB**
+Eski da'vo "per-value chegara KV saqlashlarni teskari tartiblaydi" edi, sababsiz. Sabab topildi:
+`Σδ_i = 0` tufayli chiziqli had yo'qoladi va
+
+```
+KL(p||q) = Σ_i δ_i²/(2p_i) + O(δ³),      KL ≤ Σ_i δ_i²/p_i  (|δ_i| ≤ p_i/2)
+```
+
+73 728 haqiqiy qator: chegara KL ni 0.1 % aniqlikda aytadi, qatorlarni 1.0000 bilan tartiblaydi va
+beshta saqlashni aynan o'lchangan tartibda joylashtiradi (`bztd16 1.4e-07`
+< `flat8 3.2e-05` < `int8 4.8e-05` <
+`flat7 1.3e-04`). `int8` 22× qattiqroq chegara e'lon qiladi-yu, 1.5×
+yomonroq KL beradi. Batafsil: `docs/BEKZODJON_BOUND.md`.
 
 ### 4.3 "Qatlamlar qo'shilmaydi, shuning uchun allokator yutqazdi" — **URG'U O'ZGARDI**
 Qo'shilmaslik o'lchandi (κ = 1.13) va u **19% qoldiqni** tushuntiradi. Asosiy sabab —
