@@ -38,13 +38,42 @@ CALIB = 256
 
 
 def fisher_weights(attn, qs) -> np.ndarray:
-    """weight_j = sum over rows of p_j(1-p_j) q_j^2, per head, from the calibration rows."""
+    """weight_c = sum_rows q_{i,c}^2 * sum_j (p_ij(1-p_ij))^2 -- the diagonal Fisher guess.
+
+    Kept for the record: it is the weight that the first closed-loop run used, and the measurement
+    refused it. `variance_weights` is the derived one.
+    """
     w = None
     for probs, q in zip(attn, qs):
         for h in range(probs.shape[0]):
-            p = probs[h][:CALIB]                      # (rows, keys)
-            qh = q[h][:CALIB]                         # (rows, dim)
-            term = (p * (1.0 - p)).T @ (qh ** 2)      # (keys, dim)
+            p = probs[h][:CALIB]                      # calibration rows, every key
+            qh = q[h][:CALIB]                         # the queries of those rows
+            per_row = ((p * (1.0 - p)) ** 2).sum(axis=1)          # (rows,)
+            term = (qh ** 2).T @ per_row                          # (dim,)
+            w = term if w is None else w + term
+    return w
+
+
+def variance_weights(attn, qs) -> np.ndarray:
+    """The exact second-order channel sensitivity.
+
+    A channel error `delta_j` shifts the scores by `q_j delta_j / sqrt(d)`, and the first-order
+    change of p cancels because p is normalised. The KL is therefore second order:
+
+        KL = 1/2 sum_rows sum_{i,i'} F_{i,i'} ds_i ds_{i'},   F = diag(p) - p p^T
+           = (delta_j^2 / (2 d)) sum_rows Var_p(q_{.j})
+
+    So the weight of channel j is the *variance of that channel's query coordinate under the
+    attention distribution*, not `p(1-p) q^2`. That is what a derivation gives; the earlier weight
+    was a guess, and the measurement refused it.
+    """
+    w = None
+    for probs, q in zip(attn, qs):
+        for h in range(probs.shape[0]):
+            p = probs[h][:CALIB]                      # calibration rows
+            qh = q[h]                                 # every key position
+            var = (p @ (qh ** 2)) - (p @ qh) ** 2
+            term = np.maximum(var, 0.0).sum(axis=0)
             w = term if w is None else w + term
     return w
 
@@ -96,6 +125,7 @@ def main() -> int:
     print(f"baseline loss {base_loss:.4f}", flush=True)
 
     w = fisher_weights(attn, qs)
+    wv = variance_weights(attn, qs)
     budget = 8.0
     out: dict = {"tokens": T, "calib": CALIB, "baseline_loss": base_loss, "stores": {}}
 
@@ -131,10 +161,14 @@ def main() -> int:
 
     b8 = bits_from_weights(w, 8.0)
     b12 = bits_from_weights(w, 12.0)
+    v8 = bits_from_weights(wv, 8.0)
+    v12 = bits_from_weights(wv, 12.0)
     run("int8", None, "int8")
     run("rel 8", np.full(w.shape, 8, dtype=np.int64), "rel")
-    run("bound @ 8", b8, "rel")
-    run("bound @ 12", b12, "rel")
+    run("fisher @ 8", b8, "rel")
+    run("fisher @ 12", b12, "rel")
+    run("var @ 8", v8, "rel")
+    run("var @ 12", v12, "rel")
 
     order = sorted(out["stores"], key=lambda n: out["stores"][n]["loss"])
     out["order_by_loss"] = order

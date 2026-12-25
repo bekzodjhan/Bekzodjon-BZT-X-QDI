@@ -418,3 +418,15 @@ regenerated from `results/` is a bug.
   non-finite terms, that is how a KL turns negative.
 - Mixed-precision KV is prior art (KIVI, KVQuant). The claim is the allocation rule and its
   measurement, never the idea of spending bits unevenly.
+
+## span rule (v0.20.1)
+
+- An integer-bit allocation can only help if the log2 span of its weights exceeds ~1 bit. Row
+  weights `d^2/(2p)` span ~13 bits (allocation pays 99x); channel weights
+  `sum_rows Var_p(q_.c)` span 0.68 bits (one unique value -> the allocation is a no-op).
+  Measure the span before claiming an allocation win.
+- `experiments/closed_loop/`: calibration is over *rows* only (`probs[:CALIB]`); the key axis spans
+  the whole sequence (`q[h]`, never `q[h][:CALIB]`). Slicing the key axis was a real bug that made
+  the weights look wide and the allocation lose.
+- The derived second-order channel sensitivity is `Var_p(q_.c)` (the linear term cancels because p
+  is normalised), not `p(1-p)q^2`.
