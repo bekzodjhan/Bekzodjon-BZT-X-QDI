@@ -56,7 +56,7 @@
 | 7 | yaxlitlash chegarasi | `proofs/round_bound.py` | `test_formal` (6) | **isbotlandi (Z3)** | `header_slack` aniq ifoda, lekin float32 semantikasi bo'yicha mashina isboti yo'q |
 | 9 | sarlavha aniqligi | `header/results/census.json` | `test_census` (9) | **o'lchandi** | float32 semantikasi isbotsiz (PROOF GAP ochiq) |
 | 10 | BZT-D 32/16 bitda chempion | `head_to_head/results/head_to_head.json` | `test_head_to_head` (12) | **o'lchandi** | `[0,1]` domeni; 64-bit faqat aniq ratsionallarda ajraladi |
-| 11 | masofa arifmetikasi (KL teoremasi) | `bztd_arithmetic/results/arithmetic.json` | `test_arithmetic` (9) | **isbotlandi + o'lchandi** | 32-bit arifmetika; `logit`/`odds` da kichik `k` uchun 2-4x narx |
+| 11 | masofa arifmetikasi (KL teoremasi) | `bztd_arithmetic/results/arithmetic.json` | `test_arithmetic` (13) | **isbotlandi + o'lchandi** | 32-bit arifmetika; 14 vazifa; bitta logli logit narxni yopadi |
 
 ## 3. Da'volar bir-biriga qanday tayanadi
 
@@ -122,12 +122,23 @@ Bernulli KL faqat masofalarga bog'liq:
 KL(p||q) = d_p*log(d_p/d_q) + (1-d_p)*log((1-d_p)/(1-d_q))
 ```
 
-32-bit saqlash + 32-bit arifmetikada, chegara vazifalarida: qiymat-birinchi yo'l `median` nisbiy
-xato **1.00** (68% qator qulaydi),
-masofa-birinchi yo'l **2.5e-06** (0 %). `logit` da: `inf` ->
-**2.5e-08**. Muhim: `bztd32+f` ustuni `f32+f` bilan **aynan bir xil** --
-saqlash yolg'iz yordam bermaydi, **juftlik** (saqlash + formula) beradi. Batafsil:
-`docs/BZTD_ARITHMETIC.md`.
+Shu qayta yozishdan chiqqan formulalar: `logit f = log((1-d)/d)` (bitta log),
+`JS` uchun `d_m = (d_p+d_q)/2` (ayirishsiz), cross-entropy
+`H = -[(1-d_p)log1p(-d_q) + d_p log(d_q)]`.
+
+32-bit saqlash + 32-bit arifmetika, 14 vazifa, 60 xonali etalon:
+
+| vazifa | qiymat-birinchi | **masofa-birinchi** |
+|---|---|---|
+| KL `p,q -> 1` | 1.0 (68% qulaydi) | 2.5e-06 (0 %) |
+| cross-entropy | 1.0 (68%) | 2.1e-08 (0 %) |
+| Jensen-Shannon | 1.0 (72%) | 1.2e-05 (0 %) |
+| `logit` | inf (64%) | 1.9e-08 (0 %) |
+| softmax loss (margin 0..120) | 19% qator qulaydi | **0 %** |
+| 64-bit KL (k=20..60) | 20% qator qulaydi | **0 %** |
+
+Muhim: `bztd32+f` ustuni `f32+f` bilan **aynan bir xil** — saqlash yolg'iz yordam bermaydi,
+**juftlik** (saqlash + formula) beradi. Batafsil: `docs/BZTD_ARITHMETIC.md`.
 
 ### 4.3 "Qatlamlar qo'shilmaydi, shuning uchun allokator yutqazdi" — **URG'U O'ZGARDI**
 Qo'shilmaslik o'lchandi (κ = 1.13) va u **19% qoldiqni** tushuntiradi. Asosiy sabab —
