@@ -58,6 +58,7 @@
 | 10 | BZT-D 32/16 bitda chempion | `head_to_head/results/head_to_head.json` | `test_head_to_head` (12) | **o'lchandi** | `[0,1]` domeni; 64-bit faqat aniq ratsionallarda ajraladi |
 | 11 | masofa arifmetikasi (KL teoremasi) | `bztd_arithmetic/results/arithmetic.json` | `test_arithmetic` (13) | **isbotlandi + o'lchandi** | 32-bit arifmetika; 14 vazifa; bitta logli logit narxni yopadi |
 | 12 | Bekzodjon chegarasi: `KL = Σδ²/(2p)` | `kv_bound/results/kv_bound.json` | `test_kv_bound` (7) | **isbotlandi + o'lchandi** | yetakchi had klassik χ²; bit hisobi teng emas |
+| 13 | bitlar chegaradan: dum oladi, bosh emas | `bound_alloc/results/bound_alloc.json` | `test_bound_alloc` (9) | **o'lchandi** | KIVI/KVQuant prior art; chegaraning absolyut qiymati bo'sh |
 
 ## 3. Da'volar bir-biriga qanday tayanadi
 
@@ -154,6 +155,13 @@ beshta saqlashni aynan o'lchangan tartibda joylashtiradi (`bztd16 1.4e-07`
 < `flat8 3.2e-05` < `int8 4.8e-05` <
 `flat7 1.3e-04`). `int8` 22× qattiqroq chegara e'lon qiladi-yu, 1.5×
 yomonroq KL beradi. Batafsil: `docs/BEKZODJON_BOUND.md`.
+
+### 4.2e Byudjet chegaradan — **DUM OLADI**
+`c_i = d_i²/(2p_i)`, `b_i = ½log₂c_i + const`. Bir xil 8 bitda: uniform `5.46e-1` → chegara
+**`5.5e-03`** (99×); `amax` evristikasi (`head protect`) `5.46e-1` — **hech
+narsa bermaydi**. Bosh element `5.5` bit, dum
+`13.1` bit oladi. 12 bit chegara 16 bit uniform'dan 68× yaxshi.
+Batafsil: `docs/BOUND_ALLOC.md`.
 
 ### 4.3 "Qatlamlar qo'shilmaydi, shuning uchun allokator yutqazdi" — **URG'U O'ZGARDI**
 Qo'shilmaslik o'lchandi (κ = 1.13) va u **19% qoldiqni** tushuntiradi. Asosiy sabab —

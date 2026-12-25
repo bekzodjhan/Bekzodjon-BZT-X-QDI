@@ -96,7 +96,7 @@ def kl_categorical(p, q) -> np.ndarray:
         small = p * (np.log(p) - np.log(q))
         term = np.where(p >= 0.5, big, small)
         term = np.where(p > 0, term, 0.0)
-    return np.nansum(np.where(np.isfinite(term), term, 0.0), axis=-1)
+    return np.sum(term, axis=-1)
 
 
 def gross_error(p, q) -> np.ndarray:

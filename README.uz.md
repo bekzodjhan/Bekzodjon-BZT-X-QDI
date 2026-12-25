@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — sonli formatlar, siqish, AI xotirasi va
 verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.18.0** · [english](README.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.19.0** · [english](README.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 2012-yil 18-mart
@@ -11,6 +11,35 @@ verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 Bu repo o'sha gap tufayli bor. Yarim tugatib qo'yilgan yo'nalish — **ehtimollik 1 ga yaqin
 saqlanganda aslida nima bo'ladi** — endi tugatilgan, o'lchangan va test bilan qo'riqlangan.
 Qoida bitta: **o'lchovsiz da'vo — gipoteza, va u gipoteza deb yoziladi.**
+
+## Chegara bo'yicha bitlar: ularni dum oladi (v0.19)
+
+Bekzodjon chegarasi byudjetni *qanday sarflash* kerakligini ham aytadi. Masofani `b_i` bit nisbiy
+aniqlikda saqlasak `δ_i ≤ d_i·2^-b_i`, demak xarajat `Σ c_i·2^(-2b_i)`, `c_i = d²/(2p)`.
+`Σ b_i = B` ostida minimallashtirish — suv quyish, yopiq formasi bor:
+
+```
+b_i = ½·log2(c_i) + const,   const = B/n − mean(½·log2 c_i)
+```
+
+Bitlar `log(d²/p)` bo'yicha ketadi: qator **boshi** (`p → 1`) kam, **dumi** (`p → 0`) ko'p oladi —
+`amax` masshtabi qiladigan ishning **teskarisi**.
+
+| taqsimlash | o'rtacha bit | KL | p99 | bit@bosh | bit@dum |
+|---|---|---|---|---|---|
+| uniform 8 | 8.00 | 5.459e-01 | 2.46e+00 | 8.0 | 8.0 |
+| uniform 16 | 16.00 | 3.629e-04 | 2.54e-03 | 16.0 | 16.0 |
+| head protect (top 1 % → 16) | 8.08 | 5.455e-01 | 2.46e+00 | 16.0 | 8.1 |
+| **chegara @ 8** | 8.00 | **5.522e-03** | 3.33e-02 | **5.5** | **13.1** |
+| **chegara @ 12** | 12.00 | **5.370e-06** | 3.97e-05 | 15.3 | 20.2 |
+
+Bir xil 8 bitda chegara taqsimoti uniform'dan **99× yaxshi**; `amax` evristikasi (top 1 % ga 16 bit)
+esa **hech narsa bermaydi** — uniform 8 ustiga tushadi. 12 bit chegara 16 bit uniform'dan **68×**
+yaxshi. 9 216 haqiqiy diqqat qatori, GPT-2, bir xil sharoit.
+
+Halol: aralash aniqlikdagi KV — prior art (KIVI, KVQuant); da'vo — qoida va o'lchov. Chegaraning
+absolyut qiymati 1e-30 dumda bo'sh — u **tartib** uchun, va eng yaxshi uchtalikda tartib aynan mos.
+To'liq hisobot: [docs/BOUND_ALLOC.md](docs/BOUND_ALLOC.md).
 
 ## Bekzodjon chegarasi: kvantlangan qator aslida qancha turadi (v0.18)
 

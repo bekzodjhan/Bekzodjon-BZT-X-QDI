@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — a measurement-first engineering programme for
 numerical formats, compression, AI memory and verification.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.18.0** · [o'zbekcha](README.uz.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.19.0** · [o'zbekcha](README.uz.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 18 March 2012
@@ -14,6 +14,35 @@ and testable. The rule here is simple: **a claim without a measurement is a hypo
 is labelled as one.**
 
 ---
+
+## Bits by the bound: the tail earns them (v0.19)
+
+The Bekzodjon bound also says how to *spend* a bit budget. Storing the distance at `b_i` bits of
+relative precision gives `delta_i <= d_i 2^-b_i`, so the cost is `sum c_i 2^(-2b_i)` with
+`c_i = d^2/(2p)`. Minimising under `sum b_i = B` is water filling, with a closed form:
+
+```
+b_i = ½ log2(c_i) + const,   const = B/n - mean(½ log2 c_i)
+```
+
+Bits go with `log(d^2/p)`: the head of the row (`p -> 1`) needs few, the tail (`p -> 0`) needs many.
+That is the opposite of what an `amax` scale does.
+
+| allocation | mean bits | KL (mean) | p99 | bits@head | bits@tail |
+|---|---|---|---|---|---|
+| uniform 8 | 8.00 | 5.459e-01 | 2.46e+00 | 8.0 | 8.0 |
+| uniform 16 | 16.00 | 3.629e-04 | 2.54e-03 | 16.0 | 16.0 |
+| head protect (top 1 % -> 16) | 8.08 | 5.455e-01 | 2.46e+00 | 16.0 | 8.1 |
+| **bound @ 8** | 8.00 | **5.522e-03** | 3.33e-02 | **5.5** | **13.1** |
+| **bound @ 12** | 12.00 | **5.370e-06** | 3.97e-05 | 15.3 | 20.2 |
+
+At the same 8 bits the bound allocation is **99x better** than uniform, and the `amax` heuristic
+(16 bits on the top 1 %) buys **nothing** — it lands exactly on uniform 8. Twelve bits of the bound
+beat sixteen bits uniform by 68x. 9 216 real attention rows, GPT-2, identical conditions.
+
+Honest: mixed-precision KV is prior art (KIVI, KVQuant); the claim is the rule and its measurement.
+The bound's absolute value is vacuous on a 1e-30 tail — it is used for *ordering*, and the top three
+orders agree exactly. Full account: [docs/BOUND_ALLOC.md](docs/BOUND_ALLOC.md).
 
 ## The Bekzodjon bound: what a quantised row really costs (v0.18)
 
@@ -130,7 +159,7 @@ bound (false on Voyager-1 data); "layers do not add up, so the allocator failed"
 cause, non-additivity is 19 % of it); and eight novelty claims that belong to zfp, SZ3, posit,
 KIVI, KVQuant, LLM.int8(), Pinsker and Gappa — see [docs/PRIOR_ART.md](docs/PRIOR_ART.md).
 
-**Quality:** 246 tests (242 pass, 4 skip), 86 % line coverage of `bztqdi/`, no randomness in the
+**Quality:** 255 tests (251 pass, 4 skip), 86 % line coverage of `bztqdi/`, no randomness in the
 package, `python3 -m proofs.round_bound` prints `PROOF OK`, and the synthesis is checked against
 the JSON it quotes (`experiments/synthesis/tests/test_consistency.py`).
 
