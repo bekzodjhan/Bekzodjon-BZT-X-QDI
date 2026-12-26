@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — a measurement-first engineering programme for
 numerical formats, compression, AI memory and verification.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.23.0** · [o'zbekcha](README.uz.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.24.0** · [o'zbekcha](README.uz.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 18 March 2012
@@ -14,6 +14,35 @@ and testable. The rule here is simple: **a claim without a measurement is a hypo
 is labelled as one.**
 
 ---
+
+## The floor: perplexity is blind, top-1 is not (v0.24)
+
+The sweep goes below 4 bits, and adds perplexity as the end metric.
+
+| bits | store | perplexity | vs baseline | top-1 agree |
+|---|---|---|---|---|
+| 3 | amax | 144.87 | **×6.16** | 0.2461 |
+| 3 | rel | 23.53 | **×1.00** | 0.9727 |
+| 3 | alloc | 23.60 | **×1.00** | 0.9707 |
+| 2 | amax | 2518.37 | **×107.06** | 0.0684 |
+| 2 | rel | 23.47 | **×1.00** | 0.9355 |
+| 2 | alloc | 23.53 | **×1.00** | 0.9434 |
+
+Baseline perplexity 23.524.
+
+`amax` collapses completely: ×6.16 at 3 bits and
+**×107** at 2 bits (2518 against 23.5), with top-1 at
+0.0684 — the model stops working. Relative storage at 2 bits keeps
+perplexity at **×1.00**, i.e. inside the noise, while its top-1
+falls to 0.9355. The allocation still pays there:
+0.9434 against 0.9355 — 6.5 % flips
+against 5.7 %, 12 % fewer.
+
+The lesson is that the metrics are not the same object. Perplexity watches the distribution and
+barely moves; top-1 watches the argmax and moves a lot; `amax` breaks both because it makes the
+relative error huge for small elements, where `delta^2/(2p)` explodes. Saying "2 bits is free at
+these perplexities" would be half the truth: the distribution survives, the decision does not.
+Full account: [docs/THREE_BITS.md](docs/THREE_BITS.md).
 
 ## Calibration robustness: it transfers (v0.23)
 
@@ -283,7 +312,7 @@ bound (false on Voyager-1 data); "layers do not add up, so the allocator failed"
 cause, non-additivity is 19 % of it); and eight novelty claims that belong to zfp, SZ3, posit,
 KIVI, KVQuant, LLM.int8(), Pinsker and Gappa — see [docs/PRIOR_ART.md](docs/PRIOR_ART.md).
 
-**Quality:** 281 tests (277 pass, 4 skip), 86 % line coverage of `bztqdi/`, no randomness in the
+**Quality:** 287 tests (283 pass, 4 skip), 86 % line coverage of `bztqdi/`, no randomness in the
 package, `python3 -m proofs.round_bound` prints `PROOF OK`, and the synthesis is checked against
 the JSON it quotes (`experiments/synthesis/tests/test_consistency.py`).
 

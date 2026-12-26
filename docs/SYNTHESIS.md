@@ -63,6 +63,7 @@
 | 15 | span qoidasi bashoratchi sifatida | `span_rule/results/span_rule.json` | `test_span_rule` (6) | **qisman tasdiqlandi** | zarur, yetarli emas: kalitlarda joy bor, foyda yo'q |
 | 16 | past byudjet: 4 bitda taqsimot yutadi | `low_budget/results/low_budget.json` | `test_low_budget` (7) | **o'lchandi** | bitta model/matn; 4 bitda loss shovqini |
 | 17 | kalibrlash mustahkamligi: o'tadi | `calib_robust/results/calib_robust.json` | `test_calib_robust` (5) | **o'lchandi** | ikki matn bir kitobdan; loss durang |
+| 18 | tub chegara: 2 bitda perplexity ×1.00, top-1 6.5 % | `three_bits/results/three_bits.json` | `test_three_bits` (6) | **o'lchandi** | bitta model; perplexity sezgir emas |
 
 ## 3. Da'volar bir-biriga qanday tayanadi
 
@@ -198,6 +199,13 @@ ALICE_LONG → ALICE `0.9759` vs
 `0.9922` vs
 `0.9766`. Loss — durang.
 Batafsil: `docs/CALIB_ROBUST.md`.
+
+### 4.2j Tub chegara — **PERPLEXITY KO'R**
+2 bit: `amax` ppl **×107**, `rel` **×1.00**
+(23.47 vs 23.52) lekin top-1 `0.9355`; `alloc`
+`0.9434`. 3 bit: `amax` ×6.16,
+`rel` ×1.00. Perplexity taqsimotni, top-1 qarorni o'lchaydi —
+ikkalasi ham kerak. Batafsil: `docs/THREE_BITS.md`.
 
 ### 4.3 "Qatlamlar qo'shilmaydi, shuning uchun allokator yutqazdi" — **URG'U O'ZGARDI**
 Qo'shilmaslik o'lchandi (κ = 1.13) va u **19% qoldiqni** tushuntiradi. Asosiy sabab —
