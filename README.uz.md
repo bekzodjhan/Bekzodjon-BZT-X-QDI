@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — sonli formatlar, siqish, AI xotirasi va
 verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.23.0** · [english](README.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.24.0** · [english](README.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 2012-yil 18-mart
@@ -11,6 +11,34 @@ verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 Bu repo o'sha gap tufayli bor. Yarim tugatib qo'yilgan yo'nalish — **ehtimollik 1 ga yaqin
 saqlanganda aslida nima bo'ladi** — endi tugatilgan, o'lchangan va test bilan qo'riqlangan.
 Qoida bitta: **o'lchovsiz da'vo — gipoteza, va u gipoteza deb yoziladi.**
+
+## Tub chegara: perplexity ko'r, top-1 ko'rmaydi (v0.24)
+
+Sweep 4 bitdan pastga tushadi va perplexity ni yakuniy metrika sifatida qo'shadi.
+
+| bit | saqlash | perplexity | baseline nisbatan | top-1 |
+|---|---|---|---|---|
+| 3 | amax | 144.87 | **×6.16** | 0.2461 |
+| 3 | rel | 23.53 | **×1.00** | 0.9727 |
+| 3 | alloc | 23.60 | **×1.00** | 0.9707 |
+| 2 | amax | 2518.37 | **×107.06** | 0.0684 |
+| 2 | rel | 23.47 | **×1.00** | 0.9355 |
+| 2 | alloc | 23.53 | **×1.00** | 0.9434 |
+
+Baseline perplexity `23.524`.
+
+`amax` butunlay yiqiladi: 3 bitda ×6.16, 2 bitda
+**×107** (2518 vs 23.5), top-1 `0.0684`
+— model ishlamaydi. Nisbiy saqlash 2 bitda perplexityni **×1.00**
+ushlab turadi (shovqin ichida), top-1 esa `0.9355` ga tushadi. Taqsimot
+u yerda ham yutadi: `0.9434` vs `0.9355` —
+6.5 % vs 5.7 % almashinuv (12 % kam).
+
+Saboq: metrikalar bir xil obyekt emas. Perplexity taqsimotni kuzatadi va deyarli qimirlamaydi;
+top-1 argmaxni kuzatadi va sezilarli qimirlaydi; `amax` ikkalasini ham buzadi, chunki kichik
+elementlarda nisbiy xatoni ulkan qiladi — `δ²/(2p)` portlaydi. "Bu perplexitylarda 2 bit bepul"
+deyish haqiqatning yarmi bo'lardi: taqsimot qoladi, qaror yo'qoladi.
+To'liq hisobot: [docs/THREE_BITS.md](docs/THREE_BITS.md).
 
 ## Kalibrlash mustahkamligi: o'tadi (v0.23)
 

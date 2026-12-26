@@ -1,0 +1,54 @@
+{
+  "tokens": 512,
+  "calib": 256,
+  "baseline_nll": 3.1580128718789324,
+  "baseline_perplexity": 23.52380464060669,
+  "budgets": {
+    "3": {
+      "amax": {
+        "nll": 4.9758661059296205,
+        "perplexity": 144.87424727052897,
+        "perplexity_ratio": 6.158623125973749,
+        "top1_agree": 0.24609375,
+        "bit_counts": 1
+      },
+      "rel": {
+        "nll": 3.1581985469867337,
+        "perplexity": 23.528172831088803,
+        "perplexity_ratio": 1.0001856923464911,
+        "top1_agree": 0.97265625,
+        "bit_counts": 1
+      },
+      "alloc": {
+        "nll": 3.1612297693981657,
+        "perplexity": 23.599600157238996,
+        "perplexity_ratio": 1.0032220772868292,
+        "top1_agree": 0.970703125,
+        "bit_counts": 3
+      }
+    },
+    "2": {
+      "amax": {
+        "nll": 7.831366265799463,
+        "perplexity": 2518.367783766416,
+        "perplexity_ratio": 107.05614258584767,
+        "top1_agree": 0.068359375,
+        "bit_counts": 1
+      },
+      "rel": {
+        "nll": 3.155581787375169,
+        "perplexity": 23.466685742241566,
+        "perplexity_ratio": 0.9975718681889355,
+        "top1_agree": 0.935546875,
+        "bit_counts": 1
+      },
+      "alloc": {
+        "nll": 3.1581370857526574,
+        "perplexity": 23.526726804988773,
+        "perplexity_ratio": 1.0001242215885877,
+        "top1_agree": 0.943359375,
+        "bit_counts": 3
+      }
+    }
+  }
+}
