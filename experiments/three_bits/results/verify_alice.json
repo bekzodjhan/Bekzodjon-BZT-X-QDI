@@ -1,0 +1,27 @@
+{
+  "tokens": 663,
+  "budget": 2,
+  "calibrated_on": "ALICE_LONG",
+  "baseline_nll": 3.1386869400165405,
+  "baseline_perplexity": 23.07355000396706,
+  "stores": {
+    "amax": {
+      "nll": 8.536811010912155,
+      "perplexity": 5099.057567305801,
+      "perplexity_ratio": 220.9914627974071,
+      "top1_agree": 0.042232277526395176
+    },
+    "rel": {
+      "nll": 3.144710370903298,
+      "perplexity": 23.212951353448698,
+      "perplexity_ratio": 1.0060416082249013,
+      "top1_agree": 0.9276018099547512
+    },
+    "alloc": {
+      "nll": 3.14203493945795,
+      "perplexity": 23.15092969779782,
+      "perplexity_ratio": 1.0033536102514549,
+      "top1_agree": 0.9230769230769231
+    }
+  }
+}

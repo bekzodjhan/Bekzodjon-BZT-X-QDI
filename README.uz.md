@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — sonli formatlar, siqish, AI xotirasi va
 verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.24.0** · [english](README.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.24.1** · [english](README.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 2012-yil 18-mart
@@ -39,6 +39,13 @@ top-1 argmaxni kuzatadi va sezilarli qimirlaydi; `amax` ikkalasini ham buzadi, c
 elementlarda nisbiy xatoni ulkan qiladi — `δ²/(2p)` portlaydi. "Bu perplexitylarda 2 bit bepul"
 deyish haqiqatning yarmi bo'lardi: taqsimot qoladi, qaror yo'qoladi.
 To'liq hisobot: [docs/THREE_BITS.md](docs/THREE_BITS.md).
+
+**Ikkinchi matn (WP-18b).** 2-bitli perplexity invariantiya ALICE da **takrorlandi** (663 token,
+taqsimot *boshqa* matnda kalibrlangan): ppl ×1.006, `amax` u yerda
+undan ham yomon (×221). Taqsimotning top-1 yutug'i 2 bitda
+**takrorlanmadi** (`0.9231` vs `0.9276` — biroz
+yomonroq, perplexity si esa bir oz yaxshiroq). 4 bitda o'tgan edi (WP-17), 2 bitda — yo'q: da'vo
+chegarasi yozib qo'yildi va test bilan qulflandi.
 
 ## Kalibrlash mustahkamligi: o'tadi (v0.23)
 
