@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — a measurement-first engineering programme for
 numerical formats, compression, AI memory and verification.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.24.2** · [o'zbekcha](README.uz.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.25.0** · [o'zbekcha](README.uz.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 18 March 2012
@@ -14,6 +14,36 @@ and testable. The rule here is simple: **a claim without a measurement is a hypo
 is labelled as one.**
 
 ---
+
+## The margin weight: derived, moves, loses — thread closed (v0.25)
+
+Top-1 is decided by the margin `m = s_(1) - s_(2) = log(p_(1)/p_(2))`, not by the KL. A channel
+error shifts the margin by `dq_c delta_c / sqrt(d)`, so the flip scale is `(dq_c/m)^2` and the
+derived weight is
+
+```
+w_c = sum_rows (q_(1),c - q_(2),c)^2 / m_i^2
+```
+
+At 4 bits, calibrated on `ALICE_LONG`, measured on `ALICE`:
+
+| store | perplexity | vs baseline | top-1 |
+|---|---|---|---|
+| `rel` (uniform) | 23.066 | ×1.000 | **0.9744** |
+| `var` (KL sensitivity) | 23.062 | ×1.000 | 0.9759 |
+| `margin` | 23.243 | ×1.007 | **0.9442** |
+
+The margin weight has 23.8 bits of span, so it certainly moves — in the wrong
+direction: top-1 falls 3.0 points below
+uniform, and perplexity rises. The variance weight is neutral.
+
+Three weights have now been tried at the channel level: the Fisher guess (lost), the derived KL
+sensitivity (neutral to marginal), and the derived argmax margin (lost by 3 points). **Channel-level
+allocation is not the lever.** The levers are the currency (relative storage: 33x on row KL,
+perplexity ×1.00 at 2 bits) and the row-level allocation (99x, WP-13). The refusal is the useful
+part: there are now three measured attempts and a reason before anyone spends a quarter on the same
+idea.
+Full account: [docs/MARGIN_WEIGHT.md](docs/MARGIN_WEIGHT.md).
 
 ## The floor: perplexity is blind, top-1 is not (v0.24)
 
@@ -325,7 +355,7 @@ bound (false on Voyager-1 data); "layers do not add up, so the allocator failed"
 cause, non-additivity is 19 % of it); and eight novelty claims that belong to zfp, SZ3, posit,
 KIVI, KVQuant, LLM.int8(), Pinsker and Gappa — see [docs/PRIOR_ART.md](docs/PRIOR_ART.md).
 
-**Quality:** 294 tests (290 pass, 4 skip), 86 % line coverage of `bztqdi/`, no randomness in the
+**Quality:** 298 tests (294 pass, 4 skip), 86 % line coverage of `bztqdi/`, no randomness in the
 package, `python3 -m proofs.round_bound` prints `PROOF OK`, and the synthesis is checked against
 the JSON it quotes (`experiments/synthesis/tests/test_consistency.py`).
 
