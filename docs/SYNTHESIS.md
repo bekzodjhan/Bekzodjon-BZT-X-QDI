@@ -67,6 +67,7 @@
 | 19 | marja og'irligi: kanal taqsimoti **rad etildi** | `margin_weight/results/margin_weight.json` | `test_margin_weight` (4) | **rad etildi (o'lchandi)** | uch og'irlik sinandi; kanal — tutqich emas |
 | 20 | **token taqsimoti: 4 bitda yutadi** (2.4× va 1.1× kam almashinuv) | `token_alloc/results/*.json` | `test_token_alloc` (6) | **yutdi (o'lchandi)** | probe-pass shu ketma-ketlikda; sink bashorati **rad etildi** |
 | 21 | taqsimot **oynasi**: yutuq faqat 4 bitda (6 va 3 da yutqazadi) | `floor_sweep`, `spread_cap` | `test_alloc_window` (5) | **o'lchandi** | cap 6 bitni qutqarmadi |
+| 22 | span darvozasi: **o'chmaydi** (eng tor qatlam 3.8 bit) | `span_gate/results/span_gate.json` | `test_span_gate` (4) | **rad etildi (o'lchandi)** | span harakatni darvozalaydi, foydani emas |
 
 ## 3. Da'volar bir-biriga qanday tayanadi
 

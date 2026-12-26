@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — sonli formatlar, siqish, AI xotirasi va
 verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.27.0** · [english](README.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.28.0** · [english](README.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 2012-yil 18-mart
@@ -40,6 +40,12 @@ else:            uniform nisbiy saqlash
 
 Algoritm universal emas — u **4-bitli rejim**. Perplexity hech qayerda qimirlamaydi
 (`×0.999…×1.006`). To'liq hisobot: [docs/ALLOC_WINDOW.md](docs/ALLOC_WINDOW.md).
+
+**Span darvozasi (WP-23).** Tabiiy davo — faqat og'irliklari `span > 1 bit` bo'lgan qatlamlarda
+taqsimlash edi. U **hech qachon ochilmaydi**: eng tor qatlam 3.8 bit, shuning
+uchun 1–2 bitlik darvoza 12 qatlamning hammasida taqsimlaydi va natija `ungated` bilan bir xil.
+6-bitli yutqaziq hamma joyda joy borligida ham saqlanadi — bu span **harakatni**, foyda yo'nalishini
+emas, darvozalashini **uchinchi marta** tasdiqlaydi. Darvoza — yozib qo'yilgan boshi berk ko'cha.
 
 ## Token taqsimoti: **birinchi yutgan algoritm** (v0.26)
 
