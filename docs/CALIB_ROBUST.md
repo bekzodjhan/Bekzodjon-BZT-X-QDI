@@ -32,6 +32,14 @@ faqat kalibrlangan qatorlarda bo'lsa, u haqiqiy tizimda foydasiz (yangi matnda y
 holatning uchalasida ham yutuq saqlanib qoldi — demak og'irlik **matn tuzilishiga** bog'liq, aniq
 tokenlarga emas.
 
+## 1b. WP-18c tuzatishi (keyinroq qo'shildi)
+
+Keyingi zarba (`docs/THREE_BITS.md`, 5-bo'lim) matnlararo o'tishni **3 va 2 bitda takrorlay olmadi**:
+`ALICE` da `alloc` `rel` dan `−0.0075` (3 bit) va `−0.0045` (2 bit) ga **yomonroq**. Shuning uchun
+bu hujjatdagi "matnlararo o'tadi" da'vosi **pasaytiriladi**: u faqat **4 bitda va `+0.0015`**
+(marginal) bilan kuzatilgan. O'z-o'zini ushlab turilgan yarimdagi yutuq (`0.9961` vs `0.9766`)
+**o'z kuchida qoladi**.
+
 ## 2. Halol chegaralar
 
 - Ikki matn ham bir xil kitobdan (Alice); boshqa janr/modelda tekshirilmagan.

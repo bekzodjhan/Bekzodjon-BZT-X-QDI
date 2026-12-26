@@ -63,7 +63,7 @@
 | 15 | span qoidasi bashoratchi sifatida | `span_rule/results/span_rule.json` | `test_span_rule` (6) | **qisman tasdiqlandi** | zarur, yetarli emas: kalitlarda joy bor, foyda yo'q |
 | 16 | past byudjet: 4 bitda taqsimot yutadi | `low_budget/results/low_budget.json` | `test_low_budget` (7) | **o'lchandi** | bitta model/matn; 4 bitda loss shovqini |
 | 17 | kalibrlash mustahkamligi: o'tadi | `calib_robust/results/calib_robust.json` | `test_calib_robust` (5) | **o'lchandi** | ikki matn bir kitobdan; loss durang |
-| 18 | tub chegara: 2 bitda perplexity ×1.00 (2 matnda), taqsimot yutug'i 2 bitda o'tmaydi | `three_bits/results/{three_bits,verify_alice}.json` | `test_three_bits` (6) + `test_verify_alice` (4) | **o'lchandi** | `alloc` yutug'i 2 bitda matnlararo **rad etildi** |
+| 18 | tub chegara + chegara xaritasi: 2 bitda perplexity ×1.00 (2 matnda); matnlararo yutuq faqat 4 bitda | `three_bits/results/*.json` | `test_three_bits` (6) + `test_verify_alice` (4) + `test_boundary` (3) | **o'lchandi va tuzatildi** | WP-17 ning matnlararo da'vosi **pasaytirildi** |
 
 ## 3. Da'volar bir-biriga qanday tayanadi
 

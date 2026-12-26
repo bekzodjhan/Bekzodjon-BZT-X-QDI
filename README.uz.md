@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — sonli formatlar, siqish, AI xotirasi va
 verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.24.1** · [english](README.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.24.2** · [english](README.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 2012-yil 18-mart
@@ -46,6 +46,12 @@ undan ham yomon (×221). Taqsimotning top-1 yutug'i 2 bitda
 **takrorlanmadi** (`0.9231` vs `0.9276` — biroz
 yomonroq, perplexity si esa bir oz yaxshiroq). 4 bitda o'tgan edi (WP-17), 2 bitda — yo'q: da'vo
 chegarasi yozib qo'yildi va test bilan qulflandi.
+
+**Chegara xaritasi (WP-18c).** `ALICE` da, matnlararo: 2 bitda taqsimot `−0.0045`, 3 bitda `−0.0075`
+bilan **yomonroq**, 4 bitda `+0.0015` bilan **yaxshiroq**. Shuning uchun WP-17 dagi matnlararo da'vo
+**4 bitda marginal** darajaga **pasaytiriladi**: pastda takrorlanmadi. O'z-o'zini kalibrlash yutug'i
+(`0.9961` vs `0.9766`) o'z kuchida; `rel` ning 2-bitli perplexity invariantiya si hamma joyda
+barqaror (`×1.003…×1.009`). Natijaning o'zi da'voni tuzatishga majbur qildi.
 
 ## Kalibrlash mustahkamligi: o'tadi (v0.23)
 

@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — a measurement-first engineering programme for
 numerical formats, compression, AI memory and verification.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.24.1** · [o'zbekcha](README.uz.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.24.2** · [o'zbekcha](README.uz.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 18 March 2012
@@ -50,6 +50,12 @@ there (×221). The allocation's top-1 edge does **not** replicate at 2
 bits (0.9231 against 0.9276, slightly worse, though its
 perplexity is marginally better). At 4 bits it transferred (WP-17); at 2 bits it does not — the
 boundary of the claim, recorded and pinned by a test.
+
+**Boundary map (wp-18c).** On `ALICE`, cross-text: at 2 bits the allocation is worse by −0.0045, at
+3 bits worse by −0.0075, at 4 bits better by +0.0015. So the cross-text edge of WP-17 is **downgraded
+to marginal at 4 bits**: it does not reproduce below that. The self-calibrated win (0.9961 against
+0.9766 on a held-out half) stands, and the 2-bit perplexity invariance of relative storage holds
+everywhere (×1.003…×1.009). The result forced its own revision.
 
 ## Calibration robustness: it transfers (v0.23)
 
@@ -319,7 +325,7 @@ bound (false on Voyager-1 data); "layers do not add up, so the allocator failed"
 cause, non-additivity is 19 % of it); and eight novelty claims that belong to zfp, SZ3, posit,
 KIVI, KVQuant, LLM.int8(), Pinsker and Gappa — see [docs/PRIOR_ART.md](docs/PRIOR_ART.md).
 
-**Quality:** 291 tests (287 pass, 4 skip), 86 % line coverage of `bztqdi/`, no randomness in the
+**Quality:** 294 tests (290 pass, 4 skip), 86 % line coverage of `bztqdi/`, no randomness in the
 package, `python3 -m proofs.round_bound` prints `PROOF OK`, and the synthesis is checked against
 the JSON it quotes (`experiments/synthesis/tests/test_consistency.py`).
 
