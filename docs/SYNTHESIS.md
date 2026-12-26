@@ -66,6 +66,7 @@
 | 18 | tub chegara + chegara xaritasi: 2 bitda perplexity ×1.00 (2 matnda); matnlararo yutuq faqat 4 bitda | `three_bits/results/*.json` | `test_three_bits` (6) + `test_verify_alice` (4) + `test_boundary` (3) | **o'lchandi va tuzatildi** | WP-17 ning matnlararo da'vosi **pasaytirildi** |
 | 19 | marja og'irligi: kanal taqsimoti **rad etildi** | `margin_weight/results/margin_weight.json` | `test_margin_weight` (4) | **rad etildi (o'lchandi)** | uch og'irlik sinandi; kanal — tutqich emas |
 | 20 | **token taqsimoti: 4 bitda yutadi** (2.4× va 1.1× kam almashinuv) | `token_alloc/results/*.json` | `test_token_alloc` (6) | **yutdi (o'lchandi)** | probe-pass shu ketma-ketlikda; sink bashorati **rad etildi** |
+| 21 | taqsimot **oynasi**: yutuq faqat 4 bitda (6 va 3 da yutqazadi) | `floor_sweep`, `spread_cap` | `test_alloc_window` (5) | **o'lchandi** | cap 6 bitni qutqarmadi |
 
 ## 3. Da'volar bir-biriga qanday tayanadi
 
@@ -222,6 +223,13 @@ ALICE `0.9894` vs rel `0.9744`
 (2.56 % → 1.06 %); ALICE_LONG `0.9805` vs
 `0.9785`. Perplexity ×1.000. 2 bitda yutqazadi.
 Sink bashorati **rad etildi** (sink eng ko'p bit oladi). Batafsil: `docs/TOKEN_ALLOC.md`.
+
+### 4.2m Taqsimot **oynasi** — 4 bit
+Pol 2: 6 bit `0.9925` (rel `0.9955`),
+**4 bit `0.9894` (rel `0.9744`)**,
+3 bit `0.9578` (rel `0.9653`).
+Cap 1/2 4 bitda yutuqni saqlaydi, 6 bitni **qutqarmaydi**. Amaliy qoida: 4 bitda token taqsimoti,
+aks holda uniform nisbiy. Batafsil: `docs/ALLOC_WINDOW.md`.
 
 ### 4.3 "Qatlamlar qo'shilmaydi, shuning uchun allokator yutqazdi" — **URG'U O'ZGARDI**
 Qo'shilmaslik o'lchandi (κ = 1.13) va u **19% qoldiqni** tushuntiradi. Asosiy sabab —

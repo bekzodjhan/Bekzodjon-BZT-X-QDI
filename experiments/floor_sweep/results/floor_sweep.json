@@ -1,0 +1,64 @@
+{
+  "evaluated_on": "ALICE",
+  "b_min": 2,
+  "calibration": "probe pass on the same sequence",
+  "budgets": {
+    "6": {
+      "tokens": 663,
+      "baseline_perplexity": 23.07355000396706,
+      "stores": {
+        "rel": {
+          "perplexity": 23.097032691081413,
+          "perplexity_ratio": 1.0010177318665883,
+          "top1_agree": 0.995475113122172
+        },
+        "token": {
+          "perplexity": 23.069895915546685,
+          "perplexity_ratio": 0.999841633020504,
+          "top1_agree": 0.9924585218702866
+        }
+      },
+      "token_bits_min": 4,
+      "token_bits_max": 11,
+      "levels": 8
+    },
+    "4": {
+      "tokens": 663,
+      "baseline_perplexity": 23.07355000396706,
+      "stores": {
+        "rel": {
+          "perplexity": 23.06645486324188,
+          "perplexity_ratio": 0.9996924989555591,
+          "top1_agree": 0.9743589743589743
+        },
+        "token": {
+          "perplexity": 23.068186290289024,
+          "perplexity_ratio": 0.9997675384291921,
+          "top1_agree": 0.9894419306184012
+        }
+      },
+      "token_bits_min": 2,
+      "token_bits_max": 9,
+      "levels": 8
+    },
+    "3": {
+      "tokens": 663,
+      "baseline_perplexity": 23.07355000396706,
+      "stores": {
+        "rel": {
+          "perplexity": 23.192915323583783,
+          "perplexity_ratio": 1.0051732533396986,
+          "top1_agree": 0.9653092006033183
+        },
+        "token": {
+          "perplexity": 23.16192294111892,
+          "perplexity_ratio": 1.0038300537687814,
+          "top1_agree": 0.9577677224736049
+        }
+      },
+      "token_bits_min": 2,
+      "token_bits_max": 8,
+      "levels": 7
+    }
+  }
+}

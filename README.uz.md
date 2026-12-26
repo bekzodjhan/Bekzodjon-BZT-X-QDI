@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — sonli formatlar, siqish, AI xotirasi va
 verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.26.0** · [english](README.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.27.0** · [english](README.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 2012-yil 18-mart
@@ -11,6 +11,35 @@ verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 Bu repo o'sha gap tufayli bor. Yarim tugatib qo'yilgan yo'nalish — **ehtimollik 1 ga yaqin
 saqlanganda aslida nima bo'ladi** — endi tugatilgan, o'lchangan va test bilan qo'riqlangan.
 Qoida bitta: **o'lchovsiz da'vo — gipoteza, va u gipoteza deb yoziladi.**
+
+## Taqsimot oynasi: **nuqta**, oraliq emas (v0.27)
+
+WP-20 ning 4-bitli yutug'i ikki tomondan tekshirildi. Pol 2 bitda (ALICE, probe-then-store):
+
+| bit | `rel` top-1 | `token` top-1 | farq |
+|---|---|---|---|
+| 6 | 0.9955 | 0.9925 | −0.30 |
+| **4** | 0.9744 | **0.9894** | **+1.51** |
+| 3 | 0.9653 | 0.9578 | −0.75 |
+
+Tarqoqlikni cheklash (`b_t = clip(budget ± cap)`) 4-bitli yutuqni **saqlaydi** (cap 2 —
+`0.9894`, cheklovsiz bilan bir xil), lekin 6 bitni **qutqarmaydi**:
+cap 1 `0.9894`, cap 2 `0.9925` — uniform
+`0.9955` dan past.
+
+Uch chegara, uch sabab: 6 bitda uniform allaqachon 0.45 % almashinuvda — taqsimlash uchun narsa yo'q,
+har qanday tarqoqlik esa qimmat. 4 bitda byudjet tor ham, keng ham — yagona ishlaydigan nuqta.
+3 bit va undan pastda pol bog'lanadi.
+
+Amaliy qoida:
+
+```
+if budget == 4:  token taqsimoti (b_t = clip(½log₂w_t + c, 2, 6))
+else:            uniform nisbiy saqlash
+```
+
+Algoritm universal emas — u **4-bitli rejim**. Perplexity hech qayerda qimirlamaydi
+(`×0.999…×1.006`). To'liq hisobot: [docs/ALLOC_WINDOW.md](docs/ALLOC_WINDOW.md).
 
 ## Token taqsimoti: **birinchi yutgan algoritm** (v0.26)
 

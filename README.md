@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — a measurement-first engineering programme for
 numerical formats, compression, AI memory and verification.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.26.0** · [o'zbekcha](README.uz.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.27.0** · [o'zbekcha](README.uz.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 18 March 2012
@@ -14,6 +14,36 @@ and testable. The rule here is simple: **a claim without a measurement is a hypo
 is labelled as one.**
 
 ---
+
+## The allocation window: a point, not a range (v0.27)
+
+The 4-bit win of WP-20 was tested from both sides. Floor at 2 bits (ALICE, probe-then-store):
+
+| bits | `rel` top-1 | `token` top-1 | difference |
+|---|---|---|---|
+| 6 | 0.9955 | 0.9925 | −0.30 |
+| **4** | 0.9744 | **0.9894** | **+1.51** |
+| 3 | 0.9653 | 0.9578 | −0.75 |
+
+Capping the spread (`b_t = clip(budget ± cap)`) keeps the 4-bit win — cap 2 gives
+0.9894, the same as unbounded — but does **not** save 6 bits: cap 1
+(0.9894) and cap 2 (0.9925) both stay
+below uniform's 0.9955.
+
+Three edges, three reasons. At 6 bits uniform relative storage is already at 0.45 % flips, so there
+is nothing to allocate and any spread costs. At 4 bits the budget is tight enough to matter and wide
+enough to move, which is the only place the allocation pays. At 3 bits and below the floor binds and
+the spread collapses.
+
+The honest product rule that comes out of it:
+
+```
+if budget == 4:  token allocation (b_t = clip(½ log2 w_t + c, 2, 6))
+else:            uniform relative storage
+```
+
+The algorithm is not universal; it is a 4-bit regime. Perplexity never moves (×0.999…×1.006).
+Full account: [docs/ALLOC_WINDOW.md](docs/ALLOC_WINDOW.md).
 
 ## Token allocation: the first winning algorithm (v0.26)
 
@@ -386,7 +416,7 @@ bound (false on Voyager-1 data); "layers do not add up, so the allocator failed"
 cause, non-additivity is 19 % of it); and eight novelty claims that belong to zfp, SZ3, posit,
 KIVI, KVQuant, LLM.int8(), Pinsker and Gappa — see [docs/PRIOR_ART.md](docs/PRIOR_ART.md).
 
-**Quality:** 304 tests (300 pass, 4 skip), 86 % line coverage of `bztqdi/`, no randomness in the
+**Quality:** 309 tests (305 pass, 4 skip), 86 % line coverage of `bztqdi/`, no randomness in the
 package, `python3 -m proofs.round_bound` prints `PROOF OK`, and the synthesis is checked against
 the JSON it quotes (`experiments/synthesis/tests/test_consistency.py`).
 
