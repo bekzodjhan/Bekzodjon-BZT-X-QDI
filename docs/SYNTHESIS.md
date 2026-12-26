@@ -62,6 +62,7 @@
 | 14 | yopiq sikl: nisbiy saqlash 8 bitda 33×; span qoidasi | `closed_loop/results/{closed_loop,spans}.json` | `test_closed_loop` (7) | **o'lchandi** | kanal taqsimoti no-op (0.68 bit oraliq) |
 | 15 | span qoidasi bashoratchi sifatida | `span_rule/results/span_rule.json` | `test_span_rule` (6) | **qisman tasdiqlandi** | zarur, yetarli emas: kalitlarda joy bor, foyda yo'q |
 | 16 | past byudjet: 4 bitda taqsimot yutadi | `low_budget/results/low_budget.json` | `test_low_budget` (7) | **o'lchandi** | bitta model/matn; 4 bitda loss shovqini |
+| 17 | kalibrlash mustahkamligi: o'tadi | `calib_robust/results/calib_robust.json` | `test_calib_robust` (5) | **o'lchandi** | ikki matn bir kitobdan; loss durang |
 
 ## 3. Da'volar bir-biriga qanday tayanadi
 
@@ -187,6 +188,16 @@ top-1 `0.9785`; `alloc` top-1 `0.9883`
 (almashinuv 2.15 % → 1.17 %). 6 bitda `alloc` Δloss `+0.0004` vs
 `rel` `+0.0010`. 8 bitda farq yo'q (oraliq 3.96 bit).
 Batafsil: `docs/LOW_BUDGET.md`.
+
+### 4.2i Kalibrlash mustahkamligi — **FIT EMAS**
+4 bit, kalibrlash 1-yarim, o'lchov **ushlab turilgan 2-yarim**:
+`alloc` `0.9961` vs `rel`
+`0.9766`. Matnlararo:
+ALICE_LONG → ALICE `0.9759` vs
+`0.9744`; teskari
+`0.9922` vs
+`0.9766`. Loss — durang.
+Batafsil: `docs/CALIB_ROBUST.md`.
 
 ### 4.3 "Qatlamlar qo'shilmaydi, shuning uchun allokator yutqazdi" — **URG'U O'ZGARDI**
 Qo'shilmaslik o'lchandi (κ = 1.13) va u **19% qoldiqni** tushuntiradi. Asosiy sabab —

@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — a measurement-first engineering programme for
 numerical formats, compression, AI memory and verification.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.22.0** · [o'zbekcha](README.uz.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.23.0** · [o'zbekcha](README.uz.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 18 March 2012
@@ -14,6 +14,32 @@ and testable. The rule here is simple: **a claim without a measurement is a hypo
 is labelled as one.**
 
 ---
+
+## Calibration robustness: it transfers (v0.23)
+
+At 4 bits the allocation halved the top-1 flips (WP-16) — on the rows it was calibrated on. A gain
+that lives only on its own data is a fit. This is the test that decides it, at 4 bits, against
+uniform relative storage at the same budget:
+
+| case | `rel` top-1 | **`alloc` top-1** | `rel` 2nd half | **`alloc` 2nd half** |
+|---|---|---|---|---|
+| self: 1-yarim → 2-yarim | 0.9785 | 0.9883 | 0.9766 | **0.9961** |
+| cross: ALICE_LONG → ALICE | 0.9744 | 0.9759 | 0.9699 | **0.9759** |
+| cross: ALICE → ALICE_LONG | 0.9785 | 0.9863 | 0.9766 | **0.9922** |
+
+Calibration is the first half of `ALICE_LONG`; the second half is held out, and it gains
+0.9961 against
+0.9766 — more than the full sequence,
+so it is not a fit. Cross-text it also holds: weights calibrated on `ALICE_LONG` still help on
+`ALICE` (0.9759 vs
+0.9744), and the reverse direction gains 1.5 points
+on the held-out half (0.9922 vs
+0.9766).
+
+Said plainly: the loss is a wash in every case (all deltas under 0.005). The allocation buys
+**stability** — fewer top-1 flips — not loss. Both texts are from the same book and the budget is a
+single point (4 bits); the cross-direction gain on `ALICE` is at the edge of significance.
+Full account: [docs/CALIB_ROBUST.md](docs/CALIB_ROBUST.md).
 
 ## Low budget: where the currency splits (v0.22)
 
@@ -252,7 +278,7 @@ bound (false on Voyager-1 data); "layers do not add up, so the allocator failed"
 cause, non-additivity is 19 % of it); and eight novelty claims that belong to zfp, SZ3, posit,
 KIVI, KVQuant, LLM.int8(), Pinsker and Gappa — see [docs/PRIOR_ART.md](docs/PRIOR_ART.md).
 
-**Quality:** 275 tests (271 pass, 4 skip), 86 % line coverage of `bztqdi/`, no randomness in the
+**Quality:** 280 tests (276 pass, 4 skip), 86 % line coverage of `bztqdi/`, no randomness in the
 package, `python3 -m proofs.round_bound` prints `PROOF OK`, and the synthesis is checked against
 the JSON it quotes (`experiments/synthesis/tests/test_consistency.py`).
 
