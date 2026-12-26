@@ -67,10 +67,31 @@ ALICE (663 token), taqsimot **boshqa matnda** kalibrlangan:
    `×1.006`) bo'lsa ham. 4 bitda o'tgan edi (WP-17), 2 bitda — yo'q.
    Demak yutuqning chegarasi bor: **4 bit atrofida o'tadi, 2 bitda yo'qoladi**. Bu ham yozildi.
 
-## 5. Qayta chiqarish
+
+## 5. Chegara xaritasi (WP-18c) — **da'vo pasaytirildi**
+
+`ALICE` da, taqsimot `ALICE_LONG` da kalibrlangan (matnlararo ko'chirish):
+
+| bit | `rel` top-1 | `alloc` top-1 | farq | ppl (rel / alloc) |
+|---|---|---|---|---|
+| 2 | 0.9276 | 0.9231 | **-0.0045** | 1.006 / 1.003 |
+| 3 | 0.9653 | 0.9578 | **-0.0075** | 1.005 / 1.009 |
+| 4 | 0.9744 | 0.9759 | **+0.0015** | — |
+
+- **2 va 3 bitda taqsimot yutqazadi** (`−0.0045`, `−0.0075`).
+- **4 bitda** yutadi, lekin `+0.0015` — **ishonch chegarasida**.
+- **`rel` ning perplexity invariantiya si** esa hamma joyda barqaror (`×1.003…×1.009`).
+
+**Xulosa (WP-17 ga tuzatish):** matnlararo o'tish faqat **4 bitda va juda kichik** farq bilan
+kuzatildi; 3 va 2 bitda **takrorlanmadi**. Shuning uchun WP-17 dagi "matnlararo o'tadi" da'vosi
+**pasaytiriladi**: o'z-o'zini ushlab turilgan yarimda yutuq aniq (WP-17: `0.9961` vs `0.9766`),
+matnlararo esa **chegarada**. Bu — natijaning o'zi bizni tuzatishga majbur qilgan joy.
+
+## 6. Qayta chiqarish
 
 ```bash
 python3 -m experiments.three_bits.run          # ~8 daqiqa, 2 byudjet × 3 saqlash
 python3 -m experiments.three_bits.verify_alice  # ~5 daqiqa, ikkinchi matn
-python3 -m pytest experiments/three_bits -q  # 10 test
+python3 -m experiments.three_bits.boundary      # ~4 daqiqa, 3 bit
+python3 -m pytest experiments/three_bits -q  # 13 test
 ```
