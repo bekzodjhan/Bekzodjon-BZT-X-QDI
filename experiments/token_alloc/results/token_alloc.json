@@ -1,0 +1,48 @@
+{
+  "calibration": "probe pass on the same sequence (ALICE)",
+  "evaluated_on": "ALICE",
+  "cross_text": false,
+  "token_span_bits": 15.232516017051344,
+  "budgets": {
+    "4": {
+      "tokens": 663,
+      "baseline_perplexity": 23.07355000396706,
+      "stores": {
+        "rel": {
+          "perplexity": 23.06645486324188,
+          "perplexity_ratio": 0.9996924989555591,
+          "top1_agree": 0.9743589743589743
+        },
+        "token": {
+          "perplexity": 23.068186290289024,
+          "perplexity_ratio": 0.9997675384291921,
+          "top1_agree": 0.9894419306184012
+        }
+      },
+      "bits_at_sink": 7.583333333333333,
+      "bits_at_lowest_weight": 2.3333333333333335,
+      "token_bits_min": 2,
+      "token_bits_max": 9
+    },
+    "2": {
+      "tokens": 663,
+      "baseline_perplexity": 23.07355000396706,
+      "stores": {
+        "rel": {
+          "perplexity": 23.212951353448698,
+          "perplexity_ratio": 1.0060416082249013,
+          "top1_agree": 0.9276018099547512
+        },
+        "token": {
+          "perplexity": 23.314951228168507,
+          "perplexity_ratio": 1.0104622489456516,
+          "top1_agree": 0.9110105580693816
+        }
+      },
+      "bits_at_sink": 5.583333333333333,
+      "bits_at_lowest_weight": 1.0,
+      "token_bits_min": 1,
+      "token_bits_max": 7
+    }
+  }
+}

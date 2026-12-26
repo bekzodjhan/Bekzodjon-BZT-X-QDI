@@ -65,6 +65,7 @@
 | 17 | kalibrlash mustahkamligi: o'tadi | `calib_robust/results/calib_robust.json` | `test_calib_robust` (5) | **o'lchandi** | ikki matn bir kitobdan; loss durang |
 | 18 | tub chegara + chegara xaritasi: 2 bitda perplexity ×1.00 (2 matnda); matnlararo yutuq faqat 4 bitda | `three_bits/results/*.json` | `test_three_bits` (6) + `test_verify_alice` (4) + `test_boundary` (3) | **o'lchandi va tuzatildi** | WP-17 ning matnlararo da'vosi **pasaytirildi** |
 | 19 | marja og'irligi: kanal taqsimoti **rad etildi** | `margin_weight/results/margin_weight.json` | `test_margin_weight` (4) | **rad etildi (o'lchandi)** | uch og'irlik sinandi; kanal — tutqich emas |
+| 20 | **token taqsimoti: 4 bitda yutadi** (2.4× va 1.1× kam almashinuv) | `token_alloc/results/*.json` | `test_token_alloc` (6) | **yutdi (o'lchandi)** | probe-pass shu ketma-ketlikda; sink bashorati **rad etildi** |
 
 ## 3. Da'volar bir-biriga qanday tayanadi
 
@@ -214,6 +215,13 @@ ikkalasi ham kerak. Batafsil: `docs/THREE_BITS.md`.
 perplexity ×1.007. Uch og'irlik (Fisher, `Var_p(q)`, marja) —
 kanal darajasida hech biri uniform'dan ishonchli yaxshi emas. Tutqich: **valyuta** va **qator
 darajasi**. Batafsil: `docs/MARGIN_WEIGHT.md`.
+
+### 4.2l Token taqsimoti — **BIRINCHI YUTGAN ALGORITM**
+`w_t = Σ p(1−p)s²`, `b_t = ½log₂w_t + c`, probe-pass shu ketma-ketlikda. 4 bit:
+ALICE `0.9894` vs rel `0.9744`
+(2.56 % → 1.06 %); ALICE_LONG `0.9805` vs
+`0.9785`. Perplexity ×1.000. 2 bitda yutqazadi.
+Sink bashorati **rad etildi** (sink eng ko'p bit oladi). Batafsil: `docs/TOKEN_ALLOC.md`.
 
 ### 4.3 "Qatlamlar qo'shilmaydi, shuning uchun allokator yutqazdi" — **URG'U O'ZGARDI**
 Qo'shilmaslik o'lchandi (κ = 1.13) va u **19% qoldiqni** tushuntiradi. Asosiy sabab —
