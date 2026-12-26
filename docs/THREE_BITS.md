@@ -46,9 +46,31 @@ esa yo'qoladi. Ikkalasi ham yozildi.
   qulflandi; boshqa matnda takrorlanishi kerak.
 - `alloc` ning 2 bitdagi yutug'i (`+0.8` punkt top-1) — kichik, lekin `rel` ustida.
 
-## 3. Qayta chiqarish
+
+## 4. Ikkinchi matnda tekshiruv (WP-18b) — **hayratlanarli raqam tasdiqlandi, yutuq emas**
+
+ALICE (663 token), taqsimot **boshqa matnda** kalibrlangan:
+
+| saqlash | perplexity | baseline nisbatan | top-1 |
+|---|---|---|---|
+| `amax` | 5099.1 | **×221** | 0.0422 |
+| `rel` | 23.213 | **×1.006** | 0.9276 |
+| `alloc` | 23.151 | ×1.003 | 0.9231 |
+
+1. **Perplexity invariantiya **takrorlandi**: `×1.006` (birinchi matnda
+   `×1.00`). Ya'ni 2-bitli nisbiy saqlash **haqiqatan** taqsimotni saqlaydi — bitta matnning
+   tasodifi emas.
+2. **`amax` bu yerda ham yomonroq**: `×221`.
+3. **Rad etilgan da'vo:** 2 bitda `alloc` ning top-1 yutug'i **boshqa matnga o'tmadi**
+   (`0.9231` vs `0.9276` — biroz yomonroq), garchi
+   perplexity si biroz yaxshiroq (`×1.003` vs
+   `×1.006`) bo'lsa ham. 4 bitda o'tgan edi (WP-17), 2 bitda — yo'q.
+   Demak yutuqning chegarasi bor: **4 bit atrofida o'tadi, 2 bitda yo'qoladi**. Bu ham yozildi.
+
+## 5. Qayta chiqarish
 
 ```bash
-python3 -m experiments.three_bits.run        # ~8 daqiqa, 2 byudjet × 3 saqlash
-python3 -m pytest experiments/three_bits -q  # 6 test
+python3 -m experiments.three_bits.run          # ~8 daqiqa, 2 byudjet × 3 saqlash
+python3 -m experiments.three_bits.verify_alice  # ~5 daqiqa, ikkinchi matn
+python3 -m pytest experiments/three_bits -q  # 10 test
 ```

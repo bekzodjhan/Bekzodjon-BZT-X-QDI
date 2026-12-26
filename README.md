@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — a measurement-first engineering programme for
 numerical formats, compression, AI memory and verification.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.24.0** · [o'zbekcha](README.uz.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.24.1** · [o'zbekcha](README.uz.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 18 March 2012
@@ -43,6 +43,13 @@ barely moves; top-1 watches the argmax and moves a lot; `amax` breaks both becau
 relative error huge for small elements, where `delta^2/(2p)` explodes. Saying "2 bits is free at
 these perplexities" would be half the truth: the distribution survives, the decision does not.
 Full account: [docs/THREE_BITS.md](docs/THREE_BITS.md).
+
+**Second text (wp-18b).** The 2-bit perplexity invariance replicates on ALICE (663 tokens, allocation
+calibrated on the *other* text): ppl ×1.006, and `amax` is even worse
+there (×221). The allocation's top-1 edge does **not** replicate at 2
+bits (0.9231 against 0.9276, slightly worse, though its
+perplexity is marginally better). At 4 bits it transferred (WP-17); at 2 bits it does not — the
+boundary of the claim, recorded and pinned by a test.
 
 ## Calibration robustness: it transfers (v0.23)
 
@@ -312,7 +319,7 @@ bound (false on Voyager-1 data); "layers do not add up, so the allocator failed"
 cause, non-additivity is 19 % of it); and eight novelty claims that belong to zfp, SZ3, posit,
 KIVI, KVQuant, LLM.int8(), Pinsker and Gappa — see [docs/PRIOR_ART.md](docs/PRIOR_ART.md).
 
-**Quality:** 287 tests (283 pass, 4 skip), 86 % line coverage of `bztqdi/`, no randomness in the
+**Quality:** 291 tests (287 pass, 4 skip), 86 % line coverage of `bztqdi/`, no randomness in the
 package, `python3 -m proofs.round_bound` prints `PROOF OK`, and the synthesis is checked against
 the JSON it quotes (`experiments/synthesis/tests/test_consistency.py`).
 
