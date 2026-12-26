@@ -1,0 +1,42 @@
+{
+  "evaluated_on": "ALICE",
+  "calibration": "probe pass on the same sequence",
+  "budgets": {
+    "6": {
+      "cap 1": {
+        "bits_min": 5,
+        "bits_max": 7,
+        "levels": 3,
+        "perplexity": 23.065627254532526,
+        "perplexity_ratio": 0.9996566306687452,
+        "top1_agree": 0.9894419306184012
+      },
+      "cap 2": {
+        "bits_min": 4,
+        "bits_max": 8,
+        "levels": 5,
+        "perplexity": 23.071872481397314,
+        "perplexity_ratio": 0.9999272967285286,
+        "top1_agree": 0.9924585218702866
+      }
+    },
+    "4": {
+      "cap 1": {
+        "bits_min": 3,
+        "bits_max": 5,
+        "levels": 3,
+        "perplexity": 23.057369103890718,
+        "perplexity_ratio": 0.9992987251604734,
+        "top1_agree": 0.9819004524886877
+      },
+      "cap 2": {
+        "bits_min": 2,
+        "bits_max": 6,
+        "levels": 5,
+        "perplexity": 23.080016109298295,
+        "perplexity_ratio": 1.0002802388592185,
+        "top1_agree": 0.9894419306184012
+      }
+    }
+  }
+}
