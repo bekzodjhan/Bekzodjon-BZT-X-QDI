@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — a measurement-first engineering programme for
 numerical formats, compression, AI memory and verification.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.27.0** · [o'zbekcha](README.uz.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.28.0** · [o'zbekcha](README.uz.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 18 March 2012
@@ -44,6 +44,12 @@ else:            uniform relative storage
 
 The algorithm is not universal; it is a 4-bit regime. Perplexity never moves (×0.999…×1.006).
 Full account: [docs/ALLOC_WINDOW.md](docs/ALLOC_WINDOW.md).
+
+**Span gate (wp-23).** The natural repair was to allocate only in layers whose weights span more than
+a bit. It cannot fire: the narrowest layer spans 3.8 bits, so a 1- or 2-bit
+gate allocates in all 12 layers and the result is identical to ungated. The 6-bit loss survives with
+room to spare everywhere, which is the third independent confirmation that the span gates *movement*
+and not the direction of the effect. The gate is a recorded dead end.
 
 ## Token allocation: the first winning algorithm (v0.26)
 
@@ -416,7 +422,7 @@ bound (false on Voyager-1 data); "layers do not add up, so the allocator failed"
 cause, non-additivity is 19 % of it); and eight novelty claims that belong to zfp, SZ3, posit,
 KIVI, KVQuant, LLM.int8(), Pinsker and Gappa — see [docs/PRIOR_ART.md](docs/PRIOR_ART.md).
 
-**Quality:** 309 tests (305 pass, 4 skip), 86 % line coverage of `bztqdi/`, no randomness in the
+**Quality:** 313 tests (309 pass, 4 skip), 86 % line coverage of `bztqdi/`, no randomness in the
 package, `python3 -m proofs.round_bound` prints `PROOF OK`, and the synthesis is checked against
 the JSON it quotes (`experiments/synthesis/tests/test_consistency.py`).
 

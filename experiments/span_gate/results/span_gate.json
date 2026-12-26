@@ -1,0 +1,66 @@
+{
+  "evaluated_on": "ALICE",
+  "calibration": "probe pass on the same sequence",
+  "layer_spans": [
+    5.308025502107888,
+    3.7564223700665904,
+    9.957971244742094,
+    11.525962645412466,
+    10.501087095033366,
+    13.248885791961738,
+    12.500309133891985,
+    14.131649251484165,
+    11.630211540991446,
+    13.23240526220097,
+    13.801626582976525,
+    13.448477925560718
+  ],
+  "budgets": {
+    "6": {
+      "gate 1": {
+        "layers_allocated": 12,
+        "bits_min": 4,
+        "bits_max": 11,
+        "perplexity": 23.069895915546685,
+        "perplexity_ratio": 0.999841633020504,
+        "top1_agree": 0.9924585218702866
+      },
+      "gate 2": {
+        "layers_allocated": 12,
+        "bits_min": 4,
+        "bits_max": 11,
+        "perplexity": 23.069895915546685,
+        "perplexity_ratio": 0.999841633020504,
+        "top1_agree": 0.9924585218702866
+      },
+      "ungated": {
+        "perplexity": 23.069895915546685,
+        "perplexity_ratio": 0.999841633020504,
+        "top1_agree": 0.9924585218702866
+      }
+    },
+    "4": {
+      "gate 1": {
+        "layers_allocated": 12,
+        "bits_min": 2,
+        "bits_max": 9,
+        "perplexity": 23.068186290289024,
+        "perplexity_ratio": 0.9997675384291921,
+        "top1_agree": 0.9894419306184012
+      },
+      "gate 2": {
+        "layers_allocated": 12,
+        "bits_min": 2,
+        "bits_max": 9,
+        "perplexity": 23.068186290289024,
+        "perplexity_ratio": 0.9997675384291921,
+        "top1_agree": 0.9894419306184012
+      },
+      "ungated": {
+        "perplexity": 23.068186290289024,
+        "perplexity_ratio": 0.9997675384291921,
+        "top1_agree": 0.9894419306184012
+      }
+    }
+  }
+}

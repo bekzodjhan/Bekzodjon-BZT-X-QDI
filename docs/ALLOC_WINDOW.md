@@ -54,10 +54,34 @@ else:            use uniform relative storage
 
 Bu — halol mahsulot qoidasi: foyda bor joyda ishlat, foyda yo'q joyda uniform qoldir.
 
-## 4. Qayta chiqarish
+
+## 5. Span darvozasi (WP-23): **hech qachon ochilmadi** — to'g'ri javob
+
+G'oya: 4 bitda taqsimla, 6 bitda yo'q — qatlam darajasida *span* bo'yicha darvozalashtir
+(`span_L ≥ gate` bo'lsagina taqsimla), chunki WP-14b "span > 1 bit bo'lmasa harakat yo'q" degan.
+
+Qatlam spanlari (ALICE, probe):
+
+```
+5.3 3.8 10.0 11.5 10.5 13.2 12.5 14.1 11.6 13.2 13.8 13.4
+```
+
+- **Barcha 12 qatlamda span ≥ 3.8 bit** — demak 1 va 2 bitlik darvoza
+  **hech qachon o'chirmaydi**: `12/12` qatlam taqsimlanadi, natija esa `ungated` bilan **aynan bir
+  xil** (6 bitda `0.9925`, 4 bitda
+  `0.9894`).
+- Ya'ni darvoza g'oyasi **bu modelda ishlamaydi** — lekin sababi muhim: **span harakatni
+  darvozalaydi, foyda yo'nalishini emas.** 6 bitda joy bor (span 4–14 bit), taqsimot esa baribir
+  yutqazadi.
+
+Bu — WP-15 ("zarur, lekin yetarli emas") ning **uchinchi mustaqil tasdig'i**, va "darvozalashtirib
+tuzatamiz" degan tabiiy davoning **yopilishi**. Keyingi safar bu g'oyani qayta sinash shart emas.
+
+## 6. Qayta chiqarish
 
 ```bash
 python3 -m experiments.floor_sweep.run   # 6, 4, 3 bit, pol 2
 python3 -m experiments.spread_cap.run    # cap 1, cap 2
-python3 -m pytest experiments/floor_sweep -q  # 5 test
+python3 -m experiments.span_gate.run     # span darvozasi (o'chmaydi)
+python3 -m pytest experiments/floor_sweep experiments/span_gate -q  # 9 test
 ```
