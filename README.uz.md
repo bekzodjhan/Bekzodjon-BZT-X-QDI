@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — sonli formatlar, siqish, AI xotirasi va
 verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.22.0** · [english](README.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.23.0** · [english](README.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 2012-yil 18-mart
@@ -11,6 +11,33 @@ verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 Bu repo o'sha gap tufayli bor. Yarim tugatib qo'yilgan yo'nalish — **ehtimollik 1 ga yaqin
 saqlanganda aslida nima bo'ladi** — endi tugatilgan, o'lchangan va test bilan qo'riqlangan.
 Qoida bitta: **o'lchovsiz da'vo — gipoteza, va u gipoteza deb yoziladi.**
+
+## Kalibrlash mustahkamligi: o'tadi (v0.23)
+
+4 bitda taqsimot top-1 almashinuvini ikki baravar kamaytirgan edi (WP-16) — **o'zi kalibrlangan
+qatorlarda**. Faqat o'z ma'lumotida yashaydigan yutuq — fit. Bu test shuni hal qiladi, 4 bitda,
+uniform nisbiy saqlashga qarshi, bir xil byudjetda:
+
+| holat | `rel` top-1 | **`alloc` top-1** | `rel` 2-yarim | **`alloc` 2-yarim** |
+|---|---|---|---|---|
+| self: 1-yarim → 2-yarim | 0.9785 | 0.9883 | 0.9766 | **0.9961** |
+| cross: ALICE_LONG → ALICE | 0.9744 | 0.9759 | 0.9699 | **0.9759** |
+| cross: ALICE → ALICE_LONG | 0.9785 | 0.9863 | 0.9766 | **0.9922** |
+
+Kalibrlash — `ALICE_LONG` ning birinchi yarmi; ikkinchi yarmi **ushlab turilgan** va u
+`0.9961` vs
+`0.9766` bilan yutadi — butun
+ketma-ketlikdan ham ko'proq, ya'ni bu fit emas. Boshqa matnda ham saqlanadi: `ALICE_LONG` da
+kalibrlangan og'irliklar `ALICE` da yutadi
+(`0.9759` vs
+`0.9744`), teskari yo'nalishda ushlab turilgan
+yarimda **1.5 punkt** (`0.9922` vs
+`0.9766`).
+
+Ochiq aytiladi: loss hamma holatda **durang** (barcha farqlar `0.005` dan kichik). Taqsimot
+**barqarorlikni** sotib oladi — kamroq top-1 almashinuvi — lossni emas. Ikkala matn ham bir
+kitobdan, byudjet bitta nuqta (4 bit); `ALICE` dagi cross-yo'nalish farqi ishonch chegarasida.
+To'liq hisobot: [docs/CALIB_ROBUST.md](docs/CALIB_ROBUST.md).
 
 ## Past byudjet: valyuta qayerda ajralib chiqadi (v0.22)
 

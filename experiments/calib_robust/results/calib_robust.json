@@ -1,0 +1,57 @@
+{
+  "budget": 4,
+  "texts": {
+    "long": 512,
+    "alice": 663
+  },
+  "tests": {
+    "self (half 1 -> half 2)": {
+      "tokens": 512,
+      "baseline_loss": 3.1580128718789324,
+      "rel": {
+        "loss": 3.1557675371058505,
+        "loss_delta": -0.002245334773081975,
+        "top1_agree": 0.978515625,
+        "top1_agree_second_half": 0.9765625
+      },
+      "alloc": {
+        "loss": 3.156952771629896,
+        "loss_delta": -0.0010601002490364664,
+        "top1_agree": 0.98828125,
+        "top1_agree_second_half": 0.99609375
+      }
+    },
+    "cross (long -> alice)": {
+      "tokens": 663,
+      "baseline_loss": 3.1386869400165405,
+      "rel": {
+        "loss": 3.138379391683959,
+        "loss_delta": -0.0003075483325813977,
+        "top1_agree": 0.9743589743589743,
+        "top1_agree_second_half": 0.9698795180722891
+      },
+      "alloc": {
+        "loss": 3.1381870321500287,
+        "loss_delta": -0.0004999078665117729,
+        "top1_agree": 0.975867269984917,
+        "top1_agree_second_half": 0.9759036144578314
+      }
+    },
+    "cross (alice -> long)": {
+      "tokens": 512,
+      "baseline_loss": 3.1580128718789324,
+      "rel": {
+        "loss": 3.1557675371058505,
+        "loss_delta": -0.002245334773081975,
+        "top1_agree": 0.978515625,
+        "top1_agree_second_half": 0.9765625
+      },
+      "alloc": {
+        "loss": 3.1559859099728205,
+        "loss_delta": -0.002026961906111957,
+        "top1_agree": 0.986328125,
+        "top1_agree_second_half": 0.9921875
+      }
+    }
+  }
+}
