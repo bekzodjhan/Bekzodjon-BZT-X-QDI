@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — a measurement-first engineering programme for
 numerical formats, compression, AI memory and verification.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.25.0** · [o'zbekcha](README.uz.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.26.0** · [o'zbekcha](README.uz.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 18 March 2012
@@ -14,6 +14,37 @@ and testable. The rule here is simple: **a claim without a measurement is a hypo
 is labelled as one.**
 
 ---
+
+## Token allocation: the first winning algorithm (v0.26)
+
+Three channel-level weights failed. The bound says why: a channel is not the object the KL is paid
+on — mass is. In a cache the mass of a key is the attention it receives, so the allocation belongs
+on the token:
+
+```
+w_t = sum_rows p(1-p) * s^2        (s = q.k_t / sqrt(d))
+b_t = ½ log2(w_t) + const
+```
+
+Per-token bits cannot be carried across texts (the indices do not correspond), so the protocol is
+the one a real system would use: one probe pass over the sequence (prefill), then store.
+
+| sequence | bits | `rel` top-1 | **`token` top-1** | flips | perplexity |
+|---|---|---|---|---|---|
+| ALICE (663) | 4 | 0.9744 | **0.9894** | 2.56 % → **1.06 %** | ×1.000 |
+| ALICE_LONG (512) | 4 | 0.9785 | **0.9805** | 2.15 % → **1.95 %** | ×0.997 |
+| ALICE (663) | 2 | 0.9276 | 0.9110 | — | ×1.010 |
+
+At 4 bits it wins on **both** sequences — 2.4x fewer top-1 flips on ALICE and 1.1x on ALICE_LONG —
+with perplexity untouched. At 2 bits it loses: the budget is too thin and the 1-bit floor starves
+tokens. That is the working range of the idea.
+
+The mechanism story I predicted was wrong and is recorded: the attention sink gets the *most* bits
+(7.6), not the fewest, so the win comes from feeding the sink, not from
+starving it. The algorithm stands; the explanation needs revising. The plausible reading is that the
+sink's score is huge, so its *relative* error reshapes the whole row, while the low-weight tokens
+never win an argmax anyway.
+Full account: [docs/TOKEN_ALLOC.md](docs/TOKEN_ALLOC.md).
 
 ## The margin weight: derived, moves, loses — thread closed (v0.25)
 
@@ -355,7 +386,7 @@ bound (false on Voyager-1 data); "layers do not add up, so the allocator failed"
 cause, non-additivity is 19 % of it); and eight novelty claims that belong to zfp, SZ3, posit,
 KIVI, KVQuant, LLM.int8(), Pinsker and Gappa — see [docs/PRIOR_ART.md](docs/PRIOR_ART.md).
 
-**Quality:** 298 tests (294 pass, 4 skip), 86 % line coverage of `bztqdi/`, no randomness in the
+**Quality:** 304 tests (300 pass, 4 skip), 86 % line coverage of `bztqdi/`, no randomness in the
 package, `python3 -m proofs.round_bound` prints `PROOF OK`, and the synthesis is checked against
 the JSON it quotes (`experiments/synthesis/tests/test_consistency.py`).
 

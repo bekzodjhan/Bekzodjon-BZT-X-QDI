@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — sonli formatlar, siqish, AI xotirasi va
 verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.25.0** · [english](README.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.26.0** · [english](README.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 2012-yil 18-mart
@@ -11,6 +11,34 @@ verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 Bu repo o'sha gap tufayli bor. Yarim tugatib qo'yilgan yo'nalish — **ehtimollik 1 ga yaqin
 saqlanganda aslida nima bo'ladi** — endi tugatilgan, o'lchangan va test bilan qo'riqlangan.
 Qoida bitta: **o'lchovsiz da'vo — gipoteza, va u gipoteza deb yoziladi.**
+
+## Token taqsimoti: **birinchi yutgan algoritm** (v0.26)
+
+Uch kanal og'irligi yutqazdi. Chegara sababini aytadi: kanal — KL to'lanadigan obyekt emas, **massa**
+to'lanadi. Keshda kalitning massasi — unga berilgan diqqat, demak taqsimot **token** bo'yicha:
+
+```
+w_t = Σ_rows p(1−p)·s²        (s = q·k_t/√d)
+b_t = ½·log2(w_t) + const
+```
+
+Per-token bitlar matndan matnga **ko'chmaydi** (indekslar mos kelmaydi), shuning uchun protokol real
+tizimdagidek: **bitta probe-pass** (prefill), keyin saqlash.
+
+| ketma-ketlik | bit | `rel` top-1 | **`token` top-1** | almashinuv | perplexity |
+|---|---|---|---|---|---|
+| ALICE (663) | 4 | 0.9744 | **0.9894** | 2.56 % → **1.06 %** | ×1.000 |
+| ALICE_LONG (512) | 4 | 0.9785 | **0.9805** | 2.15 % → **1.95 %** | ×0.997 |
+| ALICE (663) | 2 | 0.9276 | 0.9110 | — | ×1.010 |
+
+4 bitda **ikkala ketma-ketlikda ham yutadi** — ALICE da **2.4× kam** almashinuv, ALICE_LONG da 1.1×
+kam — perplexity tegilmagan. 2 bitda yutqazadi: byudjet yupqa, `b_min = 1` ko'p tokenni och qoldiradi.
+
+Bashorat qilgan mexanizm **noto'g'ri** chiqdi va yozib qo'yildi: sink **eng ko'p** bit oladi
+(`7.6`), eng kam emas — ya'ni yutuq sinkni **boqishdan** keladi. Algoritm
+qoladi, izoh tuzatiladi. Ehtimoliy o'qish: sinkning skori juda katta, uning **nisbiy** xatosi butun
+qatorni buzadi; kichik og'irlikli tokenlar esa hech qachon argmax bo'lmaydi.
+To'liq hisobot: [docs/TOKEN_ALLOC.md](docs/TOKEN_ALLOC.md).
 
 ## Marja og'irligi: hosil qilindi, harakat qildi, yutqazdi — mavzu yopildi (v0.25)
 

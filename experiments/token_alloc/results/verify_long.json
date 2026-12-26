@@ -1,0 +1,21 @@
+{
+  "evaluated_on": "ALICE_LONG",
+  "budget": 4,
+  "calibration": "probe pass on the same sequence",
+  "token_bits_min": 2,
+  "token_bits_max": 9,
+  "tokens": 512,
+  "baseline_perplexity": 23.52380464060669,
+  "stores": {
+    "rel": {
+      "perplexity": 23.47104507765833,
+      "perplexity_ratio": 0.9977571841054451,
+      "top1_agree": 0.978515625
+    },
+    "token": {
+      "perplexity": 23.445415848247148,
+      "perplexity_ratio": 0.9966676822241489,
+      "top1_agree": 0.98046875
+    }
+  }
+}
