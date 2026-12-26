@@ -1,0 +1,26 @@
+{
+  "budget": 4,
+  "calibrated_on": "ALICE_LONG",
+  "evaluated_on": "ALICE",
+  "margin_span_bits": 23.81565250799323,
+  "variance_span_bits": 3.7710006871034305,
+  "tokens": 663,
+  "baseline_perplexity": 23.07355000396706,
+  "stores": {
+    "rel": {
+      "perplexity": 23.06645486324188,
+      "perplexity_ratio": 0.9996924989555591,
+      "top1_agree": 0.9743589743589743
+    },
+    "var": {
+      "perplexity": 23.062018237462276,
+      "perplexity_ratio": 0.9995002170666065,
+      "top1_agree": 0.975867269984917
+    },
+    "margin": {
+      "perplexity": 23.243242855750417,
+      "perplexity_ratio": 1.0073544318821412,
+      "top1_agree": 0.9441930618401206
+    }
+  }
+}

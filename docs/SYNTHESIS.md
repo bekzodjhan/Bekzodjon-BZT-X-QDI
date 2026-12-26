@@ -64,6 +64,7 @@
 | 16 | past byudjet: 4 bitda taqsimot yutadi | `low_budget/results/low_budget.json` | `test_low_budget` (7) | **o'lchandi** | bitta model/matn; 4 bitda loss shovqini |
 | 17 | kalibrlash mustahkamligi: o'tadi | `calib_robust/results/calib_robust.json` | `test_calib_robust` (5) | **o'lchandi** | ikki matn bir kitobdan; loss durang |
 | 18 | tub chegara + chegara xaritasi: 2 bitda perplexity ×1.00 (2 matnda); matnlararo yutuq faqat 4 bitda | `three_bits/results/*.json` | `test_three_bits` (6) + `test_verify_alice` (4) + `test_boundary` (3) | **o'lchandi va tuzatildi** | WP-17 ning matnlararo da'vosi **pasaytirildi** |
+| 19 | marja og'irligi: kanal taqsimoti **rad etildi** | `margin_weight/results/margin_weight.json` | `test_margin_weight` (4) | **rad etildi (o'lchandi)** | uch og'irlik sinandi; kanal — tutqich emas |
 
 ## 3. Da'volar bir-biriga qanday tayanadi
 
@@ -206,6 +207,13 @@ Batafsil: `docs/CALIB_ROBUST.md`.
 `0.9434`. 3 bit: `amax` ×6.16,
 `rel` ×1.00. Perplexity taqsimotni, top-1 qarorni o'lchaydi —
 ikkalasi ham kerak. Batafsil: `docs/THREE_BITS.md`.
+
+### 4.2k Marja og'irligi — **KANAL TAQSIMOTI YOPILDI**
+`w_c = Σ(Δq_c/m)²`, oraliq `23.8` bit: top-1
+`0.9442` vs uniform `0.9744` (−3 punkt),
+perplexity ×1.007. Uch og'irlik (Fisher, `Var_p(q)`, marja) —
+kanal darajasida hech biri uniform'dan ishonchli yaxshi emas. Tutqich: **valyuta** va **qator
+darajasi**. Batafsil: `docs/MARGIN_WEIGHT.md`.
 
 ### 4.3 "Qatlamlar qo'shilmaydi, shuning uchun allokator yutqazdi" — **URG'U O'ZGARDI**
 Qo'shilmaslik o'lchandi (κ = 1.13) va u **19% qoldiqni** tushuntiradi. Asosiy sabab —

@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — sonli formatlar, siqish, AI xotirasi va
 verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.24.2** · [english](README.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.25.0** · [english](README.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 2012-yil 18-mart
@@ -11,6 +11,34 @@ verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 Bu repo o'sha gap tufayli bor. Yarim tugatib qo'yilgan yo'nalish — **ehtimollik 1 ga yaqin
 saqlanganda aslida nima bo'ladi** — endi tugatilgan, o'lchangan va test bilan qo'riqlangan.
 Qoida bitta: **o'lchovsiz da'vo — gipoteza, va u gipoteza deb yoziladi.**
+
+## Marja og'irligi: hosil qilindi, harakat qildi, yutqazdi — mavzu yopildi (v0.25)
+
+Top-1 ni KL emas, marja hal qiladi: `m = s_(1) − s_(2) = log(p_(1)/p_(2))`. Kanal xatosi marjani
+`Δq_c·δ_c/√d` ga suradi, ag'darilish masshtabi `(Δq_c/m)²`, demak **hosil qilingan** og'irlik:
+
+```
+w_c = Σ_rows ( q_(1),c − q_(2),c )² / m_i²
+```
+
+4 bit, `ALICE_LONG` da kalibrlash, `ALICE` da o'lchov:
+
+| saqlash | perplexity | baseline | top-1 |
+|---|---|---|---|
+| `rel` (uniform) | 23.066 | ×1.000 | **0.9744** |
+| `var` (KL sezgirligi) | 23.062 | ×1.000 | 0.9759 |
+| `margin` | 23.243 | ×1.007 | **0.9442** |
+
+Marja og'irligining oraliq 23.8 bit — u **harakat qiladi**, lekin **noto'g'ri
+tomonga**: top-1 uniform'dan 3.0 punkt yomon,
+perplexity ham o'sadi. `var` esa **neytral**.
+
+Kanal darajasida uchta og'irlik sinandi: Fisher taxmini (yutqazdi), KL dan hosil qilingani (neytral),
+argmax marjasidan hosil qilingani (3 punktga yutqazdi). **Kanal darajasidagi taqsimot — tutqich
+emas.** Tutqichlar: **valyuta** (nisbiy saqlash: qator-KL da 33×, 2 bitda perplexity ×1.00) va
+**qator darajasidagi taqsimot** (99×, WP-13). Rad etishning foydasi shu: endi uchta o'lchangan
+urinish va sabab bor.
+To'liq hisobot: [docs/MARGIN_WEIGHT.md](docs/MARGIN_WEIGHT.md).
 
 ## Tub chegara: perplexity ko'r, top-1 ko'rmaydi (v0.24)
 
