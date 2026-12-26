@@ -39,6 +39,10 @@ Ochiq aytiladi: loss hamma holatda **durang** (barcha farqlar `0.005` dan kichik
 kitobdan, byudjet bitta nuqta (4 bit); `ALICE` dagi cross-yo'nalish farqi ishonch chegarasida.
 To'liq hisobot: [docs/CALIB_ROBUST.md](docs/CALIB_ROBUST.md).
 
+**Sarlavha:** 4 bit + chegara 8 bit + `amax` dan **yaxshiroq** — yarim xotira, yaxshiroq
+natija. Top-1 `0.9883` vs `0.9844`, loss `3.1570` vs `3.1588`. Lekin qator-KL **yomonroq**
+(`1.218e-3` vs `6.446e-4`) — proksi va yakuniy metrika bir-biriga qarshi, ikkalasi ham yozilgan.
+
 ## Past byudjet: valyuta qayerda ajralib chiqadi (v0.22)
 
 8 bitda model lossless, shuning uchun taqsimotga ko'rinadigan joy yo'q edi. Byudjetni tushirdik:

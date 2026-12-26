@@ -41,6 +41,11 @@ Said plainly: the loss is a wash in every case (all deltas under 0.005). The all
 single point (4 bits); the cross-direction gain on `ALICE` is at the edge of significance.
 Full account: [docs/CALIB_ROBUST.md](docs/CALIB_ROBUST.md).
 
+**Headline:** 4 bits with the bound beats 8 bits with `amax` — half the memory and a better
+output (top-1 0.9883 against 0.9844, loss 3.1570 against 3.1588). The row-KL of the 4-bit store is
+*worse* (1.218e-3 against 6.446e-4): the proxy and the end metric disagree here, and both are
+printed.
+
 ## Low budget: where the currency splits (v0.22)
 
 At 8 bits the model is lossless, so the allocation had nothing to show. Sweeping the budget down:
@@ -278,7 +283,7 @@ bound (false on Voyager-1 data); "layers do not add up, so the allocator failed"
 cause, non-additivity is 19 % of it); and eight novelty claims that belong to zfp, SZ3, posit,
 KIVI, KVQuant, LLM.int8(), Pinsker and Gappa — see [docs/PRIOR_ART.md](docs/PRIOR_ART.md).
 
-**Quality:** 280 tests (276 pass, 4 skip), 86 % line coverage of `bztqdi/`, no randomness in the
+**Quality:** 281 tests (277 pass, 4 skip), 86 % line coverage of `bztqdi/`, no randomness in the
 package, `python3 -m proofs.round_bound` prints `PROOF OK`, and the synthesis is checked against
 the JSON it quotes (`experiments/synthesis/tests/test_consistency.py`).
 
