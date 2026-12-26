@@ -58,3 +58,15 @@ def test_six_bits_is_where_the_gap_opens(state: dict) -> None:
     """At 6 bits the allocation halves the loss delta of the relative store."""
     a, r = state["budgets"]["6"]["alloc"], state["budgets"]["6"]["rel"]
     assert a["loss_delta"] < r["loss_delta"] / 2
+
+
+def test_four_bits_with_the_bound_beats_eight_bits_amax(state: dict) -> None:
+    """The headline: half the memory and a better output.
+
+    4 bits + the bound: top-1 0.9883, loss 3.1570. 8 bits + amax: top-1 0.9844, loss 3.1588.
+    """
+    four, eight = state["budgets"]["4"]["alloc"], state["budgets"]["8"]["amax"]
+    assert four["top1_agree"] > eight["top1_agree"]
+    assert four["loss"] < eight["loss"]
+    # and the proxy disagrees with the end metric: the 4-bit store has the *worse* row-KL
+    assert four["row_kl_mean"] > eight["row_kl_mean"]
