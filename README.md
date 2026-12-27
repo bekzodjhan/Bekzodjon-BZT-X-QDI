@@ -1,5 +1,7 @@
 # BZT-X QDI
 
+> ⚖️ [Research law](https://github.com/bekzodjhan/Bekzodjon-Teoriyasi/blob/main/docs/QONUN.md) · [Archive of lessons](https://github.com/bekzodjhan/Bekzodjon-Teoriyasi/blob/main/docs/arxiv-saboqlar/ARXIV.md) · MIT
+
 > 📌 **Status, proofs and strategy (2026-12-27):** [English](https://github.com/bekzodjhan/Bekzodjon-Teoriyasi/blob/main/docs/STATUS_EN.md) · [O'zbekcha](https://github.com/bekzodjhan/Bekzodjon-Teoriyasi/blob/main/docs/HOLAT_UZ.md). Experiment 2 (KV cache) is planned, not yet run.
 
 **Quantum · Deterministic · Intelligence** — a measurement-first engineering programme for
