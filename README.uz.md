@@ -1,5 +1,7 @@
 # BZT-X QDI
 
+> 📌 **Holat, isbotlar va strategiya (2026-12-27):** [o'zbekcha](https://github.com/bekzodjhan/Bekzodjon-Teoriyasi/blob/main/docs/HOLAT_UZ.md) · [English](https://github.com/bekzodjhan/Bekzodjon-Teoriyasi/blob/main/docs/STATUS_EN.md). Tajriba 2 (KV-kesh) rejada, hali o'tkazilmagan.
+
 **Quantum · Deterministic · Intelligence** — sonli formatlar, siqish, AI xotirasi va
 verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 

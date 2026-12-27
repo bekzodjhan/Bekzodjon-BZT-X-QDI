@@ -1,5 +1,7 @@
 # BZT-X QDI
 
+> 📌 **Status, proofs and strategy (2026-12-27):** [English](https://github.com/bekzodjhan/Bekzodjon-Teoriyasi/blob/main/docs/STATUS_EN.md) · [O'zbekcha](https://github.com/bekzodjhan/Bekzodjon-Teoriyasi/blob/main/docs/HOLAT_UZ.md). Experiment 2 (KV cache) is planned, not yet run.
+
 **Quantum · Deterministic · Intelligence** — a measurement-first engineering programme for
 numerical formats, compression, AI memory and verification.
 
