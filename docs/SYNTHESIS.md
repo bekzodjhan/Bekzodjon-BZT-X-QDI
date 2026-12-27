@@ -57,6 +57,11 @@
 | 9 | sarlavha aniqligi | `header/results/census.json` | `test_census` (9) | **o'lchandi** | float32 semantikasi isbotsiz (PROOF GAP ochiq) |
 | 10 | BZT-D 32/16 bitda chempion | `head_to_head/results/head_to_head.json` | `test_head_to_head` (12) | **o'lchandi** | `[0,1]` domeni; 64-bit faqat aniq ratsionallarda ajraladi |
 | 11 | masofa arifmetikasi (KL teoremasi) | `bztd_arithmetic/results/arithmetic.json` | `test_arithmetic` (13) | **isbotlandi + o'lchandi** | 32-bit arifmetika; 14 vazifa; bitta logli logit narxni yopadi |
+
+> **Bit hisobi (WP-24 dan keyin):** barcha jadvallarda "b bit" — **mantissa** byudjeti;
+> to'liq kenglik `b + 1` (belgi) `+ 0.25` (amortizatsiyalangan masshtab). Haqiqiy to'liq
+> kenglikdagi jadval: `docs/BYTE_TABLE.md`.
+
 | 12 | Bekzodjon chegarasi: `KL = Σδ²/(2p)` | `kv_bound/results/kv_bound.json` | `test_kv_bound` (7) | **isbotlandi + o'lchandi** | yetakchi had klassik χ²; bit hisobi teng emas |
 | 13 | bitlar chegaradan: dum oladi, bosh emas | `bound_alloc/results/bound_alloc.json` | `test_bound_alloc` (9) | **o'lchandi** | KIVI/KVQuant prior art; chegaraning absolyut qiymati bo'sh |
 | 14 | yopiq sikl: nisbiy saqlash 8 bitda 33×; span qoidasi | `closed_loop/results/{closed_loop,spans}.json` | `test_closed_loop` (7) | **o'lchandi** | kanal taqsimoti no-op (0.68 bit oraliq) |
@@ -68,6 +73,7 @@
 | 20 | **token taqsimoti: 4 bitda yutadi** (2.4× va 1.1× kam almashinuv) | `token_alloc/results/*.json` | `test_token_alloc` (6) | **yutdi (o'lchandi)** | probe-pass shu ketma-ketlikda; sink bashorati **rad etildi** |
 | 21 | taqsimot **oynasi**: yutuq faqat 4 bitda (6 va 3 da yutqazadi) | `floor_sweep`, `spread_cap` | `test_alloc_window` (5) | **o'lchandi** | cap 6 bitni qutqarmadi |
 | 22 | span darvozasi: **o'chmaydi** (eng tor qatlam 3.8 bit) | `span_gate/results/span_gate.json` | `test_span_gate` (4) | **rad etildi (o'lchandi)** | span harakatni darvozalaydi, foydani emas |
+| 23 | bayt jadvali: `token` 5.25 bit (33 % fp16) int8 dan yaxshiroq | `byte_table/results/byte_table.json` | `test_byte_table` (5) | **o'lchandi** | bit hisobi tuzatildi: **b = mantissa, to'liq = b + 1** |
 
 ## 3. Da'volar bir-biriga qanday tayanadi
 
@@ -231,6 +237,14 @@ Pol 2: 6 bit `0.9925` (rel `0.9955`),
 3 bit `0.9578` (rel `0.9653`).
 Cap 1/2 4 bitda yutuqni saqlaydi, 6 bitni **qutqarmaydi**. Amaliy qoida: 4 bitda token taqsimoti,
 aks holda uniform nisbiy. Batafsil: `docs/ALLOC_WINDOW.md`.
+
+### 4.2n Bayt jadvali — **MAHSULOT RAQAMI**
+`token` 5.25 bit/element = `0.656` bayt
+(fp16 ning 32.8 % i), top-1
+`0.9894` — int8 ning 8.02 bitdagi
+`0.9849` dan **yaxshiroq**. 8.25 bitda `rel`
+`0.9940` vs int8 `0.9849`.
+4.25 bitda taqsimot yutqazadi — oyna 5.25 da. Batafsil: `docs/BYTE_TABLE.md`.
 
 ### 4.3 "Qatlamlar qo'shilmaydi, shuning uchun allokator yutqazdi" — **URG'U O'ZGARDI**
 Qo'shilmaslik o'lchandi (κ = 1.13) va u **19% qoldiqni** tushuntiradi. Asosiy sabab —

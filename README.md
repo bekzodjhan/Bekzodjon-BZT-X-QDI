@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — a measurement-first engineering programme for
 numerical formats, compression, AI memory and verification.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.28.0** · [o'zbekcha](README.uz.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.29.0** · [o'zbekcha](README.uz.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 18 March 2012
@@ -14,6 +14,32 @@ and testable. The rule here is simple: **a claim without a measurement is a hypo
 is labelled as one.**
 
 ---
+
+## The byte table, and a correction (v0.29)
+
+First the correction, because it changes how every earlier number should be read: `store_relative_signed(x, b)` gives `2^b` levels per octave **plus a sign**, so it costs `b + 1` bits, not `b`. Every "b bits" in WP-13…WP-23 is a *mantissa* budget. This strike re-measures at true total widths, including the amortised scale.
+
+| format | bits/element | bytes | vs fp16 | perplexity | top-1 |
+|---|---|---|---|---|---|
+| `amax 8 total` | 8.02 | 1.003 | 50.2 % | 23.105 | ×1.001 | 0.9849 |
+| `rel 8 total` | 8.25 | 1.031 | 51.6 % | 23.077 | ×1.000 | 0.9940 |
+| `rel 5 total` | 5.25 | 0.656 | 32.8 % | 23.066 | ×1.000 | 0.9744 |
+| `token 5 total` | 5.25 | 0.656 | 32.8 % | 23.068 | ×1.000 | 0.9894 |
+| `rel 4 total` | 4.25 | 0.531 | 26.6 % | 23.193 | ×1.005 | 0.9653 |
+| `token 4 total` | 4.25 | 0.531 | 26.6 % | 23.162 | ×1.004 | 0.9578 |
+
+Three results:
+
+1. **The currency wins at equal total bits.** 8.25 bits of relative storage against 8.02 bits of int8: top-1 0.9940 against 0.9849, +0.9 points at the same memory. That survives the corrected accounting, which is what matters.
+2. **The product number.** `token` at 5.25 bits (0.656 B, 32.8 % of fp16) reaches top-1 0.9894 — above int8's 8.02-bit 0.9849, with 35 % less memory.
+3. **The 4-bit win was a 5.25-bit win.** At 4.25 bits the allocation loses to uniform (0.9578 against 0.9653). The window sits at 5.25 bits, not 4.25, and WP-20's wording is corrected here.
+
+    fp16     -> 2.00 B, top-1 1.0000
+    rel 8    -> 1.03 B (52 %), top-1 0.9940
+    token 5  -> 0.66 B (33 %), top-1 0.9894
+    rel 4    -> 0.53 B (27 %), top-1 0.9653
+
+Byte counts are computed, not written: a packed file format is the next step. Perplexity never moves more than 0.5 %. Full account: [docs/BYTE_TABLE.md](docs/BYTE_TABLE.md).
 
 ## The allocation window: a point, not a range (v0.27)
 
@@ -422,7 +448,7 @@ bound (false on Voyager-1 data); "layers do not add up, so the allocator failed"
 cause, non-additivity is 19 % of it); and eight novelty claims that belong to zfp, SZ3, posit,
 KIVI, KVQuant, LLM.int8(), Pinsker and Gappa — see [docs/PRIOR_ART.md](docs/PRIOR_ART.md).
 
-**Quality:** 313 tests (309 pass, 4 skip), 86 % line coverage of `bztqdi/`, no randomness in the
+**Quality:** 318 tests (314 pass, 4 skip), 86 % line coverage of `bztqdi/`, no randomness in the
 package, `python3 -m proofs.round_bound` prints `PROOF OK`, and the synthesis is checked against
 the JSON it quotes (`experiments/synthesis/tests/test_consistency.py`).
 
