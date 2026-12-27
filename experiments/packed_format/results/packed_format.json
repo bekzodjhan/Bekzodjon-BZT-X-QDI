@@ -1,0 +1,48 @@
+{
+  "evaluated_on": "ALICE",
+  "tokens": 663,
+  "baseline_perplexity": 23.07355000396706,
+  "keys": 6110208,
+  "cases": {
+    "BFP b=4 block=16": {
+      "b": 4,
+      "block_size": 16,
+      "bits_per_element": 5.5,
+      "bytes_per_element": 0.6875,
+      "file_bytes": 6492096,
+      "predicted_bytes": 4200768.0,
+      "memory_vs_int8": 0.6875,
+      "perplexity": 7222.9092551213325,
+      "perplexity_ratio": 313.0384901274181,
+      "top1_agree": 0.04675716440422323
+    },
+    "BFP b=4 block=64": {
+      "b": 4,
+      "block_size": 64,
+      "bits_per_element": 5.125,
+      "bytes_per_element": 0.640625,
+      "file_bytes": 6205680,
+      "predicted_bytes": 3914352.0,
+      "memory_vs_int8": 0.640625,
+      "perplexity": 11073.207433211684,
+      "perplexity_ratio": 479.90913540863244,
+      "top1_agree": 0.06184012066365008
+    },
+    "BFP b=7 block=16": {
+      "b": 7,
+      "block_size": 16,
+      "bits_per_element": 8.5,
+      "bytes_per_element": 1.0625,
+      "file_bytes": 6492096,
+      "predicted_bytes": 6492096.0,
+      "memory_vs_int8": 1.0625,
+      "perplexity": 23.046947817908496,
+      "perplexity_ratio": 0.9988470700844044,
+      "top1_agree": 0.9879336349924586
+    }
+  },
+  "float_like_bits": {
+    "b=4": 9,
+    "note": "sign 1 + exponent 4 + mantissa b"
+  }
+}

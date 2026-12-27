@@ -74,6 +74,7 @@
 | 21 | taqsimot **oynasi**: yutuq faqat 4 bitda (6 va 3 da yutqazadi) | `floor_sweep`, `spread_cap` | `test_alloc_window` (5) | **o'lchandi** | cap 6 bitni qutqarmadi |
 | 22 | span darvozasi: **o'chmaydi** (eng tor qatlam 3.8 bit) | `span_gate/results/span_gate.json` | `test_span_gate` (4) | **rad etildi (o'lchandi)** | span harakatni darvozalaydi, foydani emas |
 | 23 | bayt jadvali: `token` 5.25 bit (33 % fp16) int8 dan yaxshiroq | `byte_table/results/byte_table.json` | `test_byte_table` (5) | **o'lchandi** | bit hisobi tuzatildi: **b = mantissa, to'liq = b + 1** |
+| 24 | haqiqiy fayl: **hisob yutug'i yo'qoldi** (8.125 bitda int8 bilan teng) | `packed_format/results/*.json` | `test_packed_format` (6) | **rad etildi (o'lchandi)** | eksponent ham ma'lumot; WP-24 sarlavhasi bekor |
 
 ## 3. Da'volar bir-biriga qanday tayanadi
 
@@ -245,6 +246,12 @@ aks holda uniform nisbiy. Batafsil: `docs/ALLOC_WINDOW.md`.
 `0.9849` dan **yaxshiroq**. 8.25 bitda `rel`
 `0.9940` vs int8 `0.9849`.
 4.25 bitda taqsimot yutqazadi — oyna 5.25 da. Batafsil: `docs/BYTE_TABLE.md`.
+
+### 4.2o Haqiqiy fayl — **WP-24 BEKOR QILINDI**
+Blok-floating point 5.5 bitda `×313`; mikro-float
+8.125 bitda `0.9834` (= int8 `0.9849`),
+6.125 bitda `0.7089` (int8 6 bitdan **yomon**), sifat yutug'i esa
+10.125 bit. **Eksponent — ma'lumot.** Batafsil: `docs/PACKED_FORMAT.md`.
 
 ### 4.3 "Qatlamlar qo'shilmaydi, shuning uchun allokator yutqazdi" — **URG'U O'ZGARDI**
 Qo'shilmaslik o'lchandi (κ = 1.13) va u **19% qoldiqni** tushuntiradi. Asosiy sabab —
