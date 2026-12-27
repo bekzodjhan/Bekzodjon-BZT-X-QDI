@@ -1,0 +1,41 @@
+{
+  "evaluated_on": "ALICE",
+  "tokens": 663,
+  "keys": 6110208,
+  "baseline_perplexity": 23.07355000396706,
+  "cases": {
+    "micro e=2 m=3": {
+      "e_bits": 2,
+      "m_bits": 3,
+      "bits_per_element": 6.125,
+      "bytes_per_element": 0.765625,
+      "file_bytes": 4678128,
+      "measured_bits_per_element": 6.125,
+      "perplexity": 29.13678163015591,
+      "perplexity_ratio": 1.2627784465392795,
+      "top1_agree": 0.7088989441930619
+    },
+    "micro e=3 m=4": {
+      "e_bits": 3,
+      "m_bits": 4,
+      "bits_per_element": 8.125,
+      "bytes_per_element": 1.015625,
+      "file_bytes": 6205680,
+      "measured_bits_per_element": 8.125,
+      "perplexity": 23.011987519793795,
+      "perplexity_ratio": 0.9973319023660131,
+      "top1_agree": 0.9834087481146304
+    },
+    "micro e=4 m=5": {
+      "e_bits": 4,
+      "m_bits": 5,
+      "bits_per_element": 10.125,
+      "bytes_per_element": 1.265625,
+      "file_bytes": 7733232,
+      "measured_bits_per_element": 10.125,
+      "perplexity": 23.093634237911196,
+      "perplexity_ratio": 1.000870444033999,
+      "top1_agree": 0.9894419306184012
+    }
+  }
+}

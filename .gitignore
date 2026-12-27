@@ -12,3 +12,6 @@ data/gpt2/
 nohup.out
 *.log
 .deps/
+
+# packed-format artefacts are reproducible; the sizes live in results/*.json
+experiments/packed_format/results/*.bin

@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — a measurement-first engineering programme for
 numerical formats, compression, AI memory and verification.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.29.0** · [o'zbekcha](README.uz.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.30.0** · [o'zbekcha](README.uz.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 18 March 2012
@@ -14,6 +14,27 @@ and testable. The rule here is simple: **a claim without a measurement is a hypo
 is labelled as one.**
 
 ---
+
+## The real file: the accounting win does not survive the implementation (v0.30)
+
+The byte table of WP-24 was accounting: it assumed every element's exponent comes free. In a fixed-width format the exponent is stored, and paid for.
+
+| format | real bits/element | file | perplexity | top-1 |
+|---|---|---|---|---|
+| int8 (`amax`, 8.02 bits) | 8.02 | — | ×1.001 | **0.9849** |
+| BFP b=7, block 16 | 8.50 | 6,492,096 B | ×0.999 | 0.9879 |
+| BFP b=4, block 16 | 5.50 | 6,492,096 B | **×313** | **0.0468** |
+| micro e=3 m=4 | 8.125 | 6,205,680 B | ×0.997 | **0.9834** |
+| micro e=2 m=3 | 6.125 | 4,678,128 B | ×1.263 | **0.7089** |
+| micro e=4 m=5 | 10.125 | 7,733,232 B | ×1.001 | 0.9894 |
+
+1. Block floating point dies at low bits: one shared exponent per 16 elements cannot cover a key vector, and at 5.5 bits perplexity goes ×313. At 8.5 bits it is fine, but it is dearer than int8.
+2. Micro-float at 8.125 bits is *at parity* with int8 (0.9834 against 0.9849) at the same memory. No win.
+3. Below 8 bits the micro-float collapses faster than int8 (0.7089 against 0.9453 at 6 bits), and a quality win costs 10.125 bits — more than int8.
+
+**WP-24's headline is withdrawn.** "Token at 5.25 bits (0.656 B, 33 % of fp16) beats int8" counted the mantissa and gave the exponent away. Once the exponent is stored, the best case is parity with int8 at ~8.1 bits, and below that it is worse. The currency wins in the KL, not in the file: the exponent is information too.
+
+What survives: the bound itself, amax dying below 4 bits, perplexity being blind, and the metrics not measuring the same object. Full account: [docs/PACKED_FORMAT.md](docs/PACKED_FORMAT.md).
 
 ## The byte table, and a correction (v0.29)
 
@@ -448,7 +469,7 @@ bound (false on Voyager-1 data); "layers do not add up, so the allocator failed"
 cause, non-additivity is 19 % of it); and eight novelty claims that belong to zfp, SZ3, posit,
 KIVI, KVQuant, LLM.int8(), Pinsker and Gappa — see [docs/PRIOR_ART.md](docs/PRIOR_ART.md).
 
-**Quality:** 318 tests (314 pass, 4 skip), 86 % line coverage of `bztqdi/`, no randomness in the
+**Quality:** 324 tests (320 pass, 4 skip), 86 % line coverage of `bztqdi/`, no randomness in the
 package, `python3 -m proofs.round_bound` prints `PROOF OK`, and the synthesis is checked against
 the JSON it quotes (`experiments/synthesis/tests/test_consistency.py`).
 

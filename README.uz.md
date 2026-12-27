@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — sonli formatlar, siqish, AI xotirasi va
 verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.29.0** · [english](README.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.30.0** · [english](README.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 2012-yil 18-mart
@@ -11,6 +11,27 @@ verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 Bu repo o'sha gap tufayli bor. Yarim tugatib qo'yilgan yo'nalish — **ehtimollik 1 ga yaqin
 saqlanganda aslida nima bo'ladi** — endi tugatilgan, o'lchangan va test bilan qo'riqlangan.
 Qoida bitta: **o'lchovsiz da'vo — gipoteza, va u gipoteza deb yoziladi.**
+
+## Haqiqiy fayl: hisob yutug'i implementatsiyada yo'qoldi (v0.30)
+
+WP-24 ning bayt jadvali **buxgalteriya** edi — har bir elementga o'z eksponentasi bepul keladi deb hisoblangan. Haqiqiy formatda eksponent **saqlanadi** va **to'lanadi**.
+
+| format | haqiqiy bit/element | fayl | perplexity | top-1 |
+|---|---|---|---|---|
+| int8 (`amax`, 8.02 bit) | 8.02 | — | ×1.001 | **0.9849** |
+| BFP b=7, blok 16 | 8.50 | 6,492,096 B | ×0.999 | 0.9879 |
+| BFP b=4, blok 16 | 5.50 | 6,492,096 B | **×313** | **0.0468** |
+| mikro e=3 m=4 | 8.125 | 6,205,680 B | ×0.997 | **0.9834** |
+| mikro e=2 m=3 | 6.125 | 4,678,128 B | ×1.263 | **0.7089** |
+| mikro e=4 m=5 | 10.125 | 7,733,232 B | ×1.001 | 0.9894 |
+
+1. **BFP past bitda o'ladi** — 5.5 bitda perplexity ×313.
+2. **Mikro-float 8.125 bitda int8 bilan teng** (`0.9834` vs `0.9849`) — **yutuq yo'q**.
+3. **8 bitdan pastda int8 dan tezroq qulaydi** (6.125 bitda `0.7089` vs int8 ning `0.9453`), sifat yutug'i esa **10.125 bit** — int8 dan qimmat.
+
+**WP-24 ning sarlavhasi bekor qilinadi:** "5.25 bit (0.656 B) int8 dan yaxshiroq" — mantissa hisoblanib, eksponenta bepul berilgan edi. Eksponent to'langanda eng yaxshi holat — **int8 bilan tenglik**, pastda esa undan **yomon**. Valyuta **KL da** yutadi, **faylda** emas: eksponent ham ma'lumot.
+
+To'liq hisobot: [docs/PACKED_FORMAT.md](docs/PACKED_FORMAT.md).
 
 ## Bayt jadvali va bitta tuzatish (v0.29)
 
