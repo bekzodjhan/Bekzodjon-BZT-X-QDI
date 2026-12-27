@@ -1,5 +1,7 @@
 # The Bekzodjon bound: what a quantised attention row actually costs
 
+> **Note (2026-12-27).** The leading term is the classical second-order (χ²) expansion of the KL divergence. It is applied and measured here, not newly discovered.
+
 **Xudoyberdiyev Bekzodjon Xamroqul o'g'li nomi bilan · 24 December 2026 · v0.18**
 
 ## 0. O'zbekcha xulosa
