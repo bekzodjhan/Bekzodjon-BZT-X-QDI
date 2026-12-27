@@ -36,31 +36,56 @@ The byte table of WP-24 was accounting: it assumed every element's exponent come
 
 What survives: the bound itself, amax dying below 4 bits, perplexity being blind, and the metrics not measuring the same object. Full account: [docs/PACKED_FORMAT.md](docs/PACKED_FORMAT.md).
 
-## The byte table, and a correction (v0.29)
+## The byte table: what the file actually costs (v0.29, closed in v0.31)
 
-First the correction, because it changes how every earlier number should be read: `store_relative_signed(x, b)` gives `2^b` levels per octave **plus a sign**, so it costs `b + 1` bits, not `b`. Every "b bits" in WP-13…WP-23 is a *mantissa* budget. This strike re-measures at true total widths, including the amortised scale.
+First the correction, because it changes how every earlier number should be read:
+`store_relative_signed(x, b)` gives `2^b` levels per octave **plus a sign**, so it costs `b + 1`
+bits, not `b`. Every "b bits" in WP-13…WP-23 is a *mantissa* budget. This strike re-measures at
+true total widths.
 
-| format | bits/element | bytes | vs fp16 | perplexity | top-1 |
-|---|---|---|---|---|---|
-| `amax 8 total` | 8.02 | 1.003 | 50.2 % | 23.105 | ×1.001 | 0.9849 |
-| `rel 8 total` | 8.25 | 1.031 | 51.6 % | 23.077 | ×1.000 | 0.9940 |
-| `rel 5 total` | 5.25 | 0.656 | 32.8 % | 23.066 | ×1.000 | 0.9744 |
-| `token 5 total` | 5.25 | 0.656 | 32.8 % | 23.068 | ×1.000 | 0.9894 |
-| `rel 4 total` | 4.25 | 0.531 | 26.6 % | 23.193 | ×1.005 | 0.9653 |
-| `token 4 total` | 4.25 | 0.531 | 26.6 % | 23.162 | ×1.004 | 0.9578 |
+The second correction took longer. Those widths still treated the per-element **exponent** as
+free, and no format can do that. `experiments/byte_table/packed_rel.py` now writes the store to
+bytes — one sign, five exponent bits against the vector's own base exponent, `b + 1` mantissa bits
+— reads it back, checks it is bit-identical to `store_relative_signed`, and reports
+`len(buf) * 8 / elements`. Nothing in that column is computed from a formula.
 
-Three results:
+| format | bits/element | bytes | vs fp16 | perplexity | top-1 | measured as |
+|---|---|---|---|---|---|---|
+| `amax 8 total` | 8.02 | 1.003 | 50.2 % | 23.105 | ×1.001 | 0.9849 | arithmetic |
+| `rel 8 total` | 8.25 | 1.031 | 51.6 % | 23.077 | ×1.000 | 0.9940 | arithmetic |
+| `rel 5 total` | 5.25 | 0.656 | 32.8 % | 23.066 | ×1.000 | 0.9744 | arithmetic |
+| `token 5 total` | 5.25 | 0.656 | 32.8 % | 23.068 | ×1.000 | 0.9894 | arithmetic |
+| `rel 4 total` | 4.25 | 0.531 | 26.6 % | 23.193 | ×1.005 | 0.9653 | arithmetic |
+| `token 4 total` | 4.25 | 0.531 | 26.6 % | 23.162 | ×1.004 | 0.9578 | arithmetic |
+| `rel 4 total` packed | **10.25** | 1.281 | 64.1 % | 23.193 | ×1.005 | 0.9653 | file |
+| `rel 5 total` packed | **11.25** | 1.406 | 70.3 % | 23.066 | ×1.000 | 0.9744 | file |
+| `rel 8 total` packed | **14.25** | 1.781 | 89.1 % | 23.077 | ×1.000 | 0.9940 | file |
 
-1. **The currency wins at equal total bits.** 8.25 bits of relative storage against 8.02 bits of int8: top-1 0.9940 against 0.9849, +0.9 points at the same memory. That survives the corrected accounting, which is what matters.
-2. **The product number.** `token` at 5.25 bits (0.656 B, 32.8 % of fp16) reaches top-1 0.9894 — above int8's 8.02-bit 0.9849, with 35 % less memory.
-3. **The 4-bit win was a 5.25-bit win.** At 4.25 bits the allocation loses to uniform (0.9578 against 0.9653). The window sits at 5.25 bits, not 4.25, and WP-20's wording is corrected here.
+Four results:
 
-    fp16     -> 2.00 B, top-1 1.0000
-    rel 8    -> 1.03 B (52 %), top-1 0.9940
-    token 5  -> 0.66 B (33 %), top-1 0.9894
-    rel 4    -> 0.53 B (27 %), top-1 0.9653
+1. **The exponent is six bits per element and nobody was paying for it.** In a file the relative
+   store costs `b + 7` bits: the 4-bit store is 10.25 bits, the 5-bit store 11.25, the 8-bit store
+   14.25. Five of those bits are the exponent offset that `store_relative` assumed was free, one
+   is the endpoint of the rounding interval.
+2. **As a storage format the relative store loses to int8.** int8 is 8.02 bits and reaches top-1
+   0.9849; `rel` needs 10.25 bits to reach 0.9653. int8 has no exponent field, so its arithmetic
+   width *is* its file width — and both columns are raw fixed-width streams with no entropy coding
+   on either side, so this is the symmetric comparison, not a protocol artefact.
+3. **What survives is the bound, not the product.** WP-24's "5.25 bits beats int8" is withdrawn,
+   and so is every memory claim built on it — the packed-format strike said this at 8.1 bits and
+   this table now shows why: at 8.25 modelled bits the file is 14.25 bits. The currency still wins
+   the KL at equal *modelled* bits; that is a statement about bounds, and it should be read as one.
+4. **The 4-bit window was a 5.25-bit window** — true of the model rows, and irrelevant to the file,
+   where every packed row costs 10 bits or more.
 
-Byte counts are computed, not written: a packed file format is the next step. Perplexity never moves more than 0.5 %. Full account: [docs/BYTE_TABLE.md](docs/BYTE_TABLE.md).
+    fp16       -> 2.00 B,             top-1 1.0000
+    rel 8      -> 1.03 B (52 %) modelled, 1.78 B (89 %) packed, top-1 0.9940
+    token 5    -> 0.66 B (33 %) modelled, top-1 0.9894
+    rel 4      -> 0.53 B (27 %) modelled, 1.28 B (64 %) packed, top-1 0.9653
+
+Perplexity never moves more than 0.5 %, and the packed rows reproduce it exactly: decoding the
+file gives back the same values, so only the size column changes. Full account:
+[docs/BYTE_TABLE.md](docs/BYTE_TABLE.md).
 
 ## The allocation window: a point, not a range (v0.27)
 

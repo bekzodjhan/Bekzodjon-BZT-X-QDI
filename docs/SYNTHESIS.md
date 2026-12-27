@@ -73,7 +73,7 @@
 | 20 | **token taqsimoti: 4 bitda yutadi** (2.4× va 1.1× kam almashinuv) | `token_alloc/results/*.json` | `test_token_alloc` (6) | **yutdi (o'lchandi)** | probe-pass shu ketma-ketlikda; sink bashorati **rad etildi** |
 | 21 | taqsimot **oynasi**: yutuq faqat 4 bitda (6 va 3 da yutqazadi) | `floor_sweep`, `spread_cap` | `test_alloc_window` (5) | **o'lchandi** | cap 6 bitni qutqarmadi |
 | 22 | span darvozasi: **o'chmaydi** (eng tor qatlam 3.8 bit) | `span_gate/results/span_gate.json` | `test_span_gate` (4) | **rad etildi (o'lchandi)** | span harakatni darvozalaydi, foydani emas |
-| 23 | bayt jadvali: `token` 5.25 bit (33 % fp16) int8 dan yaxshiroq | `byte_table/results/byte_table.json` | `test_byte_table` (5) | **o'lchandi** | bit hisobi tuzatildi: **b = mantissa, to'liq = b + 1** |
+| 23 | bayt jadvali: `token` 5.25 bit (33 % fp16) int8 dan yaxshiroq | `byte_table/results/byte_table.json` | `test_byte_table` (10) | **chegara** | bit hisobi tuzatildi: **b = mantissa, to'liq = b + 1**; fayl narxi **b + 7** (eksponenta), u yerda int8 yutadi |
 | 24 | haqiqiy fayl: **hisob yutug'i yo'qoldi** (8.125 bitda int8 bilan teng) | `packed_format/results/*.json` | `test_packed_format` (6) | **rad etildi (o'lchandi)** | eksponent ham ma'lumot; WP-24 sarlavhasi bekor |
 
 ## 3. Da'volar bir-biriga qanday tayanadi
@@ -239,13 +239,13 @@ Pol 2: 6 bit `0.9925` (rel `0.9955`),
 Cap 1/2 4 bitda yutuqni saqlaydi, 6 bitni **qutqarmaydi**. Amaliy qoida: 4 bitda token taqsimoti,
 aks holda uniform nisbiy. Batafsil: `docs/ALLOC_WINDOW.md`.
 
-### 4.2n Bayt jadvali — **MAHSULOT RAQAMI**
-`token` 5.25 bit/element = `0.656` bayt
-(fp16 ning 32.8 % i), top-1
-`0.9894` — int8 ning 8.02 bitdagi
-`0.9849` dan **yaxshiroq**. 8.25 bitda `rel`
-`0.9940` vs int8 `0.9849`.
-4.25 bitda taqsimot yutqazadi — oyna 5.25 da. Batafsil: `docs/BYTE_TABLE.md`.
+### 4.2n Bayt jadvali — **chegara, mahsulot emas**
+Model hisobida `token` 5.25 bit/element = `0.656` bayt (fp16 ning 32.8 % i), top-1 `0.9894` —
+int8 ning 8.02 bitdagi `0.9849` dan yaxshiroq; 8.25 bitda `rel` `0.9940` vs int8 `0.9849`.
+4.25 bitda taqsimot yutqazadi — oyna 5.25 da.
+**Faylda esa bu o'lchamlar yo'q:** eksponenta to'langanda `rel` `b + 7` bit turadi
+(4-bitli 10.25, 8-bitli 14.25) va int8 dan qimmat; top-1 ham past. Batafsil:
+`docs/BYTE_TABLE.md`.
 
 ### 4.2o Haqiqiy fayl — **WP-24 BEKOR QILINDI**
 Blok-floating point 5.5 bitda `×313`; mikro-float

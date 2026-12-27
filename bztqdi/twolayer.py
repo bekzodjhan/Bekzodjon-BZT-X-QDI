@@ -16,8 +16,6 @@ same two-layer idea with JPEG2000; the tapered layer is posit/takum-style.
 """
 from __future__ import annotations
 
-import json
-import os
 import pathlib
 import struct
 import zlib
@@ -328,7 +326,7 @@ def decode(blob: bytes):
     blob = bytes(blob)
     if len(blob) < 42 or blob[:4] != MAGIC:
         raise ValueError("not a BZT-2L stream")
-    version, n, block, nblocks, bits, nres, planes, flags = struct.unpack_from("!BQQQiIIB", blob, 4)
+    version, n, block, nblocks, bits, nres, planes, _flags = struct.unpack_from("!BQQQiIIB", blob, 4)
     if version != VERSION:
         raise ValueError("unsupported version")
     if block == 0 or nblocks != (n + block - 1) // block or n > (1 << 28):
@@ -376,7 +374,6 @@ def decode(blob: bytes):
         idxs = np.array(idxs, dtype=np.int64)
         x[idxs] = u_res * rng[idx_blk[idxs]] + lo[idx_blk[idxs]]
 
-    bound = float(np.max(rng)) * 0  # per-block bound reported below
     per_block = np.max(rng) * 2.0 ** -(mbits + 1)
     return x, {"analytic_bound": float(per_block), "residual_count": int(nres),
                "bits": bits, "planes": bool(planes)}

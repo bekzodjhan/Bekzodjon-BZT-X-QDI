@@ -129,7 +129,6 @@ def encode_best(x, rel_tol, blocks=(512, 1024, 2048, 4096, 8192, 16384),
     scale = float(np.ptp(x)) or 1.0
     top = bits_range[-1]
     limit = rel_tol * 1.0000001
-    measure = (lambda blob: len(wrap(blob))) if wrap else len
 
     best = None                                    # (size, block, bits, residual)
     for block in blocks:
@@ -137,9 +136,10 @@ def encode_best(x, rel_tol, blocks=(512, 1024, 2048, 4096, 8192, 16384),
             continue
         st = _block_state(x, block)
         header = 42 + 16 * st["nblocks"] + 4
-        min_width_bytes = lambda bits: header + (n * (1 + EBITS + bits - 1 - EBITS) + 7) // 8
+        min_width_bytes = lambda bits, header=header: (
+            header + (n * bits + 7) // 8)
 
-        def ok(bits: int) -> bool:
+        def ok(bits: int, st=st) -> bool:
             return _score(st, bits, rel_tol, False)[1] / scale <= limit
 
         free = None
@@ -180,7 +180,7 @@ def decode(blob: bytes):
     blob = bytes(blob)
     if len(blob) < 42 or blob[:4] != MAGIC:
         raise ValueError("not a BZT-2L stream")
-    version, n, block, nblocks, bits, nres, planes, flags = struct.unpack_from("!BQQQiIIB", blob, 4)
+    version, n, block, nblocks, bits, nres, planes, _flags = struct.unpack_from("!BQQQiIIB", blob, 4)
     if version != VERSION:
         raise ValueError("unsupported version")
     if block == 0 or nblocks != (n + block - 1) // block or n > (1 << 28):

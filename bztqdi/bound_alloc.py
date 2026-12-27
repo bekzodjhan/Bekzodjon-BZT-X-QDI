@@ -51,7 +51,7 @@ def optimal_bits(p, budget: float, b_min: int = 4, b_max: int = 24) -> np.ndarra
     bits = np.clip(np.round(bits), b_min, b_max)
     # fix the mean exactly: hand out the remaining bits to the largest marginal gains
     n = bits.size
-    target = int(round(budget * n))
+    target = round(budget * n)
     for _ in range(64):
         diff = target - int(bits.sum())
         if diff == 0:
@@ -82,8 +82,8 @@ def head_protect_bits(p, budget: float, head: int = 16, share: float = 0.01) -> 
     """The usual heuristic: spend the extra bits on the largest values, floor the rest."""
     p = np.asarray(p, dtype=np.float64)
     n = p.shape[-1]
-    k = max(1, int(round(share * n)))
-    rest = int(round((budget - share * head) / (1 - share)))
+    k = max(1, round(share * n))
+    rest = round((budget - share * head) / (1 - share))
     idx = np.argsort(-p, axis=-1)[:, :k]
     bits = np.full(p.shape, rest, dtype=np.int64)
     np.put_along_axis(bits, idx, head, axis=-1)

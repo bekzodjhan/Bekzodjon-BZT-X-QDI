@@ -33,33 +33,39 @@ WP-24 ning bayt jadvali **buxgalteriya** edi — har bir elementga o'z eksponent
 
 To'liq hisobot: [docs/PACKED_FORMAT.md](docs/PACKED_FORMAT.md).
 
-## Bayt jadvali va bitta tuzatish (v0.29)
+## Bayt jadvali: fayl aslida qancha turadi (v0.29, v0.31 da yopildi)
 
-Avval tuzatish, chunki u oldingi barcha raqamlarni qanday o'qishni o'zgartiradi: `store_relative_signed(x, b)` har oktavada `2^b` sath **va alohida belgi** beradi — ya'ni `b + 1` bit. WP-13…WP-23 dagi har bir "b bit" — **mantissa** byudjeti. Bu zarba haqiqiy to'liq kenglikda, masshtabni ham qo'shib qayta o'lchadi.
+Avval tuzatish, chunki u oldingi barcha raqamlarni qanday o'qishni o'zgartiradi: `store_relative_signed(x, b)` har oktavada `2^b` sath **va alohida belgi** beradi — ya'ni `b + 1` bit. WP-13…WP-23 dagi har bir "b bit" — **mantissa** byudjeti. Bu zarba haqiqiy to'liq kenglikda qayta o'lchadi.
 
-| format | bit/element | bayt | fp16 ga | perplexity | top-1 |
-|---|---|---|---|---|---|
-| `amax 8 total` | 8.02 | 1.003 | 50.2 % | 23.105 | ×1.001 | 0.9849 |
-| `rel 8 total` | 8.25 | 1.031 | 51.6 % | 23.077 | ×1.000 | 0.9940 |
-| `rel 5 total` | 5.25 | 0.656 | 32.8 % | 23.066 | ×1.000 | 0.9744 |
-| `token 5 total` | 5.25 | 0.656 | 32.8 % | 23.068 | ×1.000 | 0.9894 |
-| `rel 4 total` | 4.25 | 0.531 | 26.6 % | 23.193 | ×1.005 | 0.9653 |
-| `token 4 total` | 4.25 | 0.531 | 26.6 % | 23.162 | ×1.004 | 0.9578 |
+Ikkinchi tuzatish ko'proq vaqt oldi. O'sha kengliklarda har elementning **eksponentasi** bepul hisoblangan, hech bir format buni qila olmaydi. Endi `experiments/byte_table/packed_rel.py` saqlashni haqiqiy baytlarga yozadi — bitta belgi, vektor o'z bazaviy eksponentasiga nisbatan besh eksponenta biti, `b + 1` mantissa biti — qayta o'qib, `store_relative_signed` bilan **bit-bir xil** ekanini tekshiradi va `len(buf) * 8 / elementlar` ni beradi. Bu ustunda formula bilan hisoblangan raqam yo'q.
 
-Uch natija:
+| format | bit/element | bayt | fp16 ga | perplexity | top-1 | qanday o'lchandi |
+|---|---|---|---|---|---|---|
+| `amax 8 total` | 8.02 | 1.003 | 50.2 % | 23.105 | ×1.001 | 0.9849 | arifmetika |
+| `rel 8 total` | 8.25 | 1.031 | 51.6 % | 23.077 | ×1.000 | 0.9940 | arifmetika |
+| `rel 5 total` | 5.25 | 0.656 | 32.8 % | 23.066 | ×1.000 | 0.9744 | arifmetika |
+| `token 5 total` | 5.25 | 0.656 | 32.8 % | 23.068 | ×1.000 | 0.9894 | arifmetika |
+| `rel 4 total` | 4.25 | 0.531 | 26.6 % | 23.193 | ×1.005 | 0.9653 | arifmetika |
+| `token 4 total` | 4.25 | 0.531 | 26.6 % | 23.162 | ×1.004 | 0.9578 | arifmetika |
+| `rel 4 total` packed | **10.25** | 1.281 | 64.1 % | 23.193 | ×1.005 | 0.9653 | fayl |
+| `rel 5 total` packed | **11.25** | 1.406 | 70.3 % | 23.066 | ×1.000 | 0.9744 | fayl |
+| `rel 8 total` packed | **14.25** | 1.781 | 89.1 % | 23.077 | ×1.000 | 0.9940 | fayl |
 
-1. **Valyuta teng bitda ham yutadi.** 8.25 bit nisbiy vs 8.02 bit int8: top-1 `0.9940` vs `0.9849` — **+0.9 punkt**, xotira bir xil. Tuzatilgan hisobda ham saqlanadi — asosiysi shu.
-2. **Mahsulot raqami.** `token` 5.25 bitda (`0.656` B, fp16 ning 32.8 % i) top-1 `0.9894` — int8 ning 8.02 bitdagi `0.9849` dan **yaxshiroq**, **35 % kam xotira** bilan.
-3. **"4 bit" yutug'i aslida 5.25 bit yutug'i.** 4.25 bitda taqsimot uniform'dan yutqazadi (`0.9578` vs `0.9653`). Oyna — 5.25 bit. WP-20 ning so'zi shu yerda tuzatildi.
+To'rt natija:
+
+1. **Eksponenta — elementga olti bit, va hech kim uni to'lamagan.** Faylda nisbiy saqlash `b + 7` bit turadi: 4-bitli saqlash 10.25 bit, 5-bitlisi 11.25, 8-bitlisi 14.25. Ularning beshtasi `store_relative` bepul deb hisoblagan eksponenta siljishi, bittasi yaxlitlash oralig'ining oxiri.
+2. **Saqlash formati sifatida nisbiy saqlash int8 dan yutqazadi.** int8 — 8.02 bit va top-1 `0.9849`; `rel` ga `0.9653` uchun 10.25 bit kerak. int8 da eksponenta maydoni yo'q, shuning uchun uning arifmetik kengligi — fayl kengligi; ikkala ustun ham **entropiya kodlashsiz** xom oqim, ya'ni taqqoslash simmetrik.
+3. **Nima saqlanadi — chegara, mahsulot emas.** WP-24 ning "5.25 bit int8 dan yaxshi" sarlavhasi bekor, u bilan birga unga qurilgan har qanday xotira da'vosi ham. Valyuta teng *modellashtirilgan* bitda KL da yutadi — bu chegara haqidagi gap, shunday o'qilishi kerak.
+4. **"4 bit" oynasi 5.25 bit oynasi edi** — model qatorlariga to'g'ri, faylga aloqasi yo'q: har bir packed qator 10 bitdan qimmat.
 
 ```
-fp16     → 2.00 B, top-1 1.0000
-rel 8    → 1.03 B (52 %), top-1 0.9940
-token 5  → 0.66 B (33 %), top-1 0.9894
-rel 4    → 0.53 B (27 %), top-1 0.9653
+fp16     → 2.00 B,                  top-1 1.0000
+rel 8    → 1.03 B (52 %) model, 1.78 B (89 %) fayl, top-1 0.9940
+token 5  → 0.66 B (33 %) model,     top-1 0.9894
+rel 4    → 0.53 B (27 %) model, 1.28 B (64 %) fayl, top-1 0.9653
 ```
 
-Baytlar **hisoblangan**, fayl hali yozilmagan — keyingi qadam shu. Perplexity 0.5 % dan ko'p qimirlamaydi. To'liq hisobot: [docs/BYTE_TABLE.md](docs/BYTE_TABLE.md).
+Perplexity 0.5 % dan ko'p qimirlamaydi va packed qatorlar uni aynan takrorlaydi: faylni dekodlash o'sha qiymatlarni qaytaradi, ya'ni faqat o'lcham ustuni o'zgaradi. To'liq hisobot: [docs/BYTE_TABLE.md](docs/BYTE_TABLE.md).
 
 ## Taqsimot oynasi: **nuqta**, oraliq emas (v0.27)
 

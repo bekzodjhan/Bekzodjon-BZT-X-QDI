@@ -10,31 +10,8 @@
       "top1_agree": 0.9653092006033183,
       "bits_per_element": 4.25,
       "bytes_per_element": 0.53125,
-      "memory_vs_fp16": 0.265625
-    },
-    "rel 8 total": {
-      "perplexity": 23.077179625920056,
-      "perplexity_ratio": 1.000157306610919,
-      "top1_agree": 0.9939668174962293,
-      "bits_per_element": 8.25,
-      "bytes_per_element": 1.03125,
-      "memory_vs_fp16": 0.515625
-    },
-    "amax 8 total": {
-      "perplexity": 23.104916042779806,
-      "perplexity_ratio": 1.001359393713033,
-      "top1_agree": 0.9849170437405732,
-      "bits_per_element": 8.024132730015083,
-      "bytes_per_element": 1.0030165912518854,
-      "memory_vs_fp16": 0.5015082956259427
-    },
-    "token 4 total": {
-      "perplexity": 23.16192294111892,
-      "perplexity_ratio": 1.0038300537687814,
-      "top1_agree": 0.9577677224736049,
-      "bits_per_element": 4.25,
-      "bytes_per_element": 0.53125,
-      "memory_vs_fp16": 0.265625
+      "memory_vs_fp16": 0.265625,
+      "kind": "model"
     },
     "rel 5 total": {
       "perplexity": 23.06645486324188,
@@ -42,7 +19,35 @@
       "top1_agree": 0.9743589743589743,
       "bits_per_element": 5.25,
       "bytes_per_element": 0.65625,
-      "memory_vs_fp16": 0.328125
+      "memory_vs_fp16": 0.328125,
+      "kind": "model"
+    },
+    "rel 8 total": {
+      "perplexity": 23.077179625920056,
+      "perplexity_ratio": 1.000157306610919,
+      "top1_agree": 0.9939668174962293,
+      "bits_per_element": 8.25,
+      "bytes_per_element": 1.03125,
+      "memory_vs_fp16": 0.515625,
+      "kind": "model"
+    },
+    "amax 8 total": {
+      "perplexity": 23.104916042779806,
+      "perplexity_ratio": 1.001359393713033,
+      "top1_agree": 0.9849170437405732,
+      "bits_per_element": 8.024132730015083,
+      "bytes_per_element": 1.0030165912518854,
+      "memory_vs_fp16": 0.5015082956259427,
+      "kind": "model"
+    },
+    "token 4 total": {
+      "perplexity": 23.16192294111892,
+      "perplexity_ratio": 1.0038300537687814,
+      "top1_agree": 0.9577677224736049,
+      "bits_per_element": 4.25,
+      "bytes_per_element": 0.53125,
+      "memory_vs_fp16": 0.265625,
+      "kind": "model"
     },
     "token 5 total": {
       "perplexity": 23.068186290289024,
@@ -50,7 +55,50 @@
       "top1_agree": 0.9894419306184012,
       "bits_per_element": 5.25,
       "bytes_per_element": 0.65625,
-      "memory_vs_fp16": 0.328125
+      "memory_vs_fp16": 0.328125,
+      "kind": "model"
+    },
+    "rel 4 total packed": {
+      "perplexity": 23.192915323583783,
+      "perplexity_ratio": 1.0051732533396986,
+      "top1_agree": 0.9653092006033183,
+      "bits_per_element": 10.250062845651081,
+      "bytes_per_element": 1.2812578557063852,
+      "memory_vs_fp16": 0.6406289278531926,
+      "kind": "file",
+      "e_bits": [
+        5
+      ],
+      "file_bits": 62630016,
+      "file_bytes": 7828752
+    },
+    "rel 5 total packed": {
+      "perplexity": 23.06645486324188,
+      "perplexity_ratio": 0.9996924989555591,
+      "top1_agree": 0.9743589743589743,
+      "bits_per_element": 11.250062845651081,
+      "bytes_per_element": 1.4062578557063852,
+      "memory_vs_fp16": 0.7031289278531926,
+      "kind": "file",
+      "e_bits": [
+        5
+      ],
+      "file_bits": 68740224,
+      "file_bytes": 8592528
+    },
+    "rel 8 total packed": {
+      "perplexity": 23.077179625920056,
+      "perplexity_ratio": 1.000157306610919,
+      "top1_agree": 0.9939668174962293,
+      "bits_per_element": 14.250062845651081,
+      "bytes_per_element": 1.7812578557063852,
+      "memory_vs_fp16": 0.8906289278531926,
+      "kind": "file",
+      "e_bits": [
+        5
+      ],
+      "file_bits": 87070848,
+      "file_bytes": 10883856
     }
   }
 }

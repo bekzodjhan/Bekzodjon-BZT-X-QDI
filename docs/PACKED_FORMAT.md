@@ -42,6 +42,11 @@ Uch format ham **haqiqiy faylga** yozildi, o'qildi, dekodlandi va model shu kali
 > **WP-25: bu raqam haqiqiy formatda erishilmaydi.** 5.25 bit — *mantissa* + *bepul eksponent*
 > hisobi. Eksponent to'langanda **eng yaxshi holat — int8 bilan tenglik (8.1 bit)**, past bitda esa
 > **undan yomonroq**.
+>
+> **O'lchandi (v0.31, `experiments/byte_table/packed_rel.py`):** eksponenta elementga besh bit
+> turadi, ya'ni nisbiy saqlash faylda `b + 7` bit. `rel 4` — **10.25 bit** (top-1 `0.9653`),
+> `rel 8` — **14.25 bit**, int8 esa **8.02 bit** va `0.9849`. Ya'ni nisbiy saqlash int8 dan
+> **ham qimmat, ham sifatsiz**; "8.1 bitda tenglik" — bu formula, fayl emas.
 
 Chegara valyutasi (nisbiy saqlash) **KL da** ustun (`amax` dan 33×), lekin **fayl hajmida** u
 `amax` bilan teng yoki yomonroq, chunki eksponent — bu ham ma'lumot.

@@ -105,7 +105,7 @@ def posit_encode(x: float, nbits: int = 32, es: int = 2) -> int:
     # A Fraction input is encoded exactly: rounding it to float64 first would hide every
     # difference between 53-bit and 62-bit formats, which is the whole point of a 64-bit run.
     v = x if isinstance(x, Fraction) else float(x)
-    if not isinstance(v, Fraction) and v != v:
+    if not isinstance(v, Fraction) and v != v:  # noqa: PLR0124  (NaN test)
         return 1 << (nbits - 1)
     sign = 0
     u = v

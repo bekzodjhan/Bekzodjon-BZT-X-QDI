@@ -24,7 +24,7 @@ BZT-2L codec vendored unchanged from the parent repository (`twolayer.py`, `cont
 ```bash
 pip install -r requirements.txt
 pip install -r requirements-bench.txt             # optional competitors (zfpy, brotli, zstandard)
-python3 -m pytest experiments -q                 # 118 tests, ~5 min
+python3 -m pytest experiments -q                 # 329 tests, ~40 s
 python3 -m experiments.softmax_cliff.run         # -> experiments/softmax_cliff/results/
 python3 -m experiments.bzt_ledger.run            # -> experiments/bzt_ledger/results/ (~2.5 min)
 python3 -m experiments.bzt_ledger.charts         # -> docs/figures/
@@ -43,6 +43,15 @@ python3 scripts/md2pdf.py docs/BZT_LEDGER_REPORT.md docs/BZT_LEDGER_REPORT.pdf "
   it stops being true (see `docs/BZT_LEDGER_REPORT.md` §5).
 - **Lossless and lossy are never mixed.** BZT-2L is error-bounded; a lossless backend is a
   baseline, not a variant of the codec.
+- **Every ratio states its protocol, and every table is checked against `results/`.**
+  A comparison is only fair at the same stage on both sides: an entropy backend applied to one
+  codec and not the other is not a win, and a per-element exponent counted for one format and
+  given away for the other is not a bit count (`experiments/byte_table/packed_rel.py` is the
+  file-based answer for the relative store). `test_the_readme_tables_match_the_results` parses
+  the byte-table rows in both READMEs and fails when a hand-edited number drifts from the JSON.
+- **One results file, one producer.** `results/*.json` is written by a single module; if a row
+  needs a second script, fold it into that module instead (the byte table used to need
+  `add_5bit.py`, which silently left the JSON in a half-written state).
 - Money is never float-multiplied in a report: `cost.py` is the only place prices enter, and
   every price is a named constant in `cost.PRICES`.
 
