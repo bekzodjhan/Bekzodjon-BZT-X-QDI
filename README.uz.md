@@ -3,7 +3,7 @@
 **Quantum · Deterministic · Intelligence** — sonli formatlar, siqish, AI xotirasi va
 verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 
-**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.28.0** · [english](README.md)
+**Xudoyberdiyev Bekzodjon Xamroqul o'g'li** · MIT · **v0.29.0** · [english](README.md)
 
 > *"When something is important enough, you do it even if the odds are not in your favor."*
 > — Elon Musk, *60 Minutes*, 2012-yil 18-mart
@@ -11,6 +11,34 @@ verifikatsiya uchun **o'lchovga asoslangan** muhandislik dasturi.
 Bu repo o'sha gap tufayli bor. Yarim tugatib qo'yilgan yo'nalish — **ehtimollik 1 ga yaqin
 saqlanganda aslida nima bo'ladi** — endi tugatilgan, o'lchangan va test bilan qo'riqlangan.
 Qoida bitta: **o'lchovsiz da'vo — gipoteza, va u gipoteza deb yoziladi.**
+
+## Bayt jadvali va bitta tuzatish (v0.29)
+
+Avval tuzatish, chunki u oldingi barcha raqamlarni qanday o'qishni o'zgartiradi: `store_relative_signed(x, b)` har oktavada `2^b` sath **va alohida belgi** beradi — ya'ni `b + 1` bit. WP-13…WP-23 dagi har bir "b bit" — **mantissa** byudjeti. Bu zarba haqiqiy to'liq kenglikda, masshtabni ham qo'shib qayta o'lchadi.
+
+| format | bit/element | bayt | fp16 ga | perplexity | top-1 |
+|---|---|---|---|---|---|
+| `amax 8 total` | 8.02 | 1.003 | 50.2 % | 23.105 | ×1.001 | 0.9849 |
+| `rel 8 total` | 8.25 | 1.031 | 51.6 % | 23.077 | ×1.000 | 0.9940 |
+| `rel 5 total` | 5.25 | 0.656 | 32.8 % | 23.066 | ×1.000 | 0.9744 |
+| `token 5 total` | 5.25 | 0.656 | 32.8 % | 23.068 | ×1.000 | 0.9894 |
+| `rel 4 total` | 4.25 | 0.531 | 26.6 % | 23.193 | ×1.005 | 0.9653 |
+| `token 4 total` | 4.25 | 0.531 | 26.6 % | 23.162 | ×1.004 | 0.9578 |
+
+Uch natija:
+
+1. **Valyuta teng bitda ham yutadi.** 8.25 bit nisbiy vs 8.02 bit int8: top-1 `0.9940` vs `0.9849` — **+0.9 punkt**, xotira bir xil. Tuzatilgan hisobda ham saqlanadi — asosiysi shu.
+2. **Mahsulot raqami.** `token` 5.25 bitda (`0.656` B, fp16 ning 32.8 % i) top-1 `0.9894` — int8 ning 8.02 bitdagi `0.9849` dan **yaxshiroq**, **35 % kam xotira** bilan.
+3. **"4 bit" yutug'i aslida 5.25 bit yutug'i.** 4.25 bitda taqsimot uniform'dan yutqazadi (`0.9578` vs `0.9653`). Oyna — 5.25 bit. WP-20 ning so'zi shu yerda tuzatildi.
+
+```
+fp16     → 2.00 B, top-1 1.0000
+rel 8    → 1.03 B (52 %), top-1 0.9940
+token 5  → 0.66 B (33 %), top-1 0.9894
+rel 4    → 0.53 B (27 %), top-1 0.9653
+```
+
+Baytlar **hisoblangan**, fayl hali yozilmagan — keyingi qadam shu. Perplexity 0.5 % dan ko'p qimirlamaydi. To'liq hisobot: [docs/BYTE_TABLE.md](docs/BYTE_TABLE.md).
 
 ## Taqsimot oynasi: **nuqta**, oraliq emas (v0.27)
 
