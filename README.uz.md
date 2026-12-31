@@ -31,6 +31,8 @@ WP-24 ning bayt jadvali **buxgalteriya** edi — har bir elementga o'z eksponent
 2. **Mikro-float 8.125 bitda int8 bilan teng** (`0.9834` vs `0.9849`) — **yutuq yo'q**.
 3. **8 bitdan pastda int8 dan tezroq qulaydi** (6.125 bitda `0.7089` vs int8 ning `0.9453`), sifat yutug'i esa **10.125 bit** — int8 dan qimmat.
 
+> To'liq da'vo reyestri: [`CLAIMS.md`](CLAIMS.md).
+
 **WP-24 ning sarlavhasi bekor qilinadi:** "5.25 bit (0.656 B) int8 dan yaxshiroq" — mantissa hisoblanib, eksponenta bepul berilgan edi. Eksponent to'langanda eng yaxshi holat — **int8 bilan tenglik**, pastda esa undan **yomon**. Valyuta **KL da** yutadi, **faylda** emas: eksponent ham ma'lumot.
 
 To'liq hisobot: [docs/PACKED_FORMAT.md](docs/PACKED_FORMAT.md).
@@ -51,8 +53,10 @@ Avval tuzatish, chunki u oldingi barcha raqamlarni qanday o'qishni o'zgartiradi:
 Uch natija:
 
 1. **Valyuta teng bitda ham yutadi.** 8.25 bit nisbiy vs 8.02 bit int8: top-1 `0.9940` vs `0.9849` — **+0.9 punkt**, xotira bir xil. Tuzatilgan hisobda ham saqlanadi — asosiysi shu.
-2. **Mahsulot raqami.** `token` 5.25 bitda (`0.656` B, fp16 ning 32.8 % i) top-1 `0.9894` — int8 ning 8.02 bitdagi `0.9849` dan **yaxshiroq**, **35 % kam xotira** bilan.
-3. **"4 bit" yutug'i aslida 5.25 bit yutug'i.** 4.25 bitda taqsimot uniform'dan yutqazadi (`0.9578` vs `0.9653`). Oyna — 5.25 bit. WP-20 ning so'zi shu yerda tuzatildi.
+2. ~~**Mahsulot raqami.** `token` 5.25 bitda (`0.656` B, fp16 ning 32.8 % i) top-1 `0.9894` — int8 ning 8.02 bitdagi `0.9849` dan **yaxshiroq**, **35 % kam xotira** bilan.~~
+   **bekor qilindi (C-Q03), superseded by v0.30:** 5.25 bit faqat mantissani sanaydi; eksponenta saqlansa, shu sifat ≥8.1 bitda; 8 bitdan pastda mikro-float int8 dan **yomon** (6.125 bitda `0.7089`).
+3. ~~**"4 bit" yutug'i aslida 5.25 bit yutug'i.** 4.25 bitda taqsimot uniform'dan yutqazadi (`0.9578` vs `0.9653`). Oyna — 5.25 bit.~~
+   **bekor qilindi (C-Q04):** oyna mantissa bitlarida edi; bu o'lchovda int8 dan yutadigan ≤5.25 bitli saqlanadigan format yo'q.
 
 ```
 fp16     → 2.00 B, top-1 1.0000
