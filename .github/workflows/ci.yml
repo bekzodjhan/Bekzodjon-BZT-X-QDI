@@ -29,6 +29,10 @@ jobs:
           python -m pip install -r requirements-bench.txt || echo "bench extras unavailable: ZFP rows will be recorded as skipped"
       - name: Tests
         run: python -m pytest experiments -q
+      - name: Retired claims carry their retraction in place
+        # P1-2 of the Phase 0 audit: v0.30 withdrew the 5.25-bit headline while the v0.29
+        # section kept selling it. Prose is not a gate; this is.
+        run: python scripts/check_retired_claims.py
       - name: Reproduce the experiment from scratch
         run: |
           python -m experiments.softmax_cliff.run
@@ -234,6 +238,10 @@ jobs:
           python -m pip install -r requirements-bench.txt || echo "bench extras unavailable"
       - name: Tests
         run: python -m pytest experiments -q
+      - name: Retired claims carry their retraction in place
+        # P1-2 of the Phase 0 audit: v0.30 withdrew the 5.25-bit headline while the v0.29
+        # section kept selling it. Prose is not a gate; this is.
+        run: python scripts/check_retired_claims.py
       - name: Reproduce both experiments
         run: |
           python -m experiments.softmax_cliff.run

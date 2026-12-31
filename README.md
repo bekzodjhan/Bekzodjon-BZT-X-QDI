@@ -40,7 +40,13 @@ The byte table of WP-24 was accounting: it assumed every element's exponent come
 
 What survives: the bound itself, amax dying below 4 bits, perplexity being blind, and the metrics not measuring the same object. Full account: [docs/PACKED_FORMAT.md](docs/PACKED_FORMAT.md).
 
-## The byte table, and a correction (v0.29)
+## The byte table, and a correction (v0.29) — **superseded by v0.30**
+
+> **⚠️ This section is kept as the record of a correction that was itself incomplete.**
+> It fixed the *sign* (b bits → b + 1) but still let the **exponent** come free, which is why the
+> ≤5.25-bit rows below are **withdrawn**: once the per-element exponent is stored, the best case is
+> *parity* with int8 at ~8.1 bits (`docs/PACKED_FORMAT.md`, v0.30). Claim register:
+> [`CLAIMS.md`](CLAIMS.md). Nothing below is deleted; the withdrawn sentences are struck in place.
 
 First the correction, because it changes how every earlier number should be read: `store_relative_signed(x, b)` gives `2^b` levels per octave **plus a sign**, so it costs `b + 1` bits, not `b`. Every "b bits" in WP-13…WP-23 is a *mantissa* budget. This strike re-measures at true total widths, including the amortised scale.
 
@@ -55,14 +61,17 @@ First the correction, because it changes how every earlier number should be read
 
 Three results:
 
-1. **The currency wins at equal total bits.** 8.25 bits of relative storage against 8.02 bits of int8: top-1 0.9940 against 0.9849, +0.9 points at the same memory. That survives the corrected accounting, which is what matters.
-2. **The product number.** `token` at 5.25 bits (0.656 B, 32.8 % of fp16) reaches top-1 0.9894 — above int8's 8.02-bit 0.9849, with 35 % less memory.
-3. **The 4-bit win was a 5.25-bit win.** At 4.25 bits the allocation loses to uniform (0.9578 against 0.9653). The window sits at 5.25 bits, not 4.25, and WP-20's wording is corrected here.
+1. ~~**The currency wins at equal total bits.** 8.25 bits of relative storage against 8.02 bits of int8: top-1 0.9940 against 0.9849, +0.9 points at the same memory.~~
+   **superseded by v0.30 (C-Q02):** with the exponent stored, the same width is *parity* with int8, not a 0.9-point win (`docs/PACKED_FORMAT.md`: micro e=3 m=4 at 8.125 bits → 0.9834 vs int8 0.9849).
+2. ~~**The product number.** `token` at 5.25 bits (0.656 B, 32.8 % of fp16) reaches top-1 0.9894 — above int8's 8.02-bit 0.9849, with 35 % less memory.~~
+   **withdrawn (C-Q03):** 5.25 bits counts the mantissa only. Storing the exponent puts the same quality at ≥8.1 bits; below 8 bits the micro-float is *worse* than int8 (0.7089 at 6.125 bits).
+3. ~~**The 4-bit win was a 5.25-bit win.** At 4.25 bits the allocation loses to uniform (0.9578 against 0.9653). The window sits at 5.25 bits, not 4.25.~~
+   **withdrawn (C-Q04):** the "window" was a window in mantissa bits. There is no ≤5.25-bit stored format that beats int8 in this measurement.
 
     fp16     -> 2.00 B, top-1 1.0000
-    rel 8    -> 1.03 B (52 %), top-1 0.9940
-    token 5  -> 0.66 B (33 %), top-1 0.9894
-    rel 4    -> 0.53 B (27 %), top-1 0.9653
+    rel 8    -> 1.03 B (52 %), top-1 0.9940      # survives: parity with int8, not a win
+    token 5  -> 0.66 B (33 %), top-1 0.9894      # withdrawn: the exponent was not stored
+    rel 4    -> 0.53 B (27 %), top-1 0.9653      # withdrawn: same reason
 
 Byte counts are computed, not written: a packed file format is the next step. Perplexity never moves more than 0.5 %. Full account: [docs/BYTE_TABLE.md](docs/BYTE_TABLE.md).
 

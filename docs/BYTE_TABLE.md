@@ -1,5 +1,11 @@
 # Bayt jadvali (WP-24): haqiqiy bit hisobi va mahsulot raqami
 
+> **⚠️ BU HUJJAT QAYTA KO'RILGAN (superseded by v0.30).** Bu yerda tuzatilgan narsa — **belgi**
+> (`b` → `b + 1`); tuzatilmagan narsa — **eksponenta**: u bepul deb hisoblangan. Eksponenta
+> saqlanganda ≤5.25 bitli qatorlar bekor qilinadi; eng yaxshi holat — int8 bilan **tenglik**
+> (~8.1 bit). Qarang: [`PACKED_FORMAT.md`](PACKED_FORMAT.md) (v0.30) va [`../CLAIMS.md`](../CLAIMS.md)
+> (C-Q02, C-Q03, C-Q04). Matn o'chirilmagan: bekor qilingan gaplar joyida belgilangan.
+
 **Xudoyberdiyev Bekzodjon Xamroqul o'g'li · 24 December 2026 · v0.29**
 
 ## 0. Tuzatish (muhim, birinchi o'rinda)
@@ -37,7 +43,7 @@ Bu zarba hammasini **haqiqiy to'liq kenglikda** qayta o'lchadi va masshtabni ham
 2. **Mahsulot raqami:** `token` 5.25 bitda (**0.656 bayt,
    fp16 ning 32.8 % i**) top-1
    `0.9894` beradi — bu **int8 ning 8.02 bitdagi
-   0.9849 dan yaxshiroq**, va **35 % kam xotira** bilan.
+   0.9849 dan yaxshiroq**, va **35 % kam xotira** bilan. — *bekor qilindi (C-Q03), superseded by v0.30: eksponenta saqlanmagan*
 3. **4.25 bitda taqsimot yutqazmaydi — u yutqazadi:** `token` `0.9578`
    vs `rel` `0.9653`. Ya'ni WP-20 dagi "4 bit" yutug'i aslida
    **5.25 bit** yutug'i edi. Oyna — 5.25 bit, 4.25 emas.
