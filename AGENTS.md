@@ -15,6 +15,7 @@ each with its own report, figures, results and tests:
 | `experiments/ai_attention/` | what does 4-byte storage cost inside a real transformer? | `docs/AI_ATTENTION_REPORT.pdf` |
 | `experiments/bzt_fast/` | can the encoder be fast enough for its own saving to pay? | `docs/STAGE_REPORT_v0.4.pdf` |
 | `experiments/bztr32_boundary/` | how many bits of `u = min(f, 1−f)` does each 32-bit format keep on real fractions? | `docs/BZTR32_BOUNDARY_REPORT.pdf` |
+| `archive/` (measurement, code lives in `BZT-EC1` PR #30) | what does a *relative* error guarantee cost, and can ZFP deliver it? | `docs/RELBOUND_REPORT.md` |
 
 `bztqdi/` holds the formats (`formats.py`), the Decimal reference (`gold.py`), and the
 BZT-2L codec vendored unchanged from the parent repository (`twolayer.py`, `container.py`).

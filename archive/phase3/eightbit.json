@@ -1,0 +1,68 @@
+{
+ "float_u": 0.0625,
+ "float_codes": 65,
+ "float_eta": 0.6931471805599453,
+ "fixed_u": 1.9921875,
+ "fixed_eta": 0.021745793899919853,
+ "rows": [
+  {
+   "prec": 4,
+   "N_codes": 65,
+   "u_optimal": 0.049019607843137254,
+   "structure_costs_bits": 0.35049724708413316,
+   "u_continuous": 0.045253866332628845,
+   "staircase_loss_bits": 0.11531788639257284,
+   "eta_optimal": 0.8837626552139303
+  },
+  {
+   "prec": 5,
+   "N_codes": 65,
+   "u_optimal": 0.046610169491525424,
+   "structure_costs_bits": 0.4232114307245439,
+   "u_continuous": 0.045253866332628845,
+   "staircase_loss_bits": 0.04260370275216198,
+   "eta_optimal": 0.9294473557508357
+  },
+  {
+   "prec": 6,
+   "N_codes": 65,
+   "u_optimal": 0.04609965813736662,
+   "structure_costs_bits": 0.43910013771782436,
+   "u_continuous": 0.045253866332628845,
+   "staircase_loss_bits": 0.026714995758881668,
+   "eta_optimal": 0.9397401311720719
+  },
+  {
+   "prec": 8,
+   "N_codes": 65,
+   "u_optimal": 0.04541905730263636,
+   "structure_costs_bits": 0.46055842734343166,
+   "u_continuous": 0.045253866332628845,
+   "staircase_loss_bits": 0.005256706133274616,
+   "eta_optimal": 0.9538220596771823
+  },
+  {
+   "prec": 12,
+   "N_codes": 65,
+   "u_optimal": 0.04526421612671234,
+   "structure_costs_bits": 0.46548521935882264,
+   "u_continuous": 0.045253866332628845,
+   "staircase_loss_bits": 0.00032991411788363856,
+   "eta_optimal": 0.9570849225295786
+  },
+  {
+   "prec": 16,
+   "N_codes": 65,
+   "u_optimal": 0.04525460725598862,
+   "structure_costs_bits": 0.46579151300418087,
+   "u_continuous": 0.045253866332628845,
+   "staircase_loss_bits": 2.3620472525166386e-05,
+   "eta_optimal": 0.9572881395244844
+  }
+ ],
+ "crosscheck": {
+  "greedy": 0.09722222222222222,
+  "dp": 0.09722222222222222,
+  "exact_equal": true
+ }
+}

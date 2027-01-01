@@ -1,0 +1,1422 @@
+{
+ "H1a": {
+  "query": "abs:\"floating-point\" AND abs:\"optimal\" AND abs:\"number of bits\"",
+  "results": [
+   {
+    "id": "1907.05917v1",
+    "title": "Posit NPB: Assessing the Precision Improvement in HPC Scientific Applications",
+    "published": "2019-07-12",
+    "authors": [
+     "Steven W. D. Chien",
+     "Ivy B. Peng",
+     "Stefano Markidis"
+    ]
+   },
+   {
+    "id": "2108.00228v1",
+    "title": "A Study of the Floating-Point Tuning Behaviour on the N-body Problem",
+    "published": "2021-07-31",
+    "authors": [
+     "Dorra Ben Khalifa",
+     "Matthieu Martel"
+    ]
+   },
+   {
+    "id": "2002.10890v1",
+    "title": "Combining Learning and Optimization for Transprecision Computing",
+    "published": "2020-02-24",
+    "authors": [
+     "Andrea Borghesi",
+     "Giuseppe Tagliavini",
+     "Michele Lombardi",
+     "Luca Benini"
+    ]
+   },
+   {
+    "id": "1511.06488v3",
+    "title": "Resiliency of Deep Neural Networks under Quantization",
+    "published": "2015-11-20",
+    "authors": [
+     "Wonyong Sung",
+     "Sungho Shin",
+     "Kyuyeon Hwang"
+    ]
+   },
+   {
+    "id": "1611.07555v1",
+    "title": "Randomized Distributed Mean Estimation: Accuracy vs Communication",
+    "published": "2016-11-22",
+    "authors": [
+     "Jakub Kone\u010dn\u00fd",
+     "Peter Richt\u00e1rik"
+    ]
+   },
+   {
+    "id": "2007.10463v2",
+    "title": "Differentiable Joint Pruning and Quantization for Hardware Efficiency",
+    "published": "2020-07-20",
+    "authors": [
+     "Ying Wang",
+     "Yadong Lu",
+     "Tijmen Blankevoort"
+    ]
+   },
+   {
+    "id": "2001.05674v1",
+    "title": "Shifted and Squeezed 8-bit Floating Point format for Low-Precision Training of Deep Neural Networks",
+    "published": "2020-01-16",
+    "authors": [
+     "L\u00e9opold Cambier",
+     "Anahita Bhiwandiwalla",
+     "Ting Gong",
+     "Mehran Nekuii"
+    ]
+   },
+   {
+    "id": "2006.00489v1",
+    "title": "Improved stochastic rounding",
+    "published": "2020-05-31",
+    "authors": [
+     "Lu Xia",
+     "Martijn Anthonissen",
+     "Michiel Hochstenbach",
+     "Barry Koren"
+    ]
+   }
+  ]
+ },
+ "H1b": {
+  "query": "abs:\"floating point\" AND abs:\"information theory\"",
+  "results": [
+   {
+    "id": "2508.05621v1",
+    "title": "Back to Bits: Extending Shannon's communication performance framework to computing",
+    "published": "2025-08-07",
+    "authors": [
+     "Max Hawkins",
+     "Richard Vuduc"
+    ]
+   },
+   {
+    "id": "2204.13997v1",
+    "title": "Failed Disruption Propagation in Integer Genetic Programming",
+    "published": "2022-04-04",
+    "authors": [
+     "William B. Langdon"
+    ]
+   },
+   {
+    "id": "2401.16312v6",
+    "title": "Symmetry-Enforced Quadratic Approximate-Degradability Bounds for Noisy Landau-Streater Channels",
+    "published": "2024-01-29",
+    "authors": [
+     "Yun-Feng Lo",
+     "Yen-Chi Lee",
+     "Min-Hsiu Hsieh"
+    ]
+   }
+  ]
+ },
+ "H1c": {
+  "query": "abs:\"number format\" AND abs:\"precision\"",
+  "results": [
+   {
+    "id": "2301.01651v2",
+    "title": "On the Convergence of Stochastic Gradient Descent in Low-precision Number Formats",
+    "published": "2023-01-04",
+    "authors": [
+     "Matteo Cacciola",
+     "Antonio Frangioni",
+     "Masoud Asgharian",
+     "Alireza Ghaffari"
+    ]
+   },
+   {
+    "id": "2404.18603v2",
+    "title": "Beating Posits at Their Own Game: Takum Arithmetic",
+    "published": "2024-04-29",
+    "authors": [
+     "Laslo Hunhold"
+    ]
+   },
+   {
+    "id": "cs/0603115v1",
+    "title": "Implementation of float-float operators on graphics hardware",
+    "published": "2006-03-29",
+    "authors": [
+     "Guillaume Da Gra\u00e7ca",
+     "David Defour"
+    ]
+   },
+   {
+    "id": "2408.10594v4",
+    "title": "Design and Implementation of a Takum Arithmetic Hardware Codec",
+    "published": "2024-08-20",
+    "authors": [
+     "Laslo Hunhold"
+    ]
+   },
+   {
+    "id": "2610.09005v2",
+    "title": "When Double Rounding is Correct",
+    "published": "2026-10-06",
+    "authors": [
+     "Brett Saiki",
+     "Bill Zorn",
+     "Cynthia Richey",
+     "Zachary Tatlock"
+    ]
+   },
+   {
+    "id": "2212.04184v1",
+    "title": "Customizing Number Representation and Precision",
+    "published": "2022-12-08",
+    "authors": [
+     "Olivier Sentieys",
+     "Daniel Menard"
+    ]
+   },
+   {
+    "id": "2412.20268v2",
+    "title": "Evaluation of Bfloat16, Posit, and Takum Arithmetics in Sparse Linear Solvers",
+    "published": "2024-12-28",
+    "authors": [
+     "Laslo Hunhold",
+     "James Quinlan"
+    ]
+   },
+   {
+    "id": "2507.13494v1",
+    "title": "Random Variate Generation with Formal Guarantees",
+    "published": "2025-07-17",
+    "authors": [
+     "Feras A. Saad",
+     "Wonyeol Lee"
+    ]
+   }
+  ]
+ },
+ "H1d": {
+  "query": "abs:\"quantizer\" AND abs:\"high-resolution\" AND abs:\"density\"",
+  "results": [
+   {
+    "id": "1611.01850v4",
+    "title": "On High-Resolution Adaptive Sampling of Deterministic Signals",
+    "published": "2016-11-06",
+    "authors": [
+     "Yehuda Dar",
+     "Alfred M. Bruckstein"
+    ]
+   },
+   {
+    "id": "2602.11926v1",
+    "title": "Optimal Quantization for Nonuniform Densities on Spherical Curves",
+    "published": "2026-02-12",
+    "authors": [
+     "Silpi Saha",
+     "Sangita Jha",
+     "Mrinal Kanti Roychowdhury"
+    ]
+   },
+   {
+    "id": "0905.1862v1",
+    "title": "Optimal Quantization of Signals for System Identification",
+    "published": "2009-05-12",
+    "authors": [
+     "Koji Tsumura"
+    ]
+   },
+   {
+    "id": "1010.4248v1",
+    "title": "The high resolution vector quantization problem with Orlicz norm distortion",
+    "published": "2010-10-20",
+    "authors": [
+     "Steffen Dereich",
+     "Christian Vormoor"
+    ]
+   },
+   {
+    "id": "2509.19995v2",
+    "title": "MeshMosaic: Scaling Artist Mesh Generation via Local-to-Global Assembly",
+    "published": "2025-09-24",
+    "authors": [
+     "Rui Xu",
+     "Tianyang Xue",
+     "Qiujie Dong",
+     "Le Wan"
+    ]
+   },
+   {
+    "id": "2409.07791v1",
+    "title": "Finite temperature stability of quantized vortex structures in rotating Bose-Einstein condensates via complex Langevin simulation",
+    "published": "2024-09-12",
+    "authors": [
+     "Kimberlee Keithley",
+     "Kris T. Delaney",
+     "Glenn H. Fredrickson"
+    ]
+   },
+   {
+    "id": "2603.19559v1",
+    "title": "Optimal Scalar Quantization for Matrix Multiplication: Closed-Form Density and Phase Transition",
+    "published": "2026-03-20",
+    "authors": [
+     "Calvin Ang",
+     "Sungyoon Kim",
+     "Mert Pilanci"
+    ]
+   },
+   {
+    "id": "2111.12701v1",
+    "title": "Unleashing Transformers: Parallel Token Prediction with Discrete Absorbing Diffusion for Fast High-Resolution Image Generation from Vector-Quantized Codes",
+    "published": "2021-11-24",
+    "authors": [
+     "Sam Bond-Taylor",
+     "Peter Hessey",
+     "Hiroshi Sasaki",
+     "Toby P. Breckon"
+    ]
+   }
+  ]
+ },
+ "H1e": {
+  "query": "abs:\"companding\"",
+  "results": [
+   {
+    "id": "2108.03608v1",
+    "title": "PAPR Reduction of FBMC Signals Based on Uniform and Linear PDF Companding Schemes",
+    "published": "2021-08-08",
+    "authors": [
+     "Srinivas Ramavath",
+     "Umesh Chandra Samal"
+    ]
+   },
+   {
+    "id": "1112.2109v1",
+    "title": "MC CDMA PAPR Reduction Techniques using Discrete Transforms and Companding",
+    "published": "2011-12-09",
+    "authors": [
+     "B. Sarala",
+     "D. S. Venkateswarulu"
+    ]
+   },
+   {
+    "id": "1304.0263v1",
+    "title": "Numerical determination of the optimal value of quantizer's segment threshold using quadratic spline functions",
+    "published": "2013-03-31",
+    "authors": [
+     "Lazar Velimirovic",
+     "Zoran Peric",
+     "Miomir Stankovic",
+     "Jelena Nikolic"
+    ]
+   },
+   {
+    "id": "2612.43028v1",
+    "title": "SSIM-Inspired Compander for Image Coding",
+    "published": "2026-12-26",
+    "authors": [
+     "Yuriy A. Reznik"
+    ]
+   },
+   {
+    "id": "1301.5434v1",
+    "title": "Design of Compandor Based on Approximate the First-Degree Spline Function",
+    "published": "2013-01-23",
+    "authors": [
+     "Lazar Velimirovic",
+     "Zoran Peric",
+     "Miomir Stankovic",
+     "Jelena Nikolic"
+    ]
+   },
+   {
+    "id": "1212.2144v1",
+    "title": "Design of companding quantizer for Laplacian source using the approximation of probability density function",
+    "published": "2012-12-10",
+    "authors": [
+     "Lazar Velimirovic",
+     "Zoran Peric",
+     "Miomir Stankovic",
+     "Nikola Simic"
+    ]
+   },
+   {
+    "id": "1212.2864v1",
+    "title": "Simple Solution for Designing the Piecewise Linear Scalar Companding Quantizer for Gaussian Source",
+    "published": "2012-12-12",
+    "authors": [
+     "Jelena Nikolic",
+     "Zoran Peric",
+     "Lazar Velimirovic"
+    ]
+   },
+   {
+    "id": "2308.06189v5",
+    "title": "Companding and Predistortion Techniques for Improved Efficiency and Performance in SWIPT",
+    "published": "2023-08-11",
+    "authors": [
+     "Santiago Fern\u00e1ndez",
+     "F. Javier L\u00f3pez-Mart\u00ednez",
+     "Fernando H. Gregorio",
+     "Juan Cousseau"
+    ]
+   }
+  ]
+ },
+ "H1f": {
+  "query": "abs:\"code density\" AND abs:\"quantization\"",
+  "results": []
+ },
+ "H1g": {
+  "query": "ti:\"floating-point\" AND ti:\"optimal\"",
+  "results": [
+   {
+    "id": "0803.0439v1",
+    "title": "Optimizing polynomials for floating-point implementation",
+    "published": "2008-03-04",
+    "authors": [
+     "Florent De Dinechin",
+     "Christoph Quirin Lauter"
+    ]
+   },
+   {
+    "id": "2601.04492v1",
+    "title": "Scalable Floating-Point Satisfiability via Staged Optimization",
+    "published": "2026-01-08",
+    "authors": [
+     "Yuanzhuo Zhang",
+     "Zhoulai Fu",
+     "Binoy Ravindran"
+    ]
+   },
+   {
+    "id": "1603.09290v1",
+    "title": "LifeJacket: Verifying precise floating-point optimizations in LLVM",
+    "published": "2016-03-30",
+    "authors": [
+     "Andres N\u00f6tzli",
+     "Fraser Brown"
+    ]
+   },
+   {
+    "id": "1805.02436v1",
+    "title": "Combining Tools for Optimization and Analysis of Floating-Point Computations",
+    "published": "2018-05-07",
+    "authors": [
+     "Heiko Becker",
+     "Pavel Pancheckha",
+     "Eva Darulova",
+     "Zachary Tatlock"
+    ]
+   },
+   {
+    "id": "2510.21314v2",
+    "title": "A Convergence Analysis of Adaptive Optimizers under Floating-point Quantization",
+    "published": "2025-10-24",
+    "authors": [
+     "Xuan Tang",
+     "Jichu Li",
+     "Difan Zou"
+    ]
+   },
+   {
+    "id": "1007.1179v1",
+    "title": "Optimal Compression of Floating-point Astronomical Images Without Significant Loss of Information",
+    "published": "2010-07-07",
+    "authors": [
+     "W. D. Pence",
+     "R. L. White",
+     "R. Seaman"
+    ]
+   },
+   {
+    "id": "2511.17660v1",
+    "title": "Frugality in second-order optimization: floating-point approximations for Newton's method",
+    "published": "2025-11-20",
+    "authors": [
+     "Giuseppe Carrino",
+     "Elena Loli Piccolomini",
+     "Elisa Riccietti",
+     "Theo Mary"
+    ]
+   },
+   {
+    "id": "2509.09019v1",
+    "title": "Towards Verified Compilation of Floating-point Optimization in Scientific Computing Programs",
+    "published": "2025-09-10",
+    "authors": [
+     "Mohit Tekriwal",
+     "John Sarracino"
+    ]
+   }
+  ]
+ },
+ "H2a": {
+  "query": "abs:\"nonuniform quantizer\" AND abs:\"optimal\"",
+  "results": [
+   {
+    "id": "2011.07202v1",
+    "title": "Nonuniform Quantized Decoder for Polar Codes with Minimum Distortion Quantizer",
+    "published": "2020-11-14",
+    "authors": [
+     "Zhiwei Cao",
+     "Hongfei Zhu",
+     "Yuping Zhao",
+     "Dou Li"
+    ]
+   },
+   {
+    "id": "2107.11304v3",
+    "title": "Finite-Bit Quantization For Distributed Algorithms With Linear Convergence",
+    "published": "2021-07-23",
+    "authors": [
+     "Nicol\u00f2 Michelusi",
+     "Gesualdo Scutari",
+     "Chang-Shen Lee"
+    ]
+   },
+   {
+    "id": "1804.10402v1",
+    "title": "Information and Statistical Efficiency When Quantizing Noisy DC Values",
+    "published": "2018-04-27",
+    "authors": [
+     "Antonio Moschitta",
+     "Johan Schoukens",
+     "Paolo Carbone"
+    ]
+   },
+   {
+    "id": "1206.6003v2",
+    "title": "Stabilizing Nonuniformly Quantized Compressed Sensing with Scalar Companders",
+    "published": "2012-06-26",
+    "authors": [
+     "L. Jacques",
+     "D. K. Hammond",
+     "M. J. Fadili"
+    ]
+   },
+   {
+    "id": "1206.2974v1",
+    "title": "On Constrained Randomized Quantization",
+    "published": "2012-06-14",
+    "authors": [
+     "Emrah Akyol",
+     "Kenneth Rose"
+    ]
+   },
+   {
+    "id": "2605.10673v1",
+    "title": "Compander-Aligned Query Geometry for Quantized Zeroth-Order Optimization",
+    "published": "2026-05-11",
+    "authors": [
+     "Yao Shu",
+     "Zilin Zhu"
+    ]
+   }
+  ]
+ },
+ "H2b": {
+  "query": "abs:\"dyadic\" AND abs:\"codebook\"",
+  "results": [
+   {
+    "id": "2612.29636v1",
+    "title": "DyaGes: A Unified Model for Simultaneous Dyadic Gesture Generation",
+    "published": "2026-12-17",
+    "authors": [
+     "Lanmiao Liu",
+     "Esam Ghaleb",
+     "Asl\u0131 \u00d6zy\u00fcrek",
+     "Zerrin Yumak"
+    ]
+   },
+   {
+    "id": "2612.26618v1",
+    "title": "Multimodal Learning Analytics in Open-Ended Learning Environments",
+    "published": "2026-12-16",
+    "authors": [
+     "Gautam Biswas",
+     "Joyce H. Fonteles",
+     "Clayton Cohn",
+     "T. S. Ashwin"
+    ]
+   },
+   {
+    "id": "2612.35128v1",
+    "title": "Query-Length Optimization for Optimal Prefix Codes in Random Access Storage",
+    "published": "2026-12-21",
+    "authors": [
+     "Teng Lu",
+     "Xuan He",
+     "Sian-Jheng Lin",
+     "Xiaohu Tang"
+    ]
+   }
+  ]
+ },
+ "H2c": {
+  "query": "abs:\"logarithmic quantization\"",
+  "results": [
+   {
+    "id": "2011.12811v1",
+    "title": "Logarithmic Quantization based Symbolic Abstractions for Nonlinear Control Systems",
+    "published": "2020-11-25",
+    "authors": [
+     "Wei Ren",
+     "Dimos V. Dimarogonas"
+    ]
+   },
+   {
+    "id": "1501.06678v2",
+    "title": "Edge Agreement of Multi-agent System with Quantized Measurements via the Directed Edge Laplacian",
+    "published": "2015-01-27",
+    "authors": [
+     "Zhiwen Zeng",
+     "Xiangke Wang",
+     "Zhiqiang Zheng"
+    ]
+   },
+   {
+    "id": "2309.01412v2",
+    "title": "Finite/fixed-time Stabilization of Linear Systems with States Quantization",
+    "published": "2023-09-04",
+    "authors": [
+     "Yu Zhou",
+     "Andrey Polyakov",
+     "Gang Zheng"
+    ]
+   },
+   {
+    "id": "2404.04739v3",
+    "title": "Mathematics of the MML functional quantizer modules for VCV Rack software synthesizer",
+    "published": "2024-04-06",
+    "authors": [
+     "Maxwell Schneider",
+     "Cody McCarthy",
+     "Michael G. Maxwell",
+     "Joshua Pfeffer"
+    ]
+   },
+   {
+    "id": "2607.01127v1",
+    "title": "$\\text{Log}_\\text{b}$Quant: Quantizing Language Models in Logarithmic Space",
+    "published": "2026-07-01",
+    "authors": [
+     "Jeremias Bohn",
+     "Tizian Dippold",
+     "Mahdi Koubaa",
+     "Elias R. Wahl"
+    ]
+   },
+   {
+    "id": "2511.11418v1",
+    "title": "Low-Bit, High-Fidelity: Optimal Transport Quantization for Flow Matching",
+    "published": "2025-11-14",
+    "authors": [
+     "Dara Varam",
+     "Diaa A. Abuhani",
+     "Imran Zualkernan",
+     "Raghad AlDamani"
+    ]
+   },
+   {
+    "id": "2609.21270v1",
+    "title": "Rate-cost Trade-offs in H-infinity Control with Initial State Uncertainty",
+    "published": "2026-09-18",
+    "authors": [
+     "Vikrant Malik",
+     "Victoria Kostina",
+     "Babak Hassibi"
+    ]
+   },
+   {
+    "id": "2309.13712v1",
+    "title": "Data-Driven Superstabilization of Linear Systems under Quantization",
+    "published": "2023-09-24",
+    "authors": [
+     "Jared Miller",
+     "Jian Zheng",
+     "Mario Sznaier",
+     "Chris Hixenbaugh"
+    ]
+   }
+  ]
+ },
+ "H3a": {
+  "query": "abs:\"relative error\" AND abs:\"absolute error\" AND abs:\"tradeoff\" AND abs:\"floating\"",
+  "results": []
+ },
+ "H3b": {
+  "query": "abs:\"tapered\" AND abs:\"precision\" AND abs:\"format\"",
+  "results": [
+   {
+    "id": "2404.18603v2",
+    "title": "Beating Posits at Their Own Game: Takum Arithmetic",
+    "published": "2024-04-29",
+    "authors": [
+     "Laslo Hunhold"
+    ]
+   },
+   {
+    "id": "2104.02233v1",
+    "title": "TENT: Efficient Quantization of Neural Networks on the tiny Edge with Tapered FixEd PoiNT",
+    "published": "2021-04-06",
+    "authors": [
+     "Hamed F. Langroudi",
+     "Vedant Karia",
+     "Tej Pandit",
+     "Dhireesha Kudithipudi"
+    ]
+   },
+   {
+    "id": "2412.20268v2",
+    "title": "Evaluation of Bfloat16, Posit, and Takum Arithmetics in Sparse Linear Solvers",
+    "published": "2024-12-28",
+    "authors": [
+     "Laslo Hunhold",
+     "James Quinlan"
+    ]
+   },
+   {
+    "id": "2504.21130v1",
+    "title": "Numerical Performance of the Implicitly Restarted Arnoldi Method in OFP8, Bfloat16, Posit, and Takum Arithmetics",
+    "published": "2025-04-29",
+    "authors": [
+     "Laslo Hunhold",
+     "James Quinlan",
+     "Stefan Wesner"
+    ]
+   },
+   {
+    "id": "2503.14067v2",
+    "title": "Streamlining SIMD ISA Extensions with Takum Arithmetic: A Case Study on Intel AVX10.2",
+    "published": "2025-03-18",
+    "authors": [
+     "Laslo Hunhold"
+    ]
+   },
+   {
+    "id": "2504.21197v1",
+    "title": "Spectral Methods via FFTs in Emerging Machine Number Formats: OFP8, Bfloat16, Posit, and Takum Arithmetics",
+    "published": "2025-04-29",
+    "authors": [
+     "Laslo Hunhold",
+     "John Gustafson"
+    ]
+   },
+   {
+    "id": "2609.34037v1",
+    "title": "Tapered Fibre Fabry-P\u00e9rot Cavities for the Generation of Near-Visible, Phase-locked, and Broadband Kerr Frequency Combs",
+    "published": "2026-09-27",
+    "authors": [
+     "Matthew Macnaughtan",
+     "Yiqing Xu",
+     "Miro Erkintalo",
+     "St\u00e9phane Coen"
+    ]
+   },
+   {
+    "id": "2409.16626v2",
+    "title": "Ascend HiFloat8 Format for Deep Learning",
+    "published": "2024-09-25",
+    "authors": [
+     "Yuanyong Luo",
+     "Zhongxing Zhang",
+     "Richard Wu",
+     "Hu Liu"
+    ]
+   }
+  ]
+ },
+ "H3c": {
+  "query": "abs:\"bfloat16\" OR abs:\"fp8\" AND abs:\"error bound\"",
+  "results": [
+   {
+    "id": "2610.00053v1",
+    "title": "Format-Aware Fusion for Fast FP4 Pretraining",
+    "published": "2026-09-04",
+    "authors": [
+     "Robert Hu"
+    ]
+   },
+   {
+    "id": "1905.12322v3",
+    "title": "A Study of BFLOAT16 for Deep Learning Training",
+    "published": "2019-05-29",
+    "authors": [
+     "Dhiraj Kalamkar",
+     "Dheevatsa Mudigere",
+     "Naveen Mellempudi",
+     "Dipankar Das"
+    ]
+   },
+   {
+    "id": "2611.19687v1",
+    "title": "Adaptive Precision Cholesky with Error Guarantees",
+    "published": "2026-11-15",
+    "authors": [
+     "Sudhanva Kulkarni",
+     "James W. Demmel",
+     "Laura Grigori"
+    ]
+   },
+   {
+    "id": "2206.12205v1",
+    "title": "Bits missing: Finding exotic pulsars using bfloat16 on NVIDIA GPUs",
+    "published": "2022-06-24",
+    "authors": [
+     "Jack White",
+     "Karel Adamek",
+     "Jayanta Roy",
+     "Sofia Dimoudi"
+    ]
+   },
+   {
+    "id": "2007.10500v2",
+    "title": "The Effects of Approximate Multiplication on Convolutional Neural Networks",
+    "published": "2020-07-20",
+    "authors": [
+     "Min Soo Kim",
+     "Alberto A. Del Barrio",
+     "HyunJin Kim",
+     "Nader Bagherzadeh"
+    ]
+   },
+   {
+    "id": "2412.20273v2",
+    "title": "Integer Representations in IEEE 754, Posit, and Takum Arithmetics",
+    "published": "2024-12-28",
+    "authors": [
+     "Laslo Hunhold"
+    ]
+   },
+   {
+    "id": "2411.13476v2",
+    "title": "When Precision Meets Position: BFloat16 Breaks Down RoPE in Long-Context Training",
+    "published": "2024-11-20",
+    "authors": [
+     "Haonan Wang",
+     "Qian Liu",
+     "Chao Du",
+     "Tongyao Zhu"
+    ]
+   },
+   {
+    "id": "2504.21130v1",
+    "title": "Numerical Performance of the Implicitly Restarted Arnoldi Method in OFP8, Bfloat16, Posit, and Takum Arithmetics",
+    "published": "2025-04-29",
+    "authors": [
+     "Laslo Hunhold",
+     "James Quinlan",
+     "Stefan Wesner"
+    ]
+   }
+  ]
+ },
+ "H4a": {
+  "query": "abs:\"exact accumulation\" AND abs:\"reduced precision\"",
+  "results": []
+ },
+ "H4b": {
+  "query": "abs:\"fixed-point\" AND abs:\"dynamic range\" AND abs:\"uniform\"",
+  "results": [
+   {
+    "id": "1212.6465v2",
+    "title": "Quantized Iterative Message Passing Decoders with Low Error Floor for LDPC Codes",
+    "published": "2012-12-28"
+   },
+   {
+    "id": "1909.13271v3",
+    "title": "AdaptivFloat: A Floating-point based Data Type for Resilient Deep Learning Inference",
+    "published": "2019-09-29"
+   },
+   {
+    "id": "2609.26326v1",
+    "title": "Error Bounds for Statistical Estimators in BTL Model with Parametric Multivariate Utility Functions",
+    "published": "2026-09-22"
+   }
+  ]
+ },
+ "H5a": {
+  "query": "abs:\"order-preserving\" AND abs:\"floating-point\" AND abs:\"encoding\"",
+  "results": [
+   {
+    "id": "2611.32894v1",
+    "title": "Alert-Preserving Lossy Compression of Monitoring Time Series",
+    "published": "2026-11-24",
+    "authors": [
+     "Bogdan Serykh"
+    ]
+   },
+   {
+    "id": "2012.15596v1",
+    "title": "bloomRF: On Performing Range-Queries with Bloom-Filters based on Piecewise-Monotone Hash Functions and Dyadic Trace-Trees",
+    "published": "2020-12-31",
+    "authors": [
+     "Christian Riegger",
+     "Arthur Bernhardt",
+     "Bernhard Moessner",
+     "Ilia Petrov"
+    ]
+   }
+  ]
+ },
+ "X1": {
+  "query": "all:\"exponent bits\" AND all:\"mantissa bits\"",
+  "results": [
+   {
+    "id": "2605.24391v2",
+    "title": "MX-SAFE: Versatile Inference- and Training-Proof Microscaling Format with On-the-Fly Exponent and Mantissa Bit Allocation",
+    "published": "2026-05-23"
+   },
+   {
+    "id": "2501.02423v3",
+    "title": "Scaling Laws for Floating Point Quantization Training",
+    "published": "2025-01-05"
+   },
+   {
+    "id": "2204.13666v2",
+    "title": "Schr\u00f6dinger's FP: Dynamic Adaptation of Floating-Point Containers for Deep Learning Training",
+    "published": "2022-04-28"
+   },
+   {
+    "id": "2608.06812v1",
+    "title": "DGEMM with Ozaki Scheme I/II on FP4 Tensor Cores: A Base-13 E2M1 Limb Representation",
+    "published": "2026-08-07"
+   },
+   {
+    "id": "2411.15982v1",
+    "title": "Anda: Unlocking Efficient LLM Inference with a Variable-Length Grouped Activation Data Format",
+    "published": "2024-11-24"
+   }
+  ]
+ },
+ "X2": {
+  "query": "all:\"bit allocation\" AND all:\"exponent\" AND all:\"mantissa\"",
+  "results": [
+   {
+    "id": "2605.24391v2",
+    "title": "MX-SAFE: Versatile Inference- and Training-Proof Microscaling Format with On-the-Fly Exponent and Mantissa Bit Allocation",
+    "published": "2026-05-23"
+   },
+   {
+    "id": "2607.09775v1",
+    "title": "WINT: A Novel Weighted Integer Representation with Improved Error Characteristics",
+    "published": "2026-07-07"
+   },
+   {
+    "id": "2411.15982v1",
+    "title": "Anda: Unlocking Efficient LLM Inference with a Variable-Length Grouped Activation Data Format",
+    "published": "2024-11-24"
+   }
+  ]
+ },
+ "X3": {
+  "query": "abs:\"floating-point format\" AND abs:\"trade-off\"",
+  "results": [
+   {
+    "id": "2302.01876v1",
+    "title": "PDPU: An Open-Source Posit Dot-Product Unit for Deep Learning Applications",
+    "published": "2023-02-03"
+   },
+   {
+    "id": "2606.04115v2",
+    "title": "dMX: Differentiable Mixed-Precision Assignment for Low-Precision Floating-Point Formats",
+    "published": "2026-06-02"
+   },
+   {
+    "id": "2607.17603v4",
+    "title": "Protecting Floating-Point Computation for DNN Binaries with MBA Obfuscation",
+    "published": "2026-07-20"
+   },
+   {
+    "id": "2606.02333v1",
+    "title": "O-POPE: High-Frequency Pipelined Outer Product based GEMM acceleration with minimal buffering overhead",
+    "published": "2026-06-01"
+   },
+   {
+    "id": "2006.00364v4",
+    "title": "CLARINET: A RISC-V Based Framework for Posit Arithmetic Empiricism",
+    "published": "2020-05-30"
+   },
+   {
+    "id": "2509.23202v3",
+    "title": "Bridging the Gap Between Promise and Performance for Microscaling FP4 Quantization",
+    "published": "2025-09-27"
+   }
+  ]
+ },
+ "X4": {
+  "query": "abs:\"number of representable\" AND abs:\"values\"",
+  "results": [
+   {
+    "id": "2303.07613v3",
+    "title": "Large sieve inequalities with power moduli and Waring's problem",
+    "published": "2023-03-14"
+   },
+   {
+    "id": "1601.02890v6",
+    "title": "On the Solution of Gauss Circle Problem Conjecture (Revised)",
+    "published": "2015-12-31"
+   },
+   {
+    "id": "2401.07811v2",
+    "title": "A Study on the Number of Representations of an Integer into Certain Quadratic Forms",
+    "published": "2024-01-15"
+   },
+   {
+    "id": "1406.0466v6",
+    "title": "On the Number of Representations of Integers by various Quadratic and Higher Forms",
+    "published": "2014-06-02"
+   },
+   {
+    "id": "0901.3856v1",
+    "title": "Parameters for which the Lawrence-Krammer representation is reducible",
+    "published": "2009-01-24"
+   },
+   {
+    "id": "math/0502007v2",
+    "title": "On sums of three squares",
+    "published": "2005-02-01"
+   },
+   {
+    "id": "2612.48630v1",
+    "title": "On Integers Not Representable as $\\pm p\\pm a^k$ or $\\pm p\\pm a^k\\pm a^\\ell$",
+    "published": "2026-12-30"
+   },
+   {
+    "id": "0806.3295v3",
+    "title": "Mean representation number of integers as the sum of primes",
+    "published": "2008-06-20"
+   },
+   {
+    "id": "2509.18172v1",
+    "title": "SBVR: Summation of BitVector Representation for Efficient LLM Quantization",
+    "published": "2025-09-17"
+   },
+   {
+    "id": "1605.07765v1",
+    "title": "On square-free values of large polynomials over the rational function field",
+    "published": "2016-05-25"
+   }
+  ]
+ },
+ "X5": {
+  "query": "abs:\"dynamic range\" AND abs:\"precision\" AND abs:\"tradeoff\" AND abs:\"format\"",
+  "results": [
+   {
+    "id": "2607.09775v1",
+    "title": "WINT: A Novel Weighted Integer Representation with Improved Error Characteristics",
+    "published": "2026-07-07"
+   }
+  ]
+ },
+ "X6": {
+  "query": "abs:\"tailored precision\" OR abs:\"application-specific number format\"",
+  "results": [
+   {
+    "id": "2009.10135v1",
+    "title": "Bandits Under The Influence (Extended Version)",
+    "published": "2020-09-21"
+   },
+   {
+    "id": "2307.13490v2",
+    "title": "Emergent magnetism with continuous control in the ultrahigh conductivity layered oxide PdCoO2",
+    "published": "2023-07-25"
+   },
+   {
+    "id": "2501.15840v1",
+    "title": "On-Chip Emitter-Coupled Meta-Optics for Versatile Photon Sources",
+    "published": "2025-01-27"
+   },
+   {
+    "id": "2404.14563v2",
+    "title": "Exploring Algorithmic Explainability: Generating Explainable AI Insights for Personalized Clinical Decision Support Focused on Cannabis Intoxication in Young Adults",
+    "published": "2024-04-22"
+   },
+   {
+    "id": "2611.19722v1",
+    "title": "MIAO: Microscaling Intermediate Accumulation Optimization",
+    "published": "2026-11-15"
+   }
+  ]
+ },
+ "X7": {
+  "query": "abs:\"mixed-precision\" AND abs:\"format\" AND abs:\"optimal\"",
+  "results": [
+   {
+    "id": "2612.33574v1",
+    "title": "MxGemmini: Hardware-Software Co-design of Fused Multi-Format Microscaling for Mixed-Precision LLMs",
+    "published": "2026-12-20"
+   },
+   {
+    "id": "2411.04686v1",
+    "title": "Precision-Aware Iterative Algorithms Based on Group-Shared Exponents of Floating-Point Numbers",
+    "published": "2024-11-07"
+   },
+   {
+    "id": "2310.18313v2",
+    "title": "FP8-LM: Training FP8 Large Language Models",
+    "published": "2023-10-27"
+   },
+   {
+    "id": "2610.19047v1",
+    "title": "TOMOS: Eliminating Data Duplication in Mixed-Precision Matrix Computations",
+    "published": "2026-10-13"
+   },
+   {
+    "id": "2310.13513v2",
+    "title": "Exploring the Potential of Flexible 8-bit Format: Design and Algorithm",
+    "published": "2023-10-20"
+   },
+   {
+    "id": "2507.11512v1",
+    "title": "Scaling the memory wall using mixed-precision -- HPG-MxP on an exascale machine",
+    "published": "2025-07-15"
+   },
+   {
+    "id": "2508.15601v2",
+    "title": "LMDeploy Accelerates Mixed-Precision LLM Inference with TurboMind",
+    "published": "2025-08-21"
+   },
+   {
+    "id": "2506.11728v1",
+    "title": "The Cambrian Explosion of Mixed-Precision Matrix Multiplication for Quantized Deep Learning Inference",
+    "published": "2025-06-13"
+   },
+   {
+    "id": "2306.02272v4",
+    "title": "OWQ: Outlier-Aware Weight Quantization for Efficient Fine-Tuning and Inference of Large Language Models",
+    "published": "2023-06-04"
+   },
+   {
+    "id": "2508.14848v1",
+    "title": "Leveraging Hardware-Aware Computation in Mixed-Precision Matrix Multiply: A Tile-Centric Approach",
+    "published": "2025-08-20"
+   }
+  ]
+ },
+ "X8": {
+  "query": "abs:\"exact accumulation\" OR abs:\"faithfully rounded\"",
+  "results": [
+   {
+    "id": "0705.4369v1",
+    "title": "Computing Integer Powers in Floating-Point Arithmetic",
+    "published": "2007-05-30"
+   },
+   {
+    "id": "2404.14069v1",
+    "title": "On the Systematic Creation of Faithfully Rounded Commutative Truncated Booth Multipliers",
+    "published": "2024-04-22"
+   },
+   {
+    "id": "1812.09063v1",
+    "title": "Efficient Calculation of the Joint Distribution of Order Statistics",
+    "published": "2018-12-21"
+   },
+   {
+    "id": "1605.05436v1",
+    "title": "Parallel Algorithms for Summing Floating-Point Numbers",
+    "published": "2016-05-18"
+   },
+   {
+    "id": "2612.14038v1",
+    "title": "OddDot: Formally Verified, Correctly Rounded Dot Products under Round-to-Odd",
+    "published": "2026-12-08"
+   },
+   {
+    "id": "2611.33251v2",
+    "title": "The involute function and its inverse in IEEE 754 double precision: measured and proved accuracy, and its effect on gear inspection",
+    "published": "2026-11-24"
+   },
+   {
+    "id": "1504.08329v2",
+    "title": "Fast and accurate evaluation of Wigner 3j, 6j, and 9j symbols using prime factorisation and multi-word integer arithmetic",
+    "published": "2015-04-30"
+   },
+   {
+    "id": "2603.16437v9",
+    "title": "Dimensional Type Systems and Deterministic Memory Management",
+    "published": "2026-03-17"
+   },
+   {
+    "id": "2612.12468v1",
+    "title": "Certunda: Certified Rounding for Bit-Identical LLM Inference Across Independent Implementations",
+    "published": "2026-12-08"
+   },
+   {
+    "id": "2608.13756v2",
+    "title": "The Integer Alibi: Localizing Cross-Kernel Divergence in INT8-Quantized LLM Inference",
+    "published": "2026-08-13"
+   }
+  ]
+ },
+ "X9": {
+  "query": "abs:\"dot product\" AND abs:\"reproducib\"",
+  "results": []
+ },
+ "X10": {
+  "query": "ti:\"number format\" OR ti:\"number representation\"",
+  "results": [
+   {
+    "id": "1310.8277v3",
+    "title": "On Number Representation",
+    "published": "2013-10-30"
+   },
+   {
+    "id": "2311.12675v1",
+    "title": "Occupation Number Representation of Graph",
+    "published": "2023-11-21"
+   },
+   {
+    "id": "2212.04184v1",
+    "title": "Customizing Number Representation and Precision",
+    "published": "2022-12-08"
+   },
+   {
+    "id": "2301.10547v2",
+    "title": "General Distributions of Number Representation Elements",
+    "published": "2023-01-25"
+   },
+   {
+    "id": "1102.3079v1",
+    "title": "Number representation using generalized $(-\u03b2)$-transformation",
+    "published": "2011-02-15"
+   },
+   {
+    "id": "1802.08245v3",
+    "title": "Arbitrarily Substantial Number Representation for Complex Number",
+    "published": "2018-02-22"
+   },
+   {
+    "id": "1701.00722v1",
+    "title": "The Unum Number Format: Mathematical Foundations, Implementation and Comparison to IEEE 754 Floating-Point Numbers",
+    "published": "2017-01-02"
+   },
+   {
+    "id": "2606.02633v1",
+    "title": "Generalized polygonal number representations",
+    "published": "2026-05-30"
+   },
+   {
+    "id": "2605.07662v1",
+    "title": "Direction-Preserving Number Representations",
+    "published": "2026-05-08"
+   },
+   {
+    "id": "1607.04500v1",
+    "title": "Number representations and term rewriting",
+    "published": "2016-07-15"
+   }
+  ]
+ },
+ "H4c": {
+  "query": "abs:\"block floating point\" AND abs:\"error\"",
+  "results": [
+   {
+    "id": "1705.05217v2",
+    "title": "Complex Block Floating-Point Format with Box Encoding For Wordlength Reduction in Communication Systems",
+    "published": "2017-05-03"
+   },
+   {
+    "id": "2504.15721v1",
+    "title": "BBAL: A Bidirectional Block Floating Point-Based Quantisation Accelerator for Large Language Models",
+    "published": "2025-04-22"
+   },
+   {
+    "id": "2210.05470v3",
+    "title": "Block Format Error Bounds and Optimal Block Size Selection",
+    "published": "2022-10-11"
+   },
+   {
+    "id": "1709.07776v2",
+    "title": "Computation Error Analysis of Block Floating Point Arithmetic Oriented Convolution Neural Network Accelerator Design",
+    "published": "2017-09-22"
+   },
+   {
+    "id": "2605.12464v1",
+    "title": "Search Your Block Floating Point Scales!",
+    "published": "2026-05-12"
+   },
+   {
+    "id": "1909.13271v3",
+    "title": "AdaptivFloat: A Floating-point based Data Type for Resilient Deep Learning Inference",
+    "published": "2019-09-29"
+   },
+   {
+    "id": "2307.00124v1",
+    "title": "Multigrid Methods using Block Floating Point Arithmetic",
+    "published": "2023-06-30"
+   },
+   {
+    "id": "2612.12467v2",
+    "title": "Very Low-Precision Preconditioners for Least Squares on GPUs",
+    "published": "2026-12-08"
+   }
+  ]
+ },
+ "H4d": {
+  "query": "abs:\"shared exponent\" AND abs:\"precision\"",
+  "results": [
+   {
+    "id": "2411.04686v1",
+    "title": "Precision-Aware Iterative Algorithms Based on Group-Shared Exponents of Floating-Point Numbers",
+    "published": "2024-11-07"
+   },
+   {
+    "id": "2110.15456v1",
+    "title": "FAST: DNN Training Under Variable Precision Block Floating Point with Stochastic Rounding",
+    "published": "2021-10-28"
+   },
+   {
+    "id": "2505.22404v2",
+    "title": "Efficient Precision-Scalable Hardware for Microscaling (MX) Processing in Robotics Learning",
+    "published": "2025-05-28"
+   },
+   {
+    "id": "2610.22877v1",
+    "title": "BS-Spec: BFP-Based Bit-Sharing for Self-Speculative LLM Decoding with LUT-Driven Mixed-Precision Acceleration",
+    "published": "2026-10-16"
+   },
+   {
+    "id": "1802.00930v2",
+    "title": "Mixed Precision Training of Convolutional Neural Networks using Integer Operations",
+    "published": "2018-02-03"
+   },
+   {
+    "id": "2511.13147v1",
+    "title": "OTARo: Once Tuning for All Precisions toward Robust On-Device LLMs",
+    "published": "2025-11-17"
+   },
+   {
+    "id": "1711.02213v2",
+    "title": "Flexpoint: An Adaptive Numerical Format for Efficient Training of Deep Neural Networks",
+    "published": "2017-11-06"
+   },
+   {
+    "id": "2411.15982v1",
+    "title": "Anda: Unlocking Efficient LLM Inference with a Variable-Length Grouped Activation Data Format",
+    "published": "2024-11-24"
+   }
+  ]
+ },
+ "H4e": {
+  "query": "abs:\"exact\" AND abs:\"summation\" AND abs:\"order\"",
+  "results": [
+   {
+    "id": "2502.05371v1",
+    "title": "Cumulant Structures of Entanglement Entropy",
+    "published": "2025-02-07"
+   },
+   {
+    "id": "1505.05571v1",
+    "title": "Fast exact summation using small and large superaccumulators",
+    "published": "2015-05-21"
+   },
+   {
+    "id": "1811.12289v2",
+    "title": "Exact summation of leading infrared logarithms in 2D effective field theories",
+    "published": "2018-11-29"
+   },
+   {
+    "id": "1409.4131v1",
+    "title": "Rigorous Error Bounds for Ewald Summation of Electrostatics at Planar Interfaces",
+    "published": "2014-09-15"
+   },
+   {
+    "id": "2408.04133v2",
+    "title": "On convergence properties of GPD expansion through Mellin/conformal moments and orthogonal polynomials",
+    "published": "2024-08-07"
+   },
+   {
+    "id": "2508.17810v1",
+    "title": "Kinetic contribution to the arbitrary order odd frequency moments of the dynamic structure factor",
+    "published": "2025-08-25"
+   },
+   {
+    "id": "1707.05832v2",
+    "title": "Skew doubled shifted plane partitions: calculus and asymptotics",
+    "published": "2017-07-18"
+   },
+   {
+    "id": "hep-th/0307019v1",
+    "title": "Yang-Mills Action from Open Superstring Field Theory",
+    "published": "2003-07-02"
+   }
+  ]
+ },
+ "H4f": {
+  "query": "abs:\"accumulator\" AND abs:\"width\" AND abs:\"floating-point\"",
+  "results": [
+   {
+    "id": "2308.13504v1",
+    "title": "A2Q: Accumulator-Aware Quantization with Guaranteed Overflow Avoidance",
+    "published": "2023-08-25"
+   },
+   {
+    "id": "2401.10432v1",
+    "title": "A2Q+: Improving Accumulator-Aware Weight Quantization",
+    "published": "2024-01-19"
+   },
+   {
+    "id": "2301.13376v1",
+    "title": "Quantized Neural Networks for Low-Precision Accumulation with Guaranteed Overflow Avoidance",
+    "published": "2023-01-31"
+   },
+   {
+    "id": "2004.11783v1",
+    "title": "Quantization of Deep Neural Networks for Accumulator-constrained Processors",
+    "published": "2020-04-24"
+   },
+   {
+    "id": "2610.01743v1",
+    "title": "On the transmission of floating-point perturbations in flow-dependent filter-width formulations in Large-Eddy Simulation",
+    "published": "2026-10-01"
+   },
+   {
+    "id": "2304.00952v1",
+    "title": "Optimizing data-flow in Binary Neural Networks",
+    "published": "2023-04-03"
+   },
+   {
+    "id": "2611.19722v1",
+    "title": "MIAO: Microscaling Intermediate Accumulation Optimization",
+    "published": "2026-11-15"
+   },
+   {
+    "id": "1703.03073v1",
+    "title": "Deep Convolutional Neural Network Inference with Floating-point Weights and Fixed-point Activations",
+    "published": "2017-03-08"
+   }
+  ]
+ },
+ "H4g": {
+  "query": "abs:\"Kulisch\"",
+  "results": [
+   {
+    "id": "2210.05602v3",
+    "title": "On Monotonicities of Interval Valued Functions",
+    "published": "2022-10-11"
+   },
+   {
+    "id": "1811.01721v1",
+    "title": "Rethinking floating point for deep learning",
+    "published": "2018-11-01"
+   },
+   {
+    "id": "2606.06510v4",
+    "title": "FP8 is All You Need (Part 1): Debunking Hardware FP64 as the HPC Holy Grail (Sep 3rd version)",
+    "published": "2026-05-28"
+   },
+   {
+    "id": "2606.23698v3",
+    "title": "FP8 is All You Need (Part 2): Full-FP64 3-D FFT on FP8-Generation Tensor CoresThe Integer-Epilogue Wall and the Minimal Hardware That Would Remove It",
+    "published": "2026-05-28"
+   }
+  ]
+ },
+ "H4h": {
+  "query": "abs:\"integer arithmetic\" AND abs:\"floating point\" AND abs:\"emulat\"",
+  "results": []
+ }
+}
