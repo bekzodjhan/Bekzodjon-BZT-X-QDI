@@ -1,0 +1,14 @@
+takum32 - full positive sweep, reference implementation libtakum
+  distinct finite values (positive) : 2147483648
+  total finite codes incl. sign     : 4294967297 of 2^32 = 100.0000%
+  smallest positive value           : 1.727235e-77  (2^-255.00)
+  largest value                     : 5.789602e+76  (2^255.00)
+  octaves covered                   : 510.00
+  global u = max rel. half-gap      : 4.768372e-07 = 2^-21.000  (at 3.4545e-77)
+  u on [1,2)                        : 3.725290e-09 = 2^-28.000   (134217728 codes)
+  u on [2^32,2^33)                  : 1.192093e-07 = 2^-23.000   (4194304 codes)
+  integers exact / prefix M         : 25165823 / 16777216 = 2^24.000
+  u * M                             : 8.000
+  eta (pure relative, global u)     : 0.0863  -> headroom 3.5344 bits
+  best possible global u for this N : 4.115341e-08 = 2^-24.534  (frontier)
+  distance from frontier            : 3.534 bits
