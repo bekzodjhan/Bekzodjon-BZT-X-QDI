@@ -1,0 +1,18 @@
+Bekzodjon-BZT-X-QDI
+===================
+
+MIT License (see LICENSE) covers the source code, the written text and the figures
+authored in this repository.
+
+Third-party data keeps its own terms. The external data this repository reads or
+benchmarks against is:
+
+  * OMNI2 (NASA/GSFC Space Physics Data Facility) -- near-Earth solar wind and
+    interplanetary magnetic field records. OMNI2 is a NASA product; cite the
+    provider and observe its usage terms. It is not covered by the MIT License
+    above and carries no warranty from this project.
+  * TLE (NORAD/USSPACECOM two-line element sets) -- orbital elements, distributed
+    as public data. Accuracy and fitness for a given orbit-propagation purpose are
+    not guaranteed by the distributor or by this project.
+
+No third-party dataset is redistributed here as an MIT-licensed asset.
