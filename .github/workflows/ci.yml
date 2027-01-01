@@ -19,6 +19,8 @@ jobs:
         python: ["3.10", "3.11", "3.12"]
     steps:
       - uses: actions/checkout@v4
+      - name: LICENSE is canonical MIT, and NOTICE covers third-party data
+        run: python3 scripts/check_license.py
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
