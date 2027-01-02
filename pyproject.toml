@@ -1,11 +1,18 @@
 [project]
 name = "bztqdi"
-version = "0.1.0"
+dynamic = ["version"]
 description = "BZT-X QDI: measurement-first numerical formats, compression and AI memory"
 requires-python = ">=3.10"
 license = {text = "MIT"}
 authors = [{name = "Xudoyberdiyev Bekzodjon Xamroqul o'g'li"}]
-dependencies = ["numpy>=1.24"]
+dependencies = ["numpy>=1.24,<3"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.dynamic]
+version = {attr = "bztqdi.__version__"}
 
 [tool.pytest.ini_options]
 testpaths = ["experiments"]
