@@ -1,0 +1,8 @@
+{
+  "claim": "bzt32 is bit-identical to binary32 for every float32 in [0, 0.5)",
+  "swept": 1056964608,
+  "expected": 1056964608,
+  "mismatches": 0,
+  "first_mismatch": null,
+  "seconds": 7.9
+}

@@ -26,15 +26,22 @@ qoladi), `glyph/`, `gns/`, `hpc/`, `v6-kitob/` — ular bu yo'nalishning predmet
 
 ## 2. Da'volar va dalillar registri
 
+> **Dalil qaysi obyektda olingan.** C1–C10 raqamlari `experiments/softmax_cliff` dagi
+> **sintetik ikki sinfli softmax** ustida olingan (`probability(margin)`), model ustida emas.
+> Cliff — bu *formatning* xossasi, shuning uchun sintetik zond to'g'ri asbob; lekin registr buni
+> aytmasa, o'quvchi C1–C10 ni model natijalari deb o'qishi mumkin. Model ustidagi o'lchovlar
+> alohida: `experiments/bound_alloc`, `experiments/low_budget`, `experiments/closed_loop` —
+> uchalasi ham **haqiqiy GPT-2 124M** og'irliklari bilan (`data/gpt2/`, 548 MB, commit qilinmagan).
+
 | ID | Da'vo | Dalil | Holat |
 |---|---|---|---|
 | C1 | Cliff binary32 uchun margin 17.33 da | `results/cliff.json`, `test_measured_cliff_equals_half_ulp_prediction` | **tasdiqlangan** |
 | C2 | Cliff bfloat16 uchun 6.24, binary64 uchun 37.43 | o'sha fayl, 0.02 qadamli skan | **tasdiqlangan** |
 | C3 | BZT-R32 cliffi = binary64 cliffi (o'z chegarasi emas) | `test_bzt32_cliff_belongs_to_the_kernel_not_the_format` | **tasdiqlangan, cheklov sifatida e'lon qilindi** |
-| C4 | BZT-R32 0.5 dan pastda binary32 bilan bit-bayt bir xil | `test_bzt32_is_bit_identical_to_binary32_below_half` | **tasdiqlangan** |
+| C4 | BZT-R32 0.5 dan pastda binary32 bilan bit-bayt bir xil | `test_bzt32_is_bit_identical_to_binary32_below_half` — endi **ekshaustiv**: `[0, 0.5)` dagi barcha 2^30 float32 naqshi, `results/bit_identity_sweep.json` | **isbotlangan (ekshaustiv)** |
 | C5 | Margin 20 da binary32 `1−p` ni butunlay yo'qotadi, BZT-R32 7.18e-8 saqlaydi | `results/residual.csv` | **tasdiqlangan** |
 | C6 | `Σ(p̂−y)` buzilishi: 3.02e-16 (BZT-R32) vs 7.46e-13 (binary32) | `results/sum_to_zero.json` | **tasdiqlangan** |
-| C7 | Distillatsiya signali margin 20 da binary32/posit32 uchun yo'q, BZT-R32 uchun 1e-6 | `results/distillation_resolution.csv` | **tasdiqlangan** |
+| C7 | Distillatsiya signali margin 20 da binary32/posit32 uchun **1e-1…1e-12 to'rining hech bir nuqtasida** topilmadi; BZT-R32 uchun **1e-7 va 1e-6 orasida** | `experiments/softmax_cliff/results/distillation_resolution.csv`, `bracket_lo`/`bracket_hi` ustunlari | **o'lchangan, oraliq sifatida** — «1e-6» to'r nuqtasi edi, o'lchov emas |
 | C8 | Cliff — ayirishning xossasi: `expm1` margin 130 da 1.6e-17 xato beradi | `results/log_domain.csv` | **tasdiqlangan** |
 | C9 | Residualni saqlash binary32 ni 5.08e-10 ga chiqaradi (m=37) | `results/residual_representation.csv` | **tasdiqlangan** |
 | C10 | posit32 cliffi 20.11 da | `results/cliff.json` | **o'lchangan**, nazariy bashorat yo'q (o'zgaruvchan aniqlik) |

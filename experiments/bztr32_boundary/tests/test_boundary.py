@@ -40,9 +40,25 @@ def test_f32_cannot_resolve_u_far_below_its_spacing() -> None:
 
 
 def test_bztr32_is_bit_identical_to_binary32_below_half() -> None:
-    f = np.array([0.0, 0.125, 0.25, 0.4999999])
-    assert np.array_equal(bzt32_encode(f) & np.uint32(0x7FFFFFFF),
-                          f.astype(np.float32).view(np.uint32))
+    """Exhaustive: every one of the 2**30 float32 patterns in [0, 0.5).
+
+    This used to check four values -- 0.0, 0.125, 0.25, 0.4999999 -- while the claim
+    it backs ("below 0.5 the encoding is bit-identical to binary32") is universal.
+    A four-point test cannot support a universal statement, and the gap is exactly
+    the kind the register is supposed to close.
+
+    The full sweep runs in about 8 s: patterns 0 .. 0x3F000000-1 are the non-negative
+    float32 values below 0.5, including every subnormal, so the statement is checked
+    over the whole domain rather than at samples. `results/bit_identity_sweep.json`
+    records the same sweep for readers who do not run the tests.
+    """
+    chunk = 1 << 25
+    limit = 0x3F000000
+    for lo in range(0, limit, chunk):
+        pat = np.arange(lo, min(lo + chunk, limit), dtype=np.uint32)
+        f = pat.view(np.float32).astype(np.float64)
+        assert np.array_equal(bzt32_encode(f) & np.uint32(0x7FFFFFFF), pat), \
+            f"mismatch in bit patterns [{lo:#x}, {min(lo + chunk, limit):#x})"
 
 
 def test_decoder_needs_no_side_information() -> None:

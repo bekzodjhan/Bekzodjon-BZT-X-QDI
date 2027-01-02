@@ -162,10 +162,21 @@ def test_distillation_signal_survives_bzt32_where_binary32_loses_it():
     assert rows[("bzt32", 1e-6)]["rel_err"] < 0.5
 
 
-def test_distillation_resolution_is_finite_for_bzt32_and_none_for_float32():
+def test_distillation_resolution_is_a_bracket_not_a_point():
+    """The sweep is a grid (1e-1 .. 1e-12), so its answer is an interval.
+
+    `smallest_resolved_delta` alone reads as an exact resolution. It is not: the most
+    the sweep proves is that `bracket_hi` resolved and `bracket_lo` one decade below did
+    not. `None` means no tested delta resolved -- a statement about the sweep, not a
+    measurement that the format resolves nothing.
+    """
     rows = {(r["margin"], r["format"]): r for r in S.distillation_resolution(margins=(20.0,))}
-    assert rows[(20.0, "float32")]["smallest_resolved_delta"] is None
-    assert rows[(20.0, "bzt32")]["smallest_resolved_delta"] is not None
+    bzt32 = rows[(20.0, "bzt32")]
+    assert (bzt32["bracket_lo"], bzt32["bracket_hi"]) == (1e-07, 1e-06)
+    float32 = rows[(20.0, "float32")]
+    assert float32["smallest_resolved_delta"] is None
+    assert float32["bracket_hi"] is None
+    assert float32["bracket_lo"] == 0.1      # nothing resolved, even at the largest probe
 
 
 # ------------------------------------------------------------- sum to zero
