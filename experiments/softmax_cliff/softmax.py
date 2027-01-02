@@ -215,10 +215,17 @@ def distillation(margin: float = 20.0, deltas=(1e-2, 1e-4, 1e-6, 1e-8),
 
 def distillation_resolution(margins=(10.0, 17.0, 20.0, 25.0),
                             deltas=None, formats=DEFAULT_FORMATS) -> list[dict]:
-    """Smallest teacher/student margin difference each format can still resolve.
+    """Where, between two grid points, a format stops resolving the teacher signal.
 
-    Anything below this is invisible: the two stored probabilities are bit-identical
-    and the distillation gradient is exactly zero, whatever the true difference is.
+    `smallest_resolved_delta` is a grid point, not a measurement of the resolution.
+    The grid is 1e-1 .. 1e-12, so a row reporting 1e-06 only proves that 1e-06
+    resolved and 1e-07 did not: the true resolution is somewhere in that bracket and
+    this sweep cannot narrow it further. Reporting the grid point alone reads as an
+    exact figure and overstates what was measured.
+
+    `bracket_lo`/`bracket_hi` carry the honest interval. When neither is set, no
+    tested delta resolved -- which is a statement about the sweep, not a measurement
+    of zero resolution.
     """
     if deltas is None:
         deltas = [10.0 ** -k for k in range(1, 13)]
@@ -226,15 +233,19 @@ def distillation_resolution(margins=(10.0, 17.0, 20.0, 25.0),
     for m in margins:
         for fmt in formats:
             smallest = None
+            largest_unresolved = None
             for delta in sorted(deltas):          # ascending: first one that survives
                 p_t = float(store([probability(m)], fmt)[0])
                 p_s = float(store([probability(m + delta)], fmt)[0])
                 if p_s - p_t != 0.0:
                     smallest = delta
                     break
+                largest_unresolved = delta
             p_t = float(store([probability(m)], fmt)[0])
             out.append({"margin": m, "format": fmt,
                         "smallest_resolved_delta": smallest,
+                        "bracket_lo": largest_unresolved,
+                        "bracket_hi": smallest,
                         "noise_floor": abs(p_t - probability(m))})
     return out
 
