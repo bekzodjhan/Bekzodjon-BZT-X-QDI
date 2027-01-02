@@ -14,6 +14,24 @@ Bu repo o'sha gap tufayli bor. Yarim tugatib qo'yilgan yo'nalish — **ehtimolli
 saqlanganda aslida nima bo'ladi** — endi tugatilgan, o'lchangan va test bilan qo'riqlangan.
 Qoida bitta: **o'lchovsiz da'vo — gipoteza, va u gipoteza deb yoziladi.**
 
+## O'lchangan ustunliklar
+
+[`docs/ADVANTAGES.uz.md`](docs/ADVANTAGES.uz.md) ([english](docs/ADVANTAGES.en.md)) har bir
+yo'nalishni formula va manba fayli bilan beradi.
+
+Bu repodagi eng kuchli natija tezlik yoki aniqlik raqami emas. Eng kuchlisi — **o'nta da'vo holat
+bilan yozilgan va ikkitasi joyida bekor qilingan** (`CLAIMS.md`), va buni
+`scripts/check_retired_claims.py` majburiy qiladi. `C-Q03` va `C-Q04` mavjud bo'lmagan 5.25-bitli
+yutuqni da'vo qilgan; ular bekor deb belgilangan va iqtibos qilib bo'lmaydi. Qolgan uchta repo
+aynan shu intizomga tuzatilgan.
+
+| yo'nalish | bizniki | xulosa |
+|---|---|---|
+| holati aniq yozilgan da'volar | 10 / 10 | yutuq |
+| joyida bekor qilingan da'volar | 2 | yutuq — bekor qilishning o'zi dalil |
+| int8 ~8.02 bit vs micro-float ~8.1 | `0.9834` vs `0.9849` | durang (paritet, yutuq emas) |
+| ~6 bitdan pastda perpleksiya ko'rligi | ppl ~x1.0, top-1 `0.0468` | yutuq — metodologik natija |
+
 ## Haqiqiy fayl: hisob yutug'i implementatsiyada yo'qoldi (v0.30)
 
 WP-24 ning bayt jadvali **buxgalteriya** edi — har bir elementga o'z eksponentasi bepul keladi deb hisoblangan. Haqiqiy formatda eksponent **saqlanadi** va **to'lanadi**.
