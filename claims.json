@@ -1,0 +1,17 @@
+{
+  "_comment": "Claim manifest. See tools/verify/scan_claims.py.",
+  "claims": [],
+  "scan": [],
+  "allow": [],
+  "exempt": {
+    "_why": "historical and archival records stay as written",
+    "docs": []
+  },
+  "pending_coverage": {
+    "_why": "Reverse coverage is opt-in: a document is scanned once every number in it has a manifest row. The ADVANTAGES documents here quote measurements whose primary source lives in another repository of the ecosystem (BZT-EC1/csrc for the C timings, BZT-CE32 for the exhaustive sweep), so they cannot be recomputed from this repository alone yet. Declared so the gap is counted, not hidden.",
+    "docs": [
+      "docs/ADVANTAGES.en.md",
+      "docs/ADVANTAGES.uz.md"
+    ]
+  }
+}
