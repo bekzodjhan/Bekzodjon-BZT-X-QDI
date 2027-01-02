@@ -19,6 +19,23 @@ is labelled as one.**
 
 ---
 
+## Measured advantages
+
+[`docs/ADVANTAGES.en.md`](docs/ADVANTAGES.en.md) ([o'zbekcha](docs/ADVANTAGES.uz.md)) sets out every
+direction with its formula and source file.
+
+The strongest result here is not a speed or accuracy number. It is that **ten claims carry a status
+and two of them are withdrawn in place** (`CLAIMS.md`), enforced by `scripts/check_retired_claims.py`.
+`C-Q03` and `C-Q04` claimed a 5.25-bit win that does not exist; they are marked withdrawn and cannot
+be quoted. That discipline is what the other three repositories had to be corrected into.
+
+| direction | ours | verdict |
+|---|---|---|
+| claims with an explicit status | 10 / 10 | win |
+| claims withdrawn in place | 2 | win — the retraction is the evidence |
+| int8 at ~8.02 bits vs micro-float at ~8.1 | `0.9834` vs `0.9849` | tie (parity, not a win) |
+| perplexity as an instrument below ~6 bits | blind: ppl ~x1.0, top-1 `0.0468` | win — a methodological result |
+
 ## The real file: the accounting win does not survive the implementation (v0.30)
 
 The byte table of WP-24 was accounting: it assumed every element's exponent comes free. In a fixed-width format the exponent is stored, and paid for.
